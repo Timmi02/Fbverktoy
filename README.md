@@ -33,6 +33,10 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
   aktiv/inaktiv for indekser og triggere, ny generatorverdi, og «Endre» som
   henter koden som `create or alter`. Forslaget legges i SQL-vinduet og kjøres
   ikke før du gjør det selv.
+- Redigering i rutenettet for select fra én tabell (også «Vis data»): endre,
+  ny rad og slett. Endrede celler er gule til Commit, og Commit viser først
+  hva som er endret, nøkkelfelt som er endret og kaskader til andre tabeller.
+  Raden finnes med primærnøkkelen, ellers med `RDB$DB_KEY`.
 - Dobbeltklikk på et felt i resultatet viser innholdet som bilde (PNG, JPEG,
   GIF, BMP, TIFF, ICO, også Delphi-bilder med eget hode), tekst (UTF-8 eller
   Windows-1252, med linjebryting) eller hex for binærdata.

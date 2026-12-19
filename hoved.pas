@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids;
 
 type
   TTilkobling = class
@@ -124,6 +124,13 @@ type
     Linjal, MetaLinjal: TPaintBox;
     StiFelt: TEdit;
     SqlFilFelt: TEdit;
+    { Redigering i rutenettet. }
+    Oppdatering: TIBUpdateSQL;
+    RedigerTabell, RedigerHvor: string;
+    RedigerKolonner, RedigerNokler, EndredeCeller, NyeRader, ForPost: TStringList;
+    GridEndringer, NokkelEndringer: TStringList;
+    PostArt, SlettetNr: Integer;
+    BrukerDbKey: Boolean;
     DbEksempler: TObjectList;
     FraFelt, NavnFelt, MappeFelt, VertFelt: TEdit;
     SisteKopi: string;
@@ -307,6 +314,26 @@ type
     procedure SettInnForslag(const Tekst: string);
     procedure SqlForslagClick(Sender: TObject);
     procedure LeggForslagMeny(Node: TTreeNode);
+    function DbKeySql(const Sql: string; out Tabell: string): string;
+    procedure IkkeRedigerbar;
+    procedure GjorRedigerbar(const Tabell: string);
+    procedure FeltEndret(Sender: TField);
+    procedure QForPost(DataSet: TDataSet);
+    procedure QEtterPost(DataSet: TDataSet);
+    procedure QEtterAvbryt(DataSet: TDataSet);
+    procedure QForSletting(DataSet: TDataSet);
+    procedure QEtterSletting(DataSet: TDataSet);
+    procedure QForLukking(DataSet: TDataSet);
+    procedure TellEndring(const Tabell: string; Art: Integer);
+    function EndringsLinje: string;
+    function Henvisninger(const Tabell: string; Slettet, NokkelEndret: Boolean): string;
+    function SporForCommit: Boolean;
+    procedure GlemEndringer;
+    procedure RutenettTegnCelle(Sender: TObject; const Rect: TRect; DataCol: Integer;
+      Column: TColumn; State: TGridDrawState);
+    procedure NyRadClick(Sender: TObject);
+    procedure SlettRadClick(Sender: TObject);
+    function LagrePagaende: Boolean;
     procedure GaTilClick(Sender: TObject);
     procedure VisData(const Tabell: string);
     function ForsteOrd(const Sql: string): string;
@@ -1340,6 +1367,20 @@ begin
   DB := TIBDatabase.Create(Self);
   TR := TIBTransaction.Create(Self);
   Q := TIBQuery.Create(Self);
+  Oppdatering := TIBUpdateSQL.Create(Self);
+  RedigerKolonner := TStringList.Create;
+  RedigerNokler := TStringList.Create;
+  EndredeCeller := TStringList.Create;
+  NyeRader := TStringList.Create;
+  ForPost := TStringList.Create;
+  GridEndringer := TStringList.Create;
+  NokkelEndringer := TStringList.Create;
+  Q.BeforePost := QForPost;
+  Q.AfterPost := QEtterPost;
+  Q.AfterCancel := QEtterAvbryt;
+  Q.BeforeDelete := QForSletting;
+  Q.AfterDelete := QEtterSletting;
+  Q.BeforeClose := QForLukking;
   Q.EnableStatistics := True;
   TabellNavnListe := TStringList.Create;
   Extract := TIBExtract.Create(Self);
@@ -1389,6 +1430,13 @@ begin
   KobleFra;
   Eksempler.Free;
   DbEksempler.Free;
+  RedigerKolonner.Free;
+  RedigerNokler.Free;
+  EndredeCeller.Free;
+  NyeRader.Free;
+  ForPost.Free;
+  GridEndringer.Free;
+  NokkelEndringer.Free;
   Tilkoblinger.Free;
 end;
 
@@ -1648,6 +1696,7 @@ begin
   Kilde := TDataSource.Create(Self);
   Kilde.DataSet := Q;
   Rutenett.DataSource := Kilde;
+  Rutenett.OnDrawColumnCell := RutenettTegnCelle;
   Rutenett.OnDblClick := RutenettDblClick;
   Rutenett.OnMouseDown := RutenettMus;
   LagRutenettMeny;
@@ -2954,10 +3003,17 @@ end;
 
 procedure THovedForm.CommitClick(Sender: TObject);
 begin
+  if not LagrePagaende then
+    Exit;
+  { Fra knappen spørres det når data er endret i rutenettet. Fra
+    «endringer som ikke er lagret» har brukeren allerede svart. }
+  if (Sender <> nil) and not SporForCommit then
+    Exit;
   try
     Q.Close;
     if TR.Active then
       TR.Commit;
+    GlemEndringer;
     Ulagret := False;
     SettStatus('Commit');
   except
@@ -2970,9 +3026,12 @@ end;
 procedure THovedForm.RollbackClick(Sender: TObject);
 begin
   try
+    if Q.State in [dsEdit, dsInsert] then
+      Q.Cancel;
     Q.Close;
     if TR.Active then
       TR.Rollback;
+    GlemEndringer;
     Ulagret := False;
     SettStatus('Rollback');
   except
@@ -5348,8 +5407,17 @@ begin
     Dec(Kol);
   if (Kol < 0) or (Kol >= Rutenett.Columns.Count) then
     Exit;
-  if Q.Active then
-    VisFelt(Rutenett.Columns[Kol].Field);
+  if not Q.Active then
+    Exit;
+  { I et resultat som kan redigeres, redigeres vanlige felter ved dobbeltklikk;
+    blob-felter og felter som ikke kan endres, vises i feltvinduet. }
+  if (RedigerTabell <> '') and (Rutenett.Columns[Kol].Field <> nil) and
+     not Rutenett.Columns[Kol].Field.IsBlob and not Rutenett.Columns[Kol].Field.ReadOnly then
+  begin
+    Rutenett.EditorMode := True;
+    Exit;
+  end;
+  VisFelt(Rutenett.Columns[Kol].Field);
 end;
 
 procedure THovedForm.VisFelt(F: TField);
@@ -7149,7 +7217,12 @@ var
 begin
   Data := Q.Active and not Q.IsEmpty;
   for I := 0 to RutenettMeny.Items.Count - 1 do
-    RutenettMeny.Items[I].Enabled := Data;
+    if Pos('Ny rad', RutenettMeny.Items[I].Caption) = 1 then
+      RutenettMeny.Items[I].Enabled := Q.Active and (RedigerTabell <> '')
+    else if Pos('Slett raden', RutenettMeny.Items[I].Caption) = 1 then
+      RutenettMeny.Items[I].Enabled := Data and (RedigerTabell <> '')
+    else
+      RutenettMeny.Items[I].Enabled := Data;
 end;
 
 procedure THovedForm.KopierCelleClick(Sender: TObject);
@@ -7327,6 +7400,9 @@ begin
   Punkt('Lagre som CSV …', LagreCsvClick);
   Punkt('Lagre som INSERT-setninger …', LagreInsertClick);
   Punkt('Kopier som INSERT-setninger …', KopierSqlClick);
+  Punkt('-', nil);
+  Punkt('Ny rad   (Insert)', NyRadClick);
+  Punkt('Slett raden   (Ctrl+Delete)', SlettRadClick);
   Rutenett.PopupMenu := RutenettMeny;
 end;
 
@@ -9083,6 +9159,749 @@ begin
     Detalj(Node, '(ingen avhengigheter)', ikReferanse, 'Ingen andre objekter bruker dette, og det bruker ingen');
 end;
 
+{ --------------------------------------------------------------------------
+  Redigere data i rutenettet. Resultatet av en select fra én tabell kan
+  endres direkte. Endringene ligger i transaksjonen til Commit, og Commit
+  viser først hva som er endret i rutenettet.
+  -------------------------------------------------------------------------- }
+
+function ErEnkeltNavn(const S: string): Boolean;
+var
+  I: Integer;
+begin
+  Result := (S <> '') and (S[1] in ['A'..'Z', 'a'..'z', '_']);
+  if Result then
+    for I := 2 to Length(S) do
+      if not (S[I] in ['A'..'Z', 'a'..'z', '0'..'9', '_', '$']) then
+        Exit(False);
+end;
+
+function THovedForm.DbKeySql(const Sql: string; out Tabell: string): string;
+type
+  TTok = record
+    T: string;
+    P, D: Integer;
+  end;
+var
+  Tok: array of TTok;
+  I, N, D, F, S, Start: Integer;
+  C: Char;
+  Ord, Kval, Ut: string;
+  Stjerne: Integer;
+const
+  Forbudt = ',UNION,JOIN,GROUP,HAVING,DISTINCT,WITH,INTO,';
+  EtterTabell = ',WHERE,ORDER,ROWS,PLAN,FOR,FETCH,OFFSET,WITH,';
+
+  procedure Legg(const T: string; P: Integer);
+  begin
+    SetLength(Tok, Length(Tok) + 1);
+    Tok[High(Tok)].T := T;
+    Tok[High(Tok)].P := P;
+    Tok[High(Tok)].D := D;
+  end;
+
+  function U(K: Integer): string;
+  begin
+    if (K >= 0) and (K <= High(Tok)) then
+      Result := UpperCase(Tok[K].T)
+    else
+      Result := '';
+  end;
+
+  function ErNavnTok(K: Integer): Boolean;
+  begin
+    Result := (K <= High(Tok)) and (Tok[K].T <> '') and
+      ((Tok[K].T[1] = '"') or (Tok[K].T[1] in ['A'..'Z', 'a'..'z', '_']));
+  end;
+
+  procedure HoppVerdi(var K: Integer);
+  var
+    Dy: Integer;
+  begin
+    { FIRST n / SKIP n: et tall, en parameter eller et uttrykk i parentes. }
+    if (K <= High(Tok)) and (Tok[K].T = '(') then
+    begin
+      Dy := Tok[K].D;
+      Inc(K);
+      while (K <= High(Tok)) and not ((Tok[K].T = ')') and (Tok[K].D = Dy + 1)) do
+        Inc(K);
+    end;
+    Inc(K);
+  end;
+
+begin
+  { Legger til RDB$DB_KEY sist i select-listen, så IBX vet hvilken rad hver
+    linje i rutenettet er. Bare for en enkel select fra én tabell; ellers ''. }
+  Result := '';
+  Tabell := '';
+  SetLength(Tok, 0);
+  N := Length(Sql);
+  I := 1;
+  D := 0;
+  while I <= N do
+  begin
+    C := Sql[I];
+    if (C = '-') and (I < N) and (Sql[I + 1] = '-') then
+    begin
+      while (I <= N) and (Sql[I] <> #10) do
+        Inc(I);
+    end
+    else if (C = '/') and (I < N) and (Sql[I + 1] = '*') then
+    begin
+      Inc(I, 2);
+      while (I < N) and not ((Sql[I] = '*') and (Sql[I + 1] = '/')) do
+        Inc(I);
+      Inc(I, 2);
+    end
+    else if (C = '''') or (C = '"') then
+    begin
+      Start := I;
+      Inc(I);
+      while I <= N do
+      begin
+        if Sql[I] = C then
+        begin
+          if (I < N) and (Sql[I + 1] = C) then
+            Inc(I)
+          else
+            Break;
+        end;
+        Inc(I);
+      end;
+      Legg(Copy(Sql, Start, I - Start + 1), Start);
+      Inc(I);
+    end
+    else if C in ['A'..'Z', 'a'..'z', '_', '$', '0'..'9'] then
+    begin
+      Start := I;
+      while (I <= N) and (Sql[I] in ['A'..'Z', 'a'..'z', '_', '$', '0'..'9']) do
+        Inc(I);
+      Legg(Copy(Sql, Start, I - Start), Start);
+    end
+    else
+    begin
+      if C = '(' then
+      begin
+        Legg(C, I);
+        Inc(D);
+      end
+      else if C = ')' then
+      begin
+        Dec(D);
+        Legg(C, I);
+      end
+      else if not (C in [' ', #9, #10, #13]) then
+        Legg(C, I);
+      Inc(I);
+    end;
+  end;
+  if (Length(Tok) < 4) or (U(0) <> 'SELECT') then
+    Exit;
+  F := -1;
+  for I := 0 to High(Tok) do
+    if Tok[I].D = 0 then
+    begin
+      Ord := U(I);
+      if Pos(',' + Ord + ',', Forbudt) > 0 then
+      begin
+        { WITH LOCK etter tabellen er lov; WITH først er en CTE. }
+        if not ((Ord = 'WITH') and (F >= 0)) then
+          Exit;
+      end;
+      if (Ord = 'FROM') and (F < 0) then
+        F := I;
+    end;
+  if (F < 0) or not ErNavnTok(F + 1) then
+    Exit;
+  I := F + 2;
+  if U(I) = '(' then
+    Exit;  { en prosedyre som gir rader }
+  Kval := Tok[F + 1].T;
+  if U(I) = 'AS' then
+  begin
+    if not ErNavnTok(I + 1) then
+      Exit;
+    Kval := Tok[I + 1].T;
+    Inc(I, 2);
+  end
+  else if ErNavnTok(I) and (Pos(',' + U(I) + ',', EtterTabell) = 0) then
+  begin
+    Kval := Tok[I].T;
+    Inc(I);
+  end;
+  if (I <= High(Tok)) and (Tok[I].T = ',') then
+    Exit;  { flere tabeller }
+  if (I <= High(Tok)) and (Tok[I].T <> ';') and (Pos(',' + U(I) + ',', EtterTabell) = 0) then
+    Exit;
+  { Select-listen: hopp over FIRST, SKIP og ALL. }
+  S := 1;
+  if U(S) = 'FIRST' then
+  begin
+    Inc(S);
+    HoppVerdi(S);
+  end;
+  if U(S) = 'SKIP' then
+  begin
+    Inc(S);
+    HoppVerdi(S);
+  end;
+  if U(S) = 'ALL' then
+    Inc(S);
+  if S >= F then
+    Exit;
+  Stjerne := 0;
+  if (F - S = 1) and (Tok[S].T = '*') then
+    Stjerne := Tok[S].P;
+  Ut := TrimRight(Copy(Sql, 1, Tok[F].P - 1)) + ', ' + Kval + '.rdb$db_key as IBX_INTERNAL_DBKEY ' +
+    Copy(Sql, Tok[F].P, MaxInt);
+  if Stjerne > 0 then
+    Ut := Copy(Ut, 1, Stjerne - 1) + Kval + '.*' + Copy(Ut, Stjerne + 1, MaxInt);
+  Tabell := UtenSitat(Tok[F + 1].T);
+  Result := Ut;
+end;
+
+procedure THovedForm.IkkeRedigerbar;
+var
+  I: Integer;
+begin
+  { Vanlig visning: hele rader velges, ingenting kan endres. }
+  RedigerTabell := '';
+  RedigerKolonner.Clear;
+  RedigerNokler.Clear;
+  { Fargene hører til radene i dette resultatet; tellerne for Commit beholdes. }
+  EndredeCeller.Clear;
+  NyeRader.Clear;
+  ForPost.Clear;
+  if Q.UpdateObject <> nil then
+    Q.UpdateObject := nil;
+  Rutenett.ReadOnly := True;
+  Rutenett.Options := Rutenett.Options + [dgRowSelect] - [dgEditing];
+  if Q.Active then
+    for I := 0 to Q.FieldCount - 1 do
+      Q.Fields[I].OnChange := nil;
+end;
+
+procedure THovedForm.GjorRedigerbar(const Tabell: string);
+var
+  I: Integer;
+  Md: IMetaData;
+  Kol: IColumnMetaData;
+  Felt: TField;
+  Info, Pk: TStringList;
+  Navn, Sql, Hvor: string;
+  Q2: TIBSQL;
+  Alle: Boolean;
+begin
+  IkkeRedigerbar;
+  if (Tabell = '') or not Q.Active or (Q.StmtHandle = nil) then
+    Exit;
+  { Bare vanlige tabeller, ikke views eller systemtabeller. }
+  if EnVerdi('select iif(rdb$view_blr is null and coalesce(rdb$system_flag, 0) = 0, 1, 0) ' +
+    'from rdb$relations where rdb$relation_name = ' + SqlStreng(Tabell)) <> '1' then
+    Exit;
+  Info := TStringList.Create;
+  Pk := nil;
+  try
+    { Felter som ikke kan skrives: beregnede og «generated always as identity». }
+    try
+      Q2 := Sporring('select trim(rf.rdb$field_name), iif(f.rdb$computed_blr is not null or ' +
+        'rf.rdb$identity_type = 0, 1, 0) from rdb$relation_fields rf ' +
+        'join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' +
+        'where rf.rdb$relation_name = ' + SqlStreng(Tabell));
+    except
+      { Eldre Firebird uten identity-kolonner. }
+      Q2 := Sporring('select trim(rf.rdb$field_name), iif(f.rdb$computed_blr is not null, 1, 0) ' +
+        'from rdb$relation_fields rf join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' +
+        'where rf.rdb$relation_name = ' + SqlStreng(Tabell));
+    end;
+    try
+      while not Q2.EOF do
+      begin
+        Info.Values[Q2.Fields[0].AsString] := Q2.Fields[1].AsString;
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+    Md := Q.StmtHandle.MetaData;
+    for I := 0 to Md.Count - 1 do
+    begin
+      Kol := Md[I];
+      Navn := Kol.GetName;
+      if Navn = 'IBX_INTERNAL_DBKEY' then
+        Continue;
+      Felt := Q.FindField(Navn);
+      if Felt = nil then
+        Continue;
+      if (Kol.GetRelationName = Tabell) and (Kol.GetSQLName <> '') and
+         (Info.Values[Kol.GetSQLName] = '0') and ErEnkeltNavn(Navn) and
+         (RedigerKolonner.IndexOfName(Navn) < 0) then
+      begin
+        RedigerKolonner.Values[Navn] := Kol.GetSQLName;
+        Felt.ReadOnly := False;
+        Felt.OnChange := FeltEndret;
+      end
+      else
+        Felt.ReadOnly := True;
+    end;
+    if RedigerKolonner.Count = 0 then
+      Exit;
+    { Raden finnes med primærnøkkelen hvis alle feltene i den er med,
+      ellers med Firebirds radnummer (RDB$DB_KEY). }
+    Pk := ListeFraSql('select trim(s.rdb$field_name) from rdb$relation_constraints rc ' +
+      'join rdb$index_segments s on s.rdb$index_name = rc.rdb$index_name ' +
+      'where rc.rdb$relation_name = ' + SqlStreng(Tabell) +
+      ' and rc.rdb$constraint_type = ''PRIMARY KEY'' order by s.rdb$field_position');
+    Alle := Pk.Count > 0;
+    Hvor := '';
+    for I := 0 to Pk.Count - 1 do
+    begin
+      Navn := '';
+      if RedigerKolonner.IndexOfName(Pk[I]) >= 0 then
+        Navn := Pk[I]
+      else
+      begin
+        { Feltet kan ha et annet navn i resultatet (alias). }
+        for Felt in Q.Fields do
+          if RedigerKolonner.Values[Felt.FieldName] = Pk[I] then
+            Navn := Felt.FieldName;
+      end;
+      if Navn = '' then
+      begin
+        Alle := False;
+        Break;
+      end;
+      RedigerNokler.Values[Navn] := Pk[I];
+      if Hvor <> '' then
+        Hvor := Hvor + ' and ';
+      Hvor := Hvor + SqlNavn(Pk[I]) + ' = :OLD_' + Navn;
+    end;
+    if not Alle then
+    begin
+      RedigerNokler.Clear;
+      for I := 0 to Pk.Count - 1 do
+        RedigerNokler.Values[Pk[I]] := Pk[I];
+      if Q.FieldDefs.IndexOf('IBX_INTERNAL_DBKEY') < 0 then
+      begin
+        { Uten primærnøkkel i resultatet trengs radnummeret. Det er med når
+          Fbverktoy har lagt det til (DbKeySql). }
+        if Pos('IBX_INTERNAL_DBKEY', UpperCase(Q.SQL.Text)) = 0 then
+          Exit;
+      end;
+      Hvor := 'rdb$db_key = :IBX_INTERNAL_DBKEY';
+      BrukerDbKey := True;
+    end
+    else
+      BrukerDbKey := False;
+    RedigerHvor := Hvor;
+    RedigerTabell := Tabell;
+    Sql := 'delete from ' + SqlNavn(Tabell) + ' where ' + Hvor;
+    Oppdatering.DeleteSQL.Text := Sql;
+    Oppdatering.ModifySQL.Text := 'update ' + SqlNavn(Tabell) + ' set ' +
+      SqlNavn(RedigerKolonner.ValueFromIndex[0]) + ' = :' + RedigerKolonner.Names[0] + ' where ' + Hvor;
+    Oppdatering.InsertSQL.Text := 'insert into ' + SqlNavn(Tabell) + ' default values';
+    Q.UpdateObject := Oppdatering;
+    Rutenett.ReadOnly := False;
+    Rutenett.Options := Rutenett.Options - [dgRowSelect, dgConfirmDelete] + [dgEditing];
+  finally
+    Info.Free;
+    Pk.Free;
+  end;
+end;
+
+procedure THovedForm.FeltEndret(Sender: TField);
+begin
+  if ForPost.IndexOf(Sender.FieldName) < 0 then
+    ForPost.Add(Sender.FieldName);
+end;
+
+procedure THovedForm.QForPost(DataSet: TDataSet);
+var
+  I: Integer;
+  Navn, Kol, Mal, Verdier, Retur, Gml, Ny: string;
+begin
+  { Lager setningen for akkurat denne lagringen: bare feltene som er endret
+    (update), eller som har verdi (insert), så standardverdier, identity og
+    triggere virker som når du skriver SQL selv. }
+  if RedigerTabell = '' then
+    Exit;
+  Retur := '';
+  for I := 0 to RedigerKolonner.Count - 1 do
+  begin
+    if Retur <> '' then
+      Retur := Retur + ', ';
+    Retur := Retur + SqlNavn(RedigerKolonner.ValueFromIndex[I]) + ' as ' + RedigerKolonner.Names[I];
+  end;
+  if DataSet.State = dsInsert then
+  begin
+    PostArt := 1;
+    Mal := '';
+    Verdier := '';
+    for I := 0 to RedigerKolonner.Count - 1 do
+    begin
+      Navn := RedigerKolonner.Names[I];
+      if not DataSet.FieldByName(Navn).IsNull then
+      begin
+        if Mal <> '' then
+        begin
+          Mal := Mal + ', ';
+          Verdier := Verdier + ', ';
+        end;
+        Mal := Mal + SqlNavn(RedigerKolonner.ValueFromIndex[I]);
+        Verdier := Verdier + ':' + Navn;
+      end;
+    end;
+    if Mal = '' then
+      Oppdatering.InsertSQL.Text := 'insert into ' + SqlNavn(RedigerTabell) + ' default values returning ' + Retur
+    else
+      Oppdatering.InsertSQL.Text := 'insert into ' + SqlNavn(RedigerTabell) + ' (' + Mal + ') values (' +
+        Verdier + ') returning ' + Retur;
+  end
+  else if DataSet.State = dsEdit then
+  begin
+    PostArt := 0;
+    if BrukerDbKey and (NyeRader.IndexOf(IntToStr(DataSet.RecNo)) >= 0) then
+    begin
+      MessageDlg('Denne raden ble lagt til nå, og tabellen ' + RedigerTabell +
+        ' har ingen primærnøkkel i resultatet. Fbverktoy kan derfor ikke finne raden igjen.' +
+        LineEnding + LineEnding + 'Kjør spørringen på nytt før du endrer den.', mtInformation, [mbOK], 0);
+      DataSet.Cancel;
+      Abort;
+    end;
+    Mal := '';
+    for I := 0 to ForPost.Count - 1 do
+    begin
+      Kol := RedigerKolonner.Values[ForPost[I]];
+      if Kol = '' then
+        Continue;
+      if Mal <> '' then
+        Mal := Mal + ', ';
+      Mal := Mal + SqlNavn(Kol) + ' = :' + ForPost[I];
+      { Nøkkelfelt som endres, vises ved Commit. }
+      if RedigerNokler.IndexOfName(ForPost[I]) >= 0 then
+      begin
+        Gml := VarToStr(DataSet.FieldByName(ForPost[I]).OldValue);
+        Ny := DataSet.FieldByName(ForPost[I]).AsString;
+        if Gml <> Ny then
+          NokkelEndringer.Add(RedigerTabell + '.' + Kol + ': ' + Gml + ' → ' + Ny);
+      end;
+    end;
+    if Mal = '' then
+      Mal := SqlNavn(RedigerKolonner.ValueFromIndex[0]) + ' = :' + RedigerKolonner.Names[0];
+    Oppdatering.ModifySQL.Text := 'update ' + SqlNavn(RedigerTabell) + ' set ' + Mal +
+      ' where ' + RedigerHvor;
+  end;
+end;
+
+procedure THovedForm.QEtterPost(DataSet: TDataSet);
+var
+  I: Integer;
+  Nr: string;
+begin
+  if RedigerTabell = '' then
+    Exit;
+  Nr := IntToStr(DataSet.RecNo);
+  if PostArt = 1 then
+  begin
+    NyeRader.Add(Nr);
+    for I := 0 to DataSet.FieldCount - 1 do
+      EndredeCeller.Add(Nr + '|' + DataSet.Fields[I].FieldName);
+    TellEndring(RedigerTabell, 1);
+  end
+  else
+  begin
+    for I := 0 to ForPost.Count - 1 do
+      if EndredeCeller.IndexOf(Nr + '|' + ForPost[I]) < 0 then
+        EndredeCeller.Add(Nr + '|' + ForPost[I]);
+    if ForPost.Count > 0 then
+      TellEndring(RedigerTabell, 0);
+  end;
+  ForPost.Clear;
+  Ulagret := True;
+  Rutenett.Invalidate;
+  OppdaterKnapper;
+  SettStatus(EndringsLinje);
+end;
+
+procedure THovedForm.QEtterAvbryt(DataSet: TDataSet);
+begin
+  ForPost.Clear;
+end;
+
+procedure THovedForm.QForSletting(DataSet: TDataSet);
+begin
+  if RedigerTabell = '' then
+    Abort;
+  if BrukerDbKey and (NyeRader.IndexOf(IntToStr(DataSet.RecNo)) >= 0) then
+  begin
+    MessageDlg('Denne raden ble lagt til nå, og tabellen har ingen primærnøkkel i resultatet.' +
+      LineEnding + 'Kjør spørringen på nytt før du sletter den.', mtInformation, [mbOK], 0);
+    Abort;
+  end;
+  if MessageDlg('Slette denne raden i ' + RedigerTabell + '?' + LineEnding + LineEnding +
+    'Den er ikke borte for godt før du trykker Commit.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Abort;
+  SlettetNr := DataSet.RecNo;
+end;
+
+procedure THovedForm.QEtterSletting(DataSet: TDataSet);
+var
+  I, P, Nr: Integer;
+  Ny: TStringList;
+begin
+  { Radnumrene under den slettede raden flyttes én opp. }
+  Ny := TStringList.Create;
+  try
+    for I := 0 to EndredeCeller.Count - 1 do
+    begin
+      P := Pos('|', EndredeCeller[I]);
+      Nr := StrToIntDef(Copy(EndredeCeller[I], 1, P - 1), 0);
+      if Nr = SlettetNr then
+        Continue;
+      if Nr > SlettetNr then
+        Dec(Nr);
+      Ny.Add(IntToStr(Nr) + Copy(EndredeCeller[I], P, MaxInt));
+    end;
+    EndredeCeller.Assign(Ny);
+    Ny.Clear;
+    for I := 0 to NyeRader.Count - 1 do
+    begin
+      Nr := StrToIntDef(NyeRader[I], 0);
+      if Nr = SlettetNr then
+        Continue;
+      if Nr > SlettetNr then
+        Dec(Nr);
+      Ny.Add(IntToStr(Nr));
+    end;
+    NyeRader.Assign(Ny);
+  finally
+    Ny.Free;
+  end;
+  TellEndring(RedigerTabell, 2);
+  Ulagret := True;
+  Rutenett.Invalidate;
+  OppdaterKnapper;
+  SettStatus(EndringsLinje);
+end;
+
+procedure THovedForm.QForLukking(DataSet: TDataSet);
+begin
+  { En celle som er under redigering, lagres før resultatet lukkes. }
+  if DataSet.State in [dsEdit, dsInsert] then
+  begin
+    if DataSet.Modified then
+      DataSet.Post
+    else
+      DataSet.Cancel;
+  end;
+end;
+
+procedure THovedForm.TellEndring(const Tabell: string; Art: Integer);
+var
+  Deler: TStringList;
+  I: Integer;
+begin
+  { GridEndringer: TABELL=endret,ny,slettet }
+  Deler := TStringList.Create;
+  try
+    Deler.CommaText := GridEndringer.Values[Tabell];
+    while Deler.Count < 3 do
+      Deler.Add('0');
+    I := StrToIntDef(Deler[Art], 0) + 1;
+    Deler[Art] := IntToStr(I);
+    GridEndringer.Values[Tabell] := Deler.CommaText;
+  finally
+    Deler.Free;
+  end;
+end;
+
+function THovedForm.EndringsLinje: string;
+var
+  I: Integer;
+  Deler: TStringList;
+  Del: string;
+begin
+  Result := '';
+  Deler := TStringList.Create;
+  try
+    for I := 0 to GridEndringer.Count - 1 do
+    begin
+      Deler.CommaText := GridEndringer.ValueFromIndex[I];
+      while Deler.Count < 3 do
+        Deler.Add('0');
+      Del := '';
+      if Deler[0] <> '0' then
+        Del := Deler[0] + ' endret';
+      if Deler[1] <> '0' then
+      begin
+        if Del <> '' then
+          Del := Del + ', ';
+        Del := Del + Deler[1] + ' ny';
+        if Deler[1] <> '1' then
+          Del := Del + 'e';
+      end;
+      if Deler[2] <> '0' then
+      begin
+        if Del <> '' then
+          Del := Del + ', ';
+        Del := Del + Deler[2] + ' slettet';
+      end;
+      if Result <> '' then
+        Result := Result + LineEnding;
+      Result := Result + GridEndringer.Names[I] + ': ' + Del;
+    end;
+  finally
+    Deler.Free;
+  end;
+  if Result <> '' then
+    Result := StringReplace(Result, LineEnding, ';  ', [rfReplaceAll]) + '  ·  ikke lagret før Commit';
+end;
+
+function THovedForm.Henvisninger(const Tabell: string; Slettet, NokkelEndret: Boolean): string;
+var
+  Q2: TIBSQL;
+  Regel: string;
+begin
+  { Fremmednøkler i andre tabeller som peker på Tabell, og hva som skjer med dem. }
+  Result := '';
+  Q2 := Sporring('select trim(fk.rdb$relation_name) tabell, trim(fk.rdb$constraint_name) navn, ' +
+    'trim(rc.rdb$update_rule) oppd, trim(rc.rdb$delete_rule) slett ' +
+    'from rdb$relation_constraints pk ' +
+    'join rdb$ref_constraints rc on rc.rdb$const_name_uq = pk.rdb$constraint_name ' +
+    'join rdb$relation_constraints fk on fk.rdb$constraint_name = rc.rdb$constraint_name ' +
+    'where pk.rdb$relation_name = ' + SqlStreng(Tabell) + ' order by 1, 2');
+  try
+    while not Q2.EOF do
+    begin
+      if NokkelEndret then
+      begin
+        Regel := Q2.FieldByName('OPPD').AsString;
+        if Regel = 'CASCADE' then
+          Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
+            '): on update cascade – radene der får den nye verdien' + LineEnding
+        else if (Regel = 'SET NULL') or (Regel = 'SET DEFAULT') then
+          Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
+            '): on update ' + LowerCase(Regel) + LineEnding;
+      end;
+      if Slettet then
+      begin
+        Regel := Q2.FieldByName('SLETT').AsString;
+        if Regel = 'CASCADE' then
+          Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
+            '): on delete cascade – radene der som hørte til, er også slettet' + LineEnding
+        else if (Regel = 'SET NULL') or (Regel = 'SET DEFAULT') then
+          Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
+            '): on delete ' + LowerCase(Regel) + LineEnding;
+      end;
+      Q2.Next;
+    end;
+  finally
+    Q2.Free;
+  end;
+end;
+
+function THovedForm.SporForCommit: Boolean;
+var
+  Tekst, Hvorfor, Tab: string;
+  I: Integer;
+  Deler: TStringList;
+begin
+  { Advarsel ved Commit når data er endret i rutenettet. True = gå videre. }
+  Result := True;
+  if GridEndringer.Count = 0 then
+    Exit;
+  Tekst := 'Du har endret data i rutenettet:' + LineEnding;
+  Deler := TStringList.Create;
+  try
+    Tekst := Tekst + '  ' + StringReplace(EndringsLinje, '  ·  ikke lagret før Commit', '', []);
+    Tekst := StringReplace(Tekst, ';  ', LineEnding + '  ', [rfReplaceAll]) + LineEnding;
+    if NokkelEndringer.Count > 0 then
+    begin
+      Tekst := Tekst + LineEnding + 'Nøkkelfelt er endret:' + LineEnding;
+      for I := 0 to NokkelEndringer.Count - 1 do
+        Tekst := Tekst + '  ' + NokkelEndringer[I] + LineEnding;
+    end;
+    Hvorfor := '';
+    for I := 0 to GridEndringer.Count - 1 do
+    begin
+      Tab := GridEndringer.Names[I];
+      Deler.CommaText := GridEndringer.ValueFromIndex[I];
+      while Deler.Count < 3 do
+        Deler.Add('0');
+      try
+        Hvorfor := Hvorfor + Henvisninger(Tab, Deler[2] <> '0',
+          Pos(Tab + '.', NokkelEndringer.Text) > 0);
+      except
+      end;
+    end;
+    if Hvorfor <> '' then
+      Tekst := Tekst + LineEnding + 'Det påvirker også andre tabeller:' + LineEnding + Hvorfor;
+  finally
+    Deler.Free;
+  end;
+  Tekst := Tekst + LineEnding + 'Commit lagrer også det du har endret med SQL i samme transaksjon.';
+  Result := QuestionDlg('Lagre endringene?', Tekst, mtConfirmation,
+    [mrYes, 'Commit', 'IsDefault', mrCancel, 'Avbryt'], 0) = mrYes;
+end;
+
+procedure THovedForm.GlemEndringer;
+begin
+  GridEndringer.Clear;
+  NokkelEndringer.Clear;
+  EndredeCeller.Clear;
+  NyeRader.Clear;
+  ForPost.Clear;
+end;
+
+procedure THovedForm.RutenettTegnCelle(Sender: TObject; const Rect: TRect; DataCol: Integer;
+  Column: TColumn; State: TGridDrawState);
+begin
+  { Endrede celler får gul bakgrunn til Commit eller Rollback. }
+  if (RedigerTabell <> '') and (EndredeCeller.Count > 0) and (Column.Field <> nil) and
+     not (gdSelected in State) and
+     (EndredeCeller.IndexOf(IntToStr(Q.RecNo) + '|' + Column.FieldName) >= 0) then
+  begin
+    { Cellen er allerede tegnet; fyll bakgrunnen og tegn teksten på nytt. }
+    Rutenett.Canvas.Brush.Color := TColor($A0F0FF);
+    Rutenett.Canvas.FillRect(Rect);
+    Rutenett.DefaultDrawColumnCell(Rect, DataCol, Column, State);
+  end;
+end;
+
+procedure THovedForm.NyRadClick(Sender: TObject);
+begin
+  if (RedigerTabell <> '') and Q.Active then
+  begin
+    Q.Append;
+    Rutenett.SetFocus;
+  end;
+end;
+
+procedure THovedForm.SlettRadClick(Sender: TObject);
+begin
+  if (RedigerTabell <> '') and Q.Active and not Q.IsEmpty then
+    Q.Delete;
+end;
+
+function THovedForm.LagrePagaende: Boolean;
+begin
+  { Lagrer en rad som er under redigering. False hvis Firebird nekter. }
+  Result := True;
+  if Q.Active and (Q.State in [dsEdit, dsInsert]) then
+    try
+      if Q.Modified then
+        Q.Post
+      else
+        Q.Cancel;
+    except
+      on E: Exception do
+      begin
+        MessageDlg('Raden kunne ikke lagres:' + LineEnding + E.Message, mtError, [mbOK], 0);
+        Result := False;
+      end;
+    end;
+end;
+
 function ErPsqlKropp(const Tekst: string): Boolean;
 var
   R: TRegExpr;
@@ -9241,13 +10060,15 @@ end;
 
 procedure THovedForm.KjorEn(const Sql: string; Start: TPoint);
 var
-  Ord, Full, Tab, Tekst: string;
+  Ord, Full, Tab, Tekst, MedNokkel, RedTab: string;
   Foer, Etter: TTabellTall;
   Stats: TPerfCounters;
   Har: Boolean;
   Rader: Integer;
 begin
   if Sql = '' then
+    Exit;
+  if not LagrePagaende then
     Exit;
   Ord := ForsteOrd(UtenLedendeKommentarer(Sql));
   FillChar(Stats, SizeOf(Stats), 0);
@@ -9262,12 +10083,41 @@ begin
       TaTabellTall(Foer);
       if (Ord = 'select') or (Ord = 'with') then
       begin
-        Q.Open;
+        IkkeRedigerbar;
+        { En select fra én tabell kan redigeres. Radnummeret legges til i
+          setningen som kjøres (ikke i vinduet); går det ikke, kjøres den som skrevet. }
+        MedNokkel := DbKeySql(Sql, RedTab);
+        if MedNokkel <> '' then
+          try
+            Q.SQL.Text := MedNokkel;
+            Q.Open;
+          except
+            Q.Close;
+            Q.SQL.Text := Sql;
+            MedNokkel := '';
+            Q.Open;
+          end
+        else
+          Q.Open;
         Q.Last;
         Rader := Q.RecordCount;
         Q.First;
         Har := Q.GetPerfStatistics(Stats);
         Tekst := RaderTekst(Rader);
+        if MedNokkel <> '' then
+        begin
+          try
+            GjorRedigerbar(RedTab);
+          except
+            on E: Exception do
+            begin
+              IkkeRedigerbar;
+              SettStatus('Kan ikke redigeres: ' + EnLinje(E.Message));
+            end;
+          end;
+          if RedigerTabell <> '' then
+            Tekst := Tekst + '  ·  kan redigeres';
+        end;
         Sider.ActivePage := SideSQL;
       end
       else
@@ -9465,6 +10315,7 @@ begin
               Q.Close;
               if TR.Active then
                 TR.Commit;
+              GlemEndringer;
               Ulagret := False;
               Svar := 'lagret (commit)';
             end;
@@ -9472,14 +10323,19 @@ begin
             begin
               if TR.Active then
                 TR.CommitRetaining;
+              GlemEndringer;
+              Rutenett.Invalidate;
               Ulagret := False;
               Svar := 'lagret (commit retain)';
             end;
           arRollback:
             begin
+              if Q.State in [dsEdit, dsInsert] then
+                Q.Cancel;
               Q.Close;
               if TR.Active then
                 TR.Rollback;
+              GlemEndringer;
               Ulagret := False;
               Svar := 'rullet tilbake';
             end;
@@ -9512,6 +10368,7 @@ begin
             begin
               { Siste setning: resultatet vises i rutenettet. }
               SikreTr;
+              IkkeRedigerbar;
               Q.SQL.Text := Liste[I].Tekst;
               Q.Open;
               Q.Last;
