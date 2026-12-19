@@ -18,3 +18,7 @@ backup/
 *.bak
 *~
 __pycache__/
+
+# Spørringer per database (bok-ikonet) – private
+sql/
+eksempler.sql

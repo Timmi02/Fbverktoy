@@ -7,10 +7,32 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
 
 - Tre med servere og databaser. Lokale filer åpnes med innebygd Firebird,
   andre maskiner som `vert:/sti/til/database.fdb`.
-- SQL-vindu med fargelegging, resultat i rutenett og egne eksempler
-  (`eksempler.sql`).
+- SQL-vindu med fargelegging og resultat i rutenett.
+  - Skript med flere setninger, også `SET TERM` og PSQL. DDL lagres med en
+    gang, som AUTODDL i isql. Logg per setning, og valg om å stoppe eller
+    fortsette ved feil.
+  - Ctrl+Enter kjører setningen markøren står i.
+  - Plan og statistikk: kjøretid, fetches, reads og lesinger per tabell.
+    Tabeller som leses i sin helhet blir markert. Shift+F9 viser planen uten
+    å kjøre.
+  - Autofullføring av tabeller, felter, alias og nøkkelord (Ctrl+Mellomrom,
+    og av seg selv etter `alias.`).
+  - Eksport av resultatet: kopier celle, rad eller alt, eller lagre som CSV
+    (norsk eller standard) og INSERT-setninger.
+- Boken (bok-ikonet): generelle eksempler i `eksempler.sql` og egne spørringer
+  per database i `sql/<navn>.sql`, eller i en fil du velger selv (SQL-fil i
+  tilkoblingen). Begge er holdt utenfor git; standardeksemplene lages første
+  gang programmet starter.
 - Metadata for alle objekttyper. Tabeller, views og domener kan foldes ut til
   felter, nøkler, fremmednøkler, sjekker, triggere og indekser.
+- Avhengigheter: «Brukes av» og «Bruker» under tabeller, views, domener,
+  prosedyrer, funksjoner, triggere, generatorer, unntak og pakker, med feltene
+  i parentes. Dobbeltklikk hopper til objektet.
+- SQL-forslag i høyreklikkmenyen i treet: ny tabell, nytt felt, indeks,
+  fremmednøkkel og trigger, endre type, navn og standardverdi på felter,
+  aktiv/inaktiv for indekser og triggere, ny generatorverdi, og «Endre» som
+  henter koden som `create or alter`. Forslaget legges i SQL-vinduet og kjøres
+  ikke før du gjør det selv.
 - Dobbeltklikk på et felt i resultatet viser innholdet som bilde (PNG, JPEG,
   GIF, BMP, TIFF, ICO, også Delphi-bilder med eget hode), tekst (UTF-8 eller
   Windows-1252, med linjebryting) eller hex for binærdata.

@@ -13,8 +13,8 @@ interface
 uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
-  SynEdit, SynEditTypes, SynHighlighterSQL,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView;
+  SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd;
 
 type
   TTilkobling = class
@@ -23,13 +23,21 @@ type
     Bruker: string;
     Passord: string;
     Tegnsett: string;
+    { Fil med spørringer for denne databasen i boken; tom gir sql/<navn>.sql. }
+    SqlFil: string;
   end;
 
   TNodeArt = (naServere, naVert, naDatabase, naGruppe, naObjekt, naMetadata, naDetalj);
 
   { Hva en node under System gjør. }
   THandling = (hnIngen, hnSystem, hnStatistikk, hnValidering, hnValg, hnBrukere, hnBruker,
-    hnSikkerhet, hnBackup, hnRestore, hnRestoreNy);
+    hnSikkerhet, hnBackup, hnRestore, hnRestoreNy, hnAvhengighet);
+  TForslag = (fsNyTabell, fsNyttView, fsNyProsedyre, fsNyFunksjon, fsNyGenerator, fsNyttUnntak,
+    fsNyTrigger, fsNyttDomene, fsSelect, fsInsert, fsLeggTilFelt, fsNyIndeks, fsNyFremmed,
+    fsNySjekk, fsPrimar, fsTabellTrigger, fsSlettTabell, fsFeltType, fsFeltNavn, fsFeltNull,
+    fsFeltStandard, fsFeltPosisjon, fsFeltSlett, fsIndeksAktiv, fsIndeksStatistikk, fsIndeksSlett,
+    fsTriggerAktiv, fsEndre, fsSlett, fsGeneratorVerdi, fsKjorProsedyre, fsDomeneType,
+    fsUnntakMelding);
 
   TNodeInfo = class
     Art: TNodeArt;
@@ -55,6 +63,20 @@ type
   end;
 
   { THovedForm }
+
+  { Én setning i et skript, med posisjonen i SQL-vinduet (logisk, i bytes). }
+  TSetning = record
+    Tekst: string;      { uten terminator }
+    Start: TPoint;      { første tegn i setningen }
+    Slutt: TPoint;      { rett etter terminatoren }
+    SetTerm: Boolean;   { SET TERM, håndtert av oppdelingen }
+  end;
+  TSetninger = array of TSetning;
+  { Teller per tabell: med indeks, uten indeks, inn, endret, slettet,
+    og til slutt reads, writes, fetches, minne og tid for hele tilkoblingen. }
+  TTabellTall = array[0..5] of TStringList;
+  { Eksport: regneark via utklippstavlen, CSV norsk (; og ,), CSV standard, SQL. }
+  TEksportArt = (eaTekst, eaCsvNorsk, eaCsv, eaSql);
 
   THovedForm = class(TForm)
     procedure FormCreate(Sender: TObject);
@@ -82,7 +104,17 @@ type
     KoblerFraTre: Boolean;
     Deler: TSplitter;
     Sider: TPageControl;
-    SideSQL, SideMeta: TTabSheet;
+    SideSQL, SideMeta, SidePlan, SideLogg: TTabSheet;
+    LoggTekst, PlanTekst: TSynEdit;
+    TabellNavnListe: TStringList;
+    RutenettMeny: TPopupMenu;
+    { Autofullføring: alle forslag for stedet, og navn fra databasen. }
+    Fullforing: TSynCompletion;
+    ForslagAlle, ForslagObjekter, ForslagFelter: TStringList;
+    ForslagLastet, ForslagSmaa: Boolean;
+    ValgtKolonne, SisteEksport: string;
+    { Skript kjører, og Esc er trykket for å avbryte det. }
+    Kjorer, AvbrytSkript: Boolean;
     KnappEksempler: TSpeedButton;
     EksempelMeny, SqlMeny: TPopupMenu;
     SisteEksempel: string;
@@ -91,6 +123,8 @@ type
     SqlTekst: TSynEdit;
     Linjal, MetaLinjal: TPaintBox;
     StiFelt: TEdit;
+    SqlFilFelt: TEdit;
+    DbEksempler: TObjectList;
     FraFelt, NavnFelt, MappeFelt, VertFelt: TEdit;
     SisteKopi: string;
     SqlFarge: TSynSQLSyn;
@@ -118,6 +152,14 @@ type
     procedure LagreSqlClick(Sender: TObject);
     procedure SlettSqlClick(Sender: TObject);
     procedure EksemplerClick(Sender: TObject);
+    procedure VelgSqlFilClick(Sender: TObject);
+    function DbEksempelFil(T: TTilkobling): string;
+    procedure LesEksempelListe(const Filnavn: string; Liste: TObjectList);
+    procedure SkrivEksempelListe(const Filnavn, Overskrift: string; Liste: TObjectList);
+    procedure LesDbEksempler;
+    procedure LagreEksempel(Liste: TObjectList; ForDb: Boolean);
+    procedure LagreDbSqlClick(Sender: TObject);
+    procedure DbFilClick(Sender: TObject);
     procedure KommenterLinjer(Fjern: Integer);
     procedure KommenterClick(Sender: TObject);
     procedure BlokkClick(Sender: TObject);
@@ -201,6 +243,71 @@ type
     function GeneratorVerdi(const Navn: string): Int64;
     procedure VisMetadata(Info: TNodeInfo);
     procedure KjorSQL;
+    procedure KjorEn(const Sql: string; Start: TPoint);
+    procedure KjorSkript(const Liste: TSetninger);
+    procedure KjorSetningVedMarkor;
+    procedure KjorSetningClick(Sender: TObject);
+    function SetningVedMarkor(out Liste: TSetninger; out Nr: Integer; out Psql: Boolean): Boolean;
+    function HeleTeksten(out Fra, Til: TPoint): Boolean;
+    function SporOmFeil(Nr, Antall: Integer; const Melding: string): TModalResult;
+    procedure Logg(const Tekst: string);
+    procedure TaTabellTall(var Tall: TTabellTall);
+    function TabellNavn(Id: Integer): string;
+    function TabellRapport(const Foer, Etter: TTabellTall; const Sql: string; out FullScan: string): string;
+    procedure VisPlan(const Sql, Plan: string; Kjort: Boolean; const Stats: TPerfCounters;
+      HarStats: Boolean; Rader: Integer; const Tabeller: string);
+    function HentPlan(S: TIBSQL): string;
+    procedure VisPlanUtenAKjore;
+    procedure VisPlanClick(Sender: TObject);
+    function LagEksport(Art: TEksportArt; BareDenne: Boolean; const Tabell: string;
+      out Antall: Integer): string;
+    function ValgtFelt: TField;
+    procedure RutenettMus(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure RutenettMenyVises(Sender: TObject);
+    procedure KopierCelleClick(Sender: TObject);
+    procedure KopierRadClick(Sender: TObject);
+    procedure KopierAltClick(Sender: TObject);
+    function GjettTabell: string;
+    function SporTabell(out Tabell: string): Boolean;
+    procedure LagreEksport(Sql: Boolean);
+    procedure LagreCsvClick(Sender: TObject);
+    procedure LagreInsertClick(Sender: TObject);
+    procedure KopierSqlClick(Sender: TObject);
+    procedure LagRutenettMeny;
+    procedure LastForslagsdata;
+    function FelterFor(const Tabell: string): TStringList;
+    procedure FinnTabellerISetning(Alias, Tabeller: TStringList);
+    procedure FyllForslag(Sender: TObject);
+    procedure FiltrerForslag(var Valgt: string);
+    procedure ForslagSok(var APosition: Integer);
+    procedure ForslagValgt(var Value: string; SourceValue: string;
+      var SourceStart, SourceEnd: TPoint; KeyChar: TUTF8Char; Shift: TShiftState);
+    function ForslagTegn(const AKey: string; ACanvas: TCanvas; X, Y: Integer;
+      Selected: Boolean; Index: Integer): Boolean;
+    procedure ForslagEtterPunktum(Data: PtrInt);
+    procedure SqlKommando(Sender: TObject; var Command: TSynEditorCommand;
+      var AChar: TUTF8Char; Data: Pointer);
+    procedure SqlKommandoHandler(Sender: TObject; AfterProcessing: Boolean;
+      var Handled: Boolean; var Command: TSynEditorCommand; var AChar: TUTF8Char;
+      Data: Pointer; HandlerData: Pointer);
+    procedure GlemForslag;
+    procedure LagFullforing;
+    procedure LeggAvhengighet(Forelder: TTreeNode; const Navn: string; Typ: Integer;
+      const Felter, Beregnet, Sjekk, SjekkTabell: string; Legacy, ErView: Boolean);
+    procedure LeggAvhengigheter(Node: TTreeNode; Info: TNodeInfo);
+    procedure GaTil(Node: TTreeNode);
+    function BrukesAvKommentar(const Navn, Typer, Felt: string): string;
+    function ListeFraSql(const Sql: string): TStringList;
+    function EnVerdi(const Sql: string): string;
+    function KildeSomEndring(Ext: TExtractObjectTypes; const Navn: string): string;
+    function ObjektNode(Node: TTreeNode): TNodeInfo;
+    function ErFeltNode(Node: TTreeNode): Boolean;
+    function ErIndeksNode(Node: TTreeNode): Boolean;
+    function LagForslag(Art: TForslag; Node: TTreeNode): string;
+    procedure SettInnForslag(const Tekst: string);
+    procedure SqlForslagClick(Sender: TObject);
+    procedure LeggForslagMeny(Node: TTreeNode);
+    procedure GaTilClick(Sender: TObject);
     procedure VisData(const Tabell: string);
     function ForsteOrd(const Sql: string): string;
     procedure SettStatus(const Tekst: string);
@@ -1226,12 +1333,15 @@ begin
   Caption := 'Fbverktoy';
   Tilkoblinger := TObjectList.Create(True);
   Eksempler := TObjectList.Create(True);
+  DbEksempler := TObjectList.Create(True);
   { Standardvalg under System: vanlig statistikk, og validering som bare leser. }
   StatValg := ',-d,-i,';
   ValValg := ',-v,-full,-n,';
   DB := TIBDatabase.Create(Self);
   TR := TIBTransaction.Create(Self);
   Q := TIBQuery.Create(Self);
+  Q.EnableStatistics := True;
+  TabellNavnListe := TStringList.Create;
   Extract := TIBExtract.Create(Self);
   DB.LoginPrompt := False;
   DB.SQLDialect := 3;
@@ -1278,6 +1388,7 @@ begin
   Application.RemoveAsyncCalls(Self);
   KobleFra;
   Eksempler.Free;
+  DbEksempler.Free;
   Tilkoblinger.Free;
 end;
 
@@ -1297,7 +1408,24 @@ begin
       Exit;
     end;
   end;
-  if (Key = 120) and KnappKjor.Enabled then
+  if Kjorer and (Key = VK_ESCAPE) then
+  begin
+    AvbrytSkript := True;
+    Key := 0;
+  end
+  else if SqlTekst.Focused and (Shift = [ssCtrl]) and (Key = VK_RETURN) then
+  begin
+    { Ctrl+Enter: bare setningen der markøren står. }
+    if KnappKjor.Enabled then
+      KjorSetningVedMarkor;
+    Key := 0;
+  end
+  else if (Key = 120) and (Shift = [ssShift]) and KnappKjor.Enabled then
+  begin
+    VisPlanUtenAKjore;
+    Key := 0;
+  end
+  else if (Key = 120) and KnappKjor.Enabled then
   begin
     KjorSQL;
     Key := 0;
@@ -1319,6 +1447,16 @@ begin
   else if SqlTekst.Focused and (Shift = [ssCtrl]) and (Key = Ord('K')) then
   begin
     VenterPaK := True;
+    Key := 0;
+  end
+  else if Rutenett.Focused and (Key = Ord('C')) and (Shift = [ssCtrl]) then
+  begin
+    KopierCelleClick(nil);
+    Key := 0;
+  end
+  else if Rutenett.Focused and (Key = Ord('C')) and (Shift = [ssCtrl, ssShift]) then
+  begin
+    KopierAltClick(nil);
     Key := 0;
   end
   else if Shift = [ssCtrl] then
@@ -1412,7 +1550,7 @@ begin
   KnappLimInn := VerktoyKnapp(ikLimInn, 194, 'Lim inn (Ctrl+V)', LimInnClick);
   KnappAngre := VerktoyKnapp(ikAngre, 224, 'Angre (Ctrl+Z)', AngreClick);
   Skille(258);
-  KnappKjor := VerktoyKnapp(ikKjor, 264, 'Kjør SQL (F9)', KjorClick);
+  KnappKjor := VerktoyKnapp(ikKjor, 264, 'Kjør SQL eller skript (F9). Ctrl+Enter kjører setningen ved markøren', KjorClick);
   KnappCommit := VerktoyKnapp(ikCommit, 294, 'Commit', CommitClick);
   KnappRollback := VerktoyKnapp(ikRollback, 324, 'Rollback', RollbackClick);
   Skille(358);
@@ -1427,7 +1565,7 @@ begin
     Width := 900;
   with Status.Panels.Add do
   begin
-    Width := 240;
+    Width := 340;
     Alignment := taRightJustify;
   end;
 
@@ -1464,6 +1602,12 @@ begin
   SideMeta := TTabSheet.Create(Self);
   SideMeta.PageControl := Sider;
   SideMeta.Caption := 'Metadata';
+  SidePlan := TTabSheet.Create(Self);
+  SidePlan.PageControl := Sider;
+  SidePlan.Caption := 'Plan';
+  SideLogg := TTabSheet.Create(Self);
+  SideLogg.PageControl := Sider;
+  SideLogg.Caption := 'Logg';
 
   SqlFarge := TSynSQLSyn.Create(Self);
   SettSqlFarger(SqlFarge);
@@ -1476,6 +1620,7 @@ begin
   SqlTekst.Highlighter := SqlFarge;
   SqlTekst.OnStatusChange := SqlEndret;
   LagSqlMeny;
+  LagFullforing;
 
   { Delelinjen mellom SQL-vinduet og resultatet kan dras opp og ned. }
   DelerSql := TSplitter.Create(Self);
@@ -1504,7 +1649,10 @@ begin
   Kilde.DataSet := Q;
   Rutenett.DataSource := Kilde;
   Rutenett.OnDblClick := RutenettDblClick;
-  Rutenett.Hint := 'Dobbeltklikk på et felt for å se hele innholdet (tekst, bilde eller binærdata)';
+  Rutenett.OnMouseDown := RutenettMus;
+  LagRutenettMeny;
+  Rutenett.Hint := 'Dobbeltklikk på et felt for å se hele innholdet. ' +
+    'Høyreklikk for å kopiere eller lagre resultatet';
   Rutenett.ShowHint := True;
 
   MetaFarge := TSynSQLSyn.Create(Self);
@@ -1522,6 +1670,25 @@ begin
   MetaTekst.OnStatusChange := MetaEndret;
   MetaLinjal.Font.Assign(MetaTekst.Font);
   MetaLinjal.Height := MetaTekst.LineHeight + 4;
+
+  { Logg fra skript: én linje per setning. }
+  LoggTekst := TSynEdit.Create(Self);
+  LoggTekst.Parent := SideLogg;
+  LoggTekst.Align := alClient;
+  LoggTekst.ReadOnly := True;
+  KlareEditor(LoggTekst);
+  LoggTekst.Gutter.Visible := False;
+  { Plan og statistikk for siste spørring. }
+  PlanTekst := TSynEdit.Create(Self);
+  PlanTekst.Parent := SidePlan;
+  PlanTekst.Align := alClient;
+  PlanTekst.ReadOnly := True;
+  KlareEditor(PlanTekst);
+  PlanTekst.Gutter.Visible := False;
+  PlanTekst.Lines.Text := 'Her kommer tid, lesinger og planen for siste spørring. ' +
+    'Shift+F9 viser planen uten å kjøre.';
+
+  LoggTekst.Lines.Text := 'Her kommer loggen når du kjører et skript (flere setninger eller SET TERM) med F9.';
 end;
 
 function THovedForm.IniFil: string;
@@ -1576,7 +1743,9 @@ begin
       else if Nokkel = 'passord' then
         T.Passord := Verdi
       else if Nokkel = 'tegnsett' then
-        T.Tegnsett := Verdi;
+        T.Tegnsett := Verdi
+      else if Nokkel = 'sqlfil' then
+        T.SqlFil := Verdi;
     end;
     if T <> nil then
       Tilkoblinger.Add(T);
@@ -1604,6 +1773,8 @@ begin
       Fil.Add('bruker : ' + T.Bruker);
       Fil.Add('passord : ' + T.Passord);
       Fil.Add('tegnsett : ' + T.Tegnsett);
+      if T.SqlFil <> '' then
+        Fil.Add('sqlfil : ' + T.SqlFil);
     end;
     Fil.SaveToFile(IniFil);
     fpchmod(IniFil, &600);
@@ -1662,6 +1833,11 @@ begin
 end;
 
 procedure THovedForm.LesEksempelFil;
+begin
+  LesEksempelListe(EksempelFil, Eksempler);
+end;
+
+procedure THovedForm.LesEksempelListe(const Filnavn: string; Liste: TObjectList);
 var
   Fil, SQL: TStringList;
   I: Integer;
@@ -1676,7 +1852,7 @@ var
     if (E <> nil) and (Tekst <> '') then
     begin
       E.Sql := Tekst;
-      Eksempler.Add(E);
+      Liste.Add(E);
       E := nil;
     end
     else
@@ -1685,13 +1861,15 @@ var
     IBlokk := False;
   end;
 begin
-  Eksempler.Clear;
+  Liste.Clear;
+  if not FileExists(Filnavn) then
+    Exit;
   Fil := TStringList.Create;
   SQL := TStringList.Create;
   E := nil;
   IBlokk := False;
   try
-    Fil.LoadFromFile(EksempelFil);
+    Fil.LoadFromFile(Filnavn);
     for I := 0 to Fil.Count - 1 do
     begin
       Linje := Fil[I];
@@ -1739,6 +1917,11 @@ begin
 end;
 
 procedure THovedForm.SkrivEksempler;
+begin
+  SkrivEksempelListe(EksempelFil, 'Eksempler for Fbverktoy.', Eksempler);
+end;
+
+procedure THovedForm.SkrivEksempelListe(const Filnavn, Overskrift: string; Liste: TObjectList);
 var
   Fil, Del: TStringList;
   I, J: Integer;
@@ -1747,11 +1930,11 @@ begin
   Fil := TStringList.Create;
   Del := TStringList.Create;
   try
-    Fil.Add('# Eksempler for Fbverktoy.');
+    Fil.Add('# ' + Overskrift);
     Fil.Add('# navn :, deretter SQL mellom <<< og >>>.');
-    for I := 0 to Eksempler.Count - 1 do
+    for I := 0 to Liste.Count - 1 do
     begin
-      E := TEksempel(Eksempler[I]);
+      E := TEksempel(Liste[I]);
       Fil.Add('');
       Fil.Add('navn : ' + E.Navn);
       Fil.Add('<<<');
@@ -1762,52 +1945,206 @@ begin
         Fil.Add(Del[J]);
       Fil.Add('>>>');
     end;
-    Fil.SaveToFile(EksempelFil);
+    if ExtractFilePath(Filnavn) <> '' then
+      ForceDirectories(ExtractFilePath(Filnavn));
+    Fil.SaveToFile(Filnavn);
   finally
     Del.Free;
     Fil.Free;
   end;
 end;
 
+const
+  { Tag på menypunktene: eksempler for databasen ligger over denne grensen. }
+  DbTag = 100000;
+
 procedure THovedForm.FyllEksempler;
 var
   I: Integer;
   M, Slett: TMenuItem;
+
+  function Punkt(Forelder: TMenuItem; const Tittel: string; Tag: Integer;
+    Hendelse: TNotifyEvent): TMenuItem;
+  begin
+    Result := TMenuItem.Create(EksempelMeny);
+    Result.Caption := Tittel;
+    Result.Tag := Tag;
+    Result.OnClick := Hendelse;
+    if Forelder = nil then
+      EksempelMeny.Items.Add(Result)
+    else
+      Forelder.Add(Result);
+  end;
+
+  function Overskrift(const Tittel: string): TMenuItem;
+  begin
+    Result := Punkt(nil, Tittel, -1, nil);
+    Result.Enabled := False;
+  end;
+
 begin
-  { Menyen under bokikonet: eksemplene, så lagre og slett. }
+  { Menyen under bokikonet: spørringene for databasen du er koblet til,
+    de generelle eksemplene, og så lagre og slett. }
   EksempelMeny.Items.Clear;
+  if Aktiv <> nil then
+  begin
+    Overskrift('— ' + Aktiv.Navn + ' —');
+    for I := 0 to DbEksempler.Count - 1 do
+      Punkt(nil, TEksempel(DbEksempler[I]).Navn, DbTag + I, HentClick);
+    if DbEksempler.Count = 0 then
+      Overskrift('(ingen lagret ennå)');
+    Punkt(nil, '-', -1, nil);
+    Overskrift('— Generelle —');
+  end;
   for I := 0 to Eksempler.Count - 1 do
+    Punkt(nil, TEksempel(Eksempler[I]).Navn, I, HentClick);
+  Punkt(nil, '-', -1, nil);
+  Punkt(nil, 'Lagre SQL som generelt eksempel …', -1, LagreSqlClick);
+  if Aktiv <> nil then
+    Punkt(nil, 'Lagre SQL for ' + Aktiv.Navn + ' …', -1, LagreDbSqlClick);
+  if Eksempler.Count + DbEksempler.Count > 0 then
   begin
-    M := TMenuItem.Create(EksempelMeny);
-    M.Caption := TEksempel(Eksempler[I]).Navn;
-    M.Tag := I;
-    M.OnClick := HentClick;
-    EksempelMeny.Items.Add(M);
-  end;
-  if Eksempler.Count > 0 then
-  begin
-    M := TMenuItem.Create(EksempelMeny);
-    M.Caption := '-';
-    EksempelMeny.Items.Add(M);
-  end;
-  M := TMenuItem.Create(EksempelMeny);
-  M.Caption := 'Lagre SQL som eksempel …';
-  M.OnClick := LagreSqlClick;
-  EksempelMeny.Items.Add(M);
-  if Eksempler.Count > 0 then
-  begin
-    Slett := TMenuItem.Create(EksempelMeny);
-    Slett.Caption := 'Slett eksempel';
-    EksempelMeny.Items.Add(Slett);
+    Slett := Punkt(nil, 'Slett eksempel', -1, nil);
+    for I := 0 to DbEksempler.Count - 1 do
+      Punkt(Slett, Aktiv.Navn + ': ' + TEksempel(DbEksempler[I]).Navn, DbTag + I, SlettSqlClick);
+    if (DbEksempler.Count > 0) and (Eksempler.Count > 0) then
+      Punkt(Slett, '-', -1, nil);
     for I := 0 to Eksempler.Count - 1 do
-    begin
-      M := TMenuItem.Create(EksempelMeny);
-      M.Caption := TEksempel(Eksempler[I]).Navn;
-      M.Tag := I;
-      M.OnClick := SlettSqlClick;
-      Slett.Add(M);
-    end;
+      Punkt(Slett, TEksempel(Eksempler[I]).Navn, I, SlettSqlClick);
   end;
+  if Aktiv <> nil then
+  begin
+    M := Punkt(nil, 'Fil for ' + Aktiv.Navn + ' …', -1, DbFilClick);
+    M.Hint := DbEksempelFil(Aktiv);
+  end;
+end;
+
+function TryggFilnavn(const Navn: string): string;
+var
+  I: Integer;
+begin
+  Result := Navn;
+  for I := 1 to Length(Result) do
+    if Result[I] in ['/', '\', ':', '*', '?', '"', '<', '>', '|', ' '] then
+      Result[I] := '_';
+  if Result = '' then
+    Result := 'database';
+end;
+
+function THovedForm.DbEksempelFil(T: TTilkobling): string;
+begin
+  { Egen fil per tilkobling. ~ betyr hjemmemappen. }
+  if T = nil then
+    Exit('');
+  Result := T.SqlFil;
+  if (Result <> '') and (Result[1] = '~') then
+    Result := GetUserDir + Copy(Result, 3, MaxInt);
+  if Result = '' then
+    Result := ExtractFilePath(IniFil) + 'sql' + PathDelim + TryggFilnavn(T.Navn) + '.sql';
+end;
+
+procedure THovedForm.LesDbEksempler;
+begin
+  DbEksempler.Clear;
+  if Aktiv <> nil then
+    try
+      LesEksempelListe(DbEksempelFil(Aktiv), DbEksempler);
+    except
+      on E: Exception do
+        SettStatus('Kunne ikke lese ' + DbEksempelFil(Aktiv) + ': ' + EnLinje(E.Message));
+    end;
+  FyllEksempler;
+end;
+
+procedure SettFilDialog(Dialog: TSaveDialog; const Fil: string);
+var
+  Mappe: string;
+begin
+  { GTK-dialogen gir feil om mappen ikke finnes ennå (som sql/ før første
+    lagring). Da åpnes nærmeste mappe som finnes, med filnavnet utfylt. }
+  Mappe := ExcludeTrailingPathDelimiter(ExtractFilePath(Fil));
+  while (Mappe <> '') and not DirectoryExists(Mappe) do
+  begin
+    if ExtractFileDir(Mappe) = Mappe then
+      Break;
+    Mappe := ExtractFileDir(Mappe);
+  end;
+  if (Mappe = '') or not DirectoryExists(Mappe) then
+    Mappe := GetUserDir;
+  Dialog.InitialDir := Mappe;
+  if DirectoryExists(ExtractFilePath(Fil)) then
+    Dialog.FileName := Fil
+  else
+    Dialog.FileName := ExtractFileName(Fil);
+end;
+
+procedure THovedForm.VelgSqlFilClick(Sender: TObject);
+var
+  Dialog: TSaveDialog;
+begin
+  if SqlFilFelt = nil then
+    Exit;
+  Dialog := TSaveDialog.Create(Self);
+  try
+    Dialog.Title := 'Fil for spørringene til denne databasen';
+    Dialog.Filter := 'SQL-filer (*.sql)|*.sql|Alle filer|*';
+    Dialog.DefaultExt := 'sql';
+    Dialog.Options := Dialog.Options - [ofOverwritePrompt];
+    if Trim(SqlFilFelt.Text) <> '' then
+      SettFilDialog(Dialog, Trim(SqlFilFelt.Text))
+    else
+      SettFilDialog(Dialog, GetUserDir + 'Prosjekter' + PathDelim + 'fbverktoy.sql');
+    if Dialog.Execute then
+      SqlFilFelt.Text := Dialog.FileName;
+  finally
+    Dialog.Free;
+  end;
+end;
+
+procedure THovedForm.DbFilClick(Sender: TObject);
+var
+  Dialog: TSaveDialog;
+  Gammel, Ny: string;
+begin
+  { Velg hvor spørringene for databasen ligger. Finnes filen, leses den;
+    ellers flyttes spørringene som allerede er lagret dit. }
+  if Aktiv = nil then
+    Exit;
+  Gammel := DbEksempelFil(Aktiv);
+  Dialog := TSaveDialog.Create(Self);
+  try
+    Dialog.Title := 'Fil for spørringene til ' + Aktiv.Navn + '  (nå: ' + Gammel + ')';
+    Dialog.Filter := 'SQL-filer (*.sql)|*.sql|Alle filer|*';
+    Dialog.DefaultExt := 'sql';
+    Dialog.Options := Dialog.Options - [ofOverwritePrompt];
+    SettFilDialog(Dialog, Gammel);
+    if not Dialog.Execute then
+      Exit;
+    Ny := Dialog.FileName;
+  finally
+    Dialog.Free;
+  end;
+  if Ny = Gammel then
+    Exit;
+  if FileExists(Ny) then
+  begin
+    if MessageDlg(Ny + ' finnes.' + LineEnding + LineEnding +
+      'Bruke spørringene i den filen for ' + Aktiv.Navn + '?' + LineEnding +
+      'De som ligger i ' + Gammel + ' blir liggende der.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+      Exit;
+    Aktiv.SqlFil := Ny;
+    SkrivTilkoblinger;
+    LesDbEksempler;
+  end
+  else
+  begin
+    Aktiv.SqlFil := Ny;
+    if DbEksempler.Count > 0 then
+      SkrivEksempelListe(Ny, 'Spørringer for ' + Aktiv.Navn + ' i Fbverktoy.', DbEksempler);
+    SkrivTilkoblinger;
+    FyllEksempler;
+  end;
+  SettStatus('Spørringene for ' + Aktiv.Navn + ' ligger i ' + Ny);
 end;
 
 procedure THovedForm.EksemplerClick(Sender: TObject);
@@ -2284,7 +2621,7 @@ end;
 function THovedForm.RedigerTilkobling(T: TTilkobling; const Overskrift: string): Boolean;
 var
   Dialog: TForm;
-  Navn, Sti, Bruker, Passord, Tegnsett: TEdit;
+  Navn, Sti, Bruker, Passord, Tegnsett, SqlFil: TEdit;
   Etikett: TLabel;
   Ok, Avbryt: TButton;
   procedure Felt(const Tittel: string; Rad: Integer; Ut: TEdit; Hemmelig: Boolean);
@@ -2305,7 +2642,7 @@ begin
     Dialog.Position := poScreenCenter;
     Dialog.BorderStyle := bsDialog;
     Dialog.ClientWidth := 472;
-    Dialog.ClientHeight := 230;
+    Dialog.ClientHeight := 264;
     Navn := TEdit.Create(Dialog);
     Sti := TEdit.Create(Dialog);
     Bruker := TEdit.Create(Dialog);
@@ -2328,6 +2665,24 @@ begin
     Felt('Bruker', 84, Bruker, False);
     Felt('Passord', 118, Passord, True);
     Felt('Tegnsett', 152, Tegnsett, False);
+    SqlFil := TEdit.Create(Dialog);
+    Felt('SQL-fil', 186, SqlFil, False);
+    SqlFil.Width := 322;
+    SqlFil.TextHint := 'tom: sql/' + 'navn.sql ved siden av programmet';
+    SqlFil.Hint := 'Filen med spørringer for denne databasen i boken (bok-ikonet).' + LineEnding +
+      'Kan for eksempel ligge i prosjektmappen, så den følger prosjektet i git.';
+    SqlFil.ShowHint := True;
+    with TButton.Create(Dialog) do
+    begin
+      Parent := Dialog;
+      Caption := '…';
+      Hint := 'Velg eller lag filen';
+      ShowHint := True;
+      SetBounds(424, 183, 32, 28);
+      OnClick := VelgSqlFilClick;
+    end;
+    SqlFilFelt := SqlFil;
+    SqlFil.Text := T.SqlFil;
     Navn.Text := T.Navn;
     Sti.Text := T.Sti;
     Bruker.Text := T.Bruker;
@@ -2338,13 +2693,13 @@ begin
     Ok.Caption := 'OK';
     Ok.ModalResult := mrOk;
     Ok.Default := True;
-    Ok.SetBounds(276, 190, 88, 28);
+    Ok.SetBounds(276, 224, 88, 28);
     Avbryt := TButton.Create(Dialog);
     Avbryt.Parent := Dialog;
     Avbryt.Caption := 'Avbryt';
     Avbryt.ModalResult := mrCancel;
     Avbryt.Cancel := True;
-    Avbryt.SetBounds(372, 190, 88, 28);
+    Avbryt.SetBounds(372, 224, 88, 28);
     Result := Dialog.ShowModal = mrOk;
     if Result then
     begin
@@ -2355,6 +2710,7 @@ begin
       T.Tegnsett := Trim(Tegnsett.Text);
       if T.Tegnsett = '' then
         T.Tegnsett := 'UTF8';
+      T.SqlFil := Trim(SqlFil.Text);
       if (T.Navn = '') or (T.Sti = '') or (T.Bruker = '') then
       begin
         ShowMessage('Navn, sti og bruker må være fylt ut');
@@ -2363,6 +2719,7 @@ begin
     end;
   finally
     StiFelt := nil;
+    SqlFilFelt := nil;
     Dialog.Free;
   end;
 end;
@@ -2473,8 +2830,9 @@ begin
   if (MenyNode = nil) or (MenyNode.Data = nil) then
     Exit;
   Info := TNodeInfo(MenyNode.Data);
+  GlemForslag;
   if not ((Info.Art = naGruppe) or (Info.Handling = hnBrukere) or
-    ((Info.Art = naObjekt) and (Info.Extract in [eoTable, eoView, eoDomain]))) then
+    ((Info.Art = naObjekt) and (Info.Extract in [eoTable, eoView, eoDomain, eoProcedure, eoFunction, eoTrigger, eoGenerator, eoException, eoPackage]))) then
     Exit;
   Info.Lastet := False;
   MenyNode.Collapse(False);
@@ -2554,7 +2912,13 @@ begin
     naGruppe:
       Punkt('Oppdater', OppdaterClick);
     naObjekt:
-      if TNodeInfo(Node.Data).Extract in [eoTable, eoView, eoDomain] then
+      if TNodeInfo(Node.Data).Handling = hnAvhengighet then
+      begin
+        Punkt('Gå til ' + TNodeInfo(Node.Data).Navn, GaTilClick);
+        if TNodeInfo(Node.Data).Extract in [eoTable, eoView] then
+          Punkt('Vis data', VisDataClick);
+      end
+      else if TNodeInfo(Node.Data).Extract in [eoTable, eoView, eoDomain, eoProcedure, eoFunction, eoTrigger, eoGenerator, eoException, eoPackage] then
       begin
         if TNodeInfo(Node.Data).Extract in [eoTable, eoView] then
           Punkt('Vis data', VisDataClick);
@@ -2578,6 +2942,7 @@ begin
           end;
       end;
   end;
+  LeggForslagMeny(Node);
   if Meny.Items.Count > 0 then
     Meny.PopUp;
 end;
@@ -2621,11 +2986,18 @@ procedure THovedForm.HentClick(Sender: TObject);
 var
   E: TEksempel;
   I: Integer;
+  Liste: TObjectList;
 begin
   I := TMenuItem(Sender).Tag;
-  if (I < 0) or (I >= Eksempler.Count) then
+  Liste := Eksempler;
+  if I >= DbTag then
+  begin
+    Liste := DbEksempler;
+    Dec(I, DbTag);
+  end;
+  if (I < 0) or (I >= Liste.Count) then
     Exit;
-  E := TEksempel(Eksempler[I]);
+  E := TEksempel(Liste[I]);
   SqlTekst.Text := E.Sql;
   SisteEksempel := E.Navn;
   Sider.ActivePage := SideSQL;
@@ -2633,9 +3005,9 @@ begin
   SettStatus(E.Navn);
 end;
 
-procedure THovedForm.LagreSqlClick(Sender: TObject);
+procedure THovedForm.LagreEksempel(Liste: TObjectList; ForDb: Boolean);
 var
-  Navn, Sql: string;
+  Navn, Sql, Hvor: string;
   I: Integer;
   E: TEksempel;
 begin
@@ -2645,50 +3017,92 @@ begin
     ShowMessage('SQL-vinduet er tomt');
     Exit;
   end;
+  if ForDb then
+    Hvor := Aktiv.Navn
+  else
+    Hvor := 'generelt eksempel';
   { Forslaget er eksempelet som sist ble hentet, så det er lett å lagre en rettelse. }
   Navn := SisteEksempel;
-  if not InputQuery('Lagre SQL som eksempel',
-    'Navn på eksempelet (samme navn erstatter det gamle)', Navn) then
+  if not InputQuery('Lagre SQL – ' + Hvor,
+    'Navn (samme navn erstatter det gamle)', Navn) then
     Exit;
   Navn := Trim(Navn);
   if Navn = '' then
     Exit;
   E := nil;
-  for I := 0 to Eksempler.Count - 1 do
-    if SameText(TEksempel(Eksempler[I]).Navn, Navn) then
+  for I := 0 to Liste.Count - 1 do
+    if SameText(TEksempel(Liste[I]).Navn, Navn) then
     begin
-      E := TEksempel(Eksempler[I]);
+      E := TEksempel(Liste[I]);
       Break;
     end;
   if E = nil then
   begin
     E := TEksempel.Create;
-    Eksempler.Add(E);
+    Liste.Add(E);
   end;
   E.Navn := Navn;
   E.Sql := Sql;
   SisteEksempel := Navn;
-  SkrivEksempler;
+  try
+    if ForDb then
+    begin
+      SkrivEksempelListe(DbEksempelFil(Aktiv), 'Spørringer for ' + Aktiv.Navn + ' i Fbverktoy.', DbEksempler);
+      SettStatus('Lagret ' + Navn + ' i ' + DbEksempelFil(Aktiv));
+    end
+    else
+    begin
+      SkrivEksempler;
+      SettStatus('Lagret eksempelet ' + Navn);
+    end;
+  except
+    on Ex: Exception do
+      MessageDlg('Kunne ikke lagre: ' + Ex.Message, mtError, [mbOK], 0);
+  end;
   FyllEksempler;
-  SettStatus('Lagret eksempelet ' + Navn);
+end;
+
+procedure THovedForm.LagreSqlClick(Sender: TObject);
+begin
+  LagreEksempel(Eksempler, False);
+end;
+
+procedure THovedForm.LagreDbSqlClick(Sender: TObject);
+begin
+  if Aktiv <> nil then
+    LagreEksempel(DbEksempler, True);
 end;
 
 procedure THovedForm.SlettSqlClick(Sender: TObject);
 var
   E: TEksempel;
   I: Integer;
+  Liste: TObjectList;
+  ForDb: Boolean;
 begin
   I := TMenuItem(Sender).Tag;
-  if (I < 0) or (I >= Eksempler.Count) then
+  ForDb := I >= DbTag;
+  Liste := Eksempler;
+  if ForDb then
+  begin
+    if Aktiv = nil then
+      Exit;
+    Liste := DbEksempler;
+    Dec(I, DbTag);
+  end;
+  if (I < 0) or (I >= Liste.Count) then
     Exit;
-  E := TEksempel(Eksempler[I]);
+  E := TEksempel(Liste[I]);
   if MessageDlg('Slette eksempelet ' + E.Navn + '?', mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then
     Exit;
   if SameText(SisteEksempel, E.Navn) then
     SisteEksempel := '';
-  Eksempler.Delete(I);
-  SkrivEksempler;
+  Liste.Delete(I);
+  if ForDb then
+    SkrivEksempelListe(DbEksempelFil(Aktiv), 'Spørringer for ' + Aktiv.Navn + ' i Fbverktoy.', DbEksempler)
+  else
+    SkrivEksempler;
   FyllEksempler;
   SettStatus('Eksempelet er slettet');
 end;
@@ -2878,7 +3292,9 @@ begin
   Punkt('Kommenter av/på   (Ctrl+/)', KommenterClick);
   Punkt('Blokkommentar   (Shift+Alt+A)', BlokkClick);
   Punkt('-', nil);
-  Punkt('Kjør SQL   (F9)', KjorMenyClick);
+  Punkt('Kjør SQL eller skript   (F9)', KjorMenyClick);
+  Punkt('Kjør setningen ved markøren   (Ctrl+Enter)', KjorSetningClick);
+  Punkt('Vis plan uten å kjøre   (Shift+F9)', VisPlanClick);
   SqlMeny.OnPopup := SqlMenyApnes;
   SqlTekst.PopupMenu := SqlMeny;
 end;
@@ -2886,6 +3302,8 @@ end;
 procedure THovedForm.KobleTil(T: TTilkobling);
 begin
   KobleFra;
+  TabellNavnListe.Clear;
+  GlemForslag;
   DB.DatabaseName := T.Sti;
   DB.Params.Clear;
   DB.Params.Add('user_name=' + T.Bruker);
@@ -2894,6 +3312,7 @@ begin
   try
     DB.Connected := True;
     Aktiv := T;
+    LesDbEksempler;
     ByggTre;
     SettStatus('Koblet til ' + T.Sti);
   except
@@ -2924,6 +3343,11 @@ begin
   except
   end;
   Aktiv := nil;
+  if (DbEksempler <> nil) and not (csDestroying in ComponentState) then
+  begin
+    DbEksempler.Clear;
+    FyllEksempler;
+  end;
   MetaTekst.Clear;
   { Gruppene under databasen hører til tilkoblingen og må bort. }
   if not (csDestroying in ComponentState) then
@@ -4240,8 +4664,8 @@ begin
         Barn.Navn := Navn;
         if B <> #0 then
           Barn.Beskrivelse := B + ': ' + BokstavNavn(B);
-        { Tabeller, views og domener får en pil; innholdet hentes når den åpnes. }
-        if Info.Extract in [eoTable, eoView, eoDomain] then
+        { Objekter med innhold eller avhengigheter får en pil; innholdet hentes når den åpnes. }
+        if Info.Extract in [eoTable, eoView, eoDomain, eoProcedure, eoFunction, eoTrigger, eoGenerator, eoException, eoPackage] then
           Tre.Items.AddChild(BarnNode, '...');
         if Info.Extract = eoGenerator then
         begin
@@ -4875,10 +5299,17 @@ begin
   try
     Node.DeleteChildren;
     try
-      if Info.Extract = eoDomain then
-        LastDomene(Node, Info.Navn)
+      if Info.Extract in [eoTable, eoView, eoDomain] then
+      begin
+        if Info.Extract = eoDomain then
+          LastDomene(Node, Info.Navn)
+        else
+          LastTabell(Node, Info.Navn);
+        LeggAvhengigheter(Detalj(Node, 'Avhengigheter', ikReferanse,
+          'Hvem som bruker ' + Info.Navn + ', og hva den bruker'), Info);
+      end
       else
-        LastTabell(Node, Info.Navn);
+        LeggAvhengigheter(Node, Info);
       Info.Lastet := True;
     except
       on E: Exception do
@@ -5647,7 +6078,7 @@ begin
     naGruppe:
       LastGruppe(Node);
     naObjekt:
-      if Info.Extract in [eoTable, eoView, eoDomain] then
+      if Info.Extract in [eoTable, eoView, eoDomain, eoProcedure, eoFunction, eoTrigger, eoGenerator, eoException, eoPackage] then
         LastDetaljer(Node);
     naDetalj:
       if Info.Handling = hnBrukere then
@@ -5777,7 +6208,9 @@ begin
   if (Tre.Selected = nil) or (Tre.Selected.Data = nil) then
     Exit;
   Info := TNodeInfo(Tre.Selected.Data);
-  if (Info.Art = naObjekt) and (Info.Extract = eoGenerator) then
+  if Info.Handling = hnAvhengighet then
+    GaTil(Tre.Selected)
+  else if (Info.Art = naObjekt) and (Info.Extract = eoGenerator) then
   begin
     Sider.ActivePage := SideSQL;
     SqlTekst.Text := 'select gen_id(' + Sitat(Info.Navn) + ', 0) from rdb$database';
@@ -5911,55 +6344,3304 @@ begin
   Result := True;
 end;
 
-procedure THovedForm.KjorSQL;
-var
-  Sql, Ord: string;
-  Start: TPoint;
+{ --------------------------------------------------------------------------
+  Skript: deling i setninger og kjøring som i isql.
+  -------------------------------------------------------------------------- }
+
+function RaderTekst(N: Integer): string;
 begin
+  if N = 1 then
+    Result := '1 rad'
+  else
+    Result := IntToStr(N) + ' rader';
+end;
+
+function UtenLedendeKommentarer(const Tekst: string): string;
+var
+  P: Integer;
+begin
+  Result := TrimLeft(Tekst);
+  repeat
+    if Copy(Result, 1, 2) = '--' then
+    begin
+      P := Pos(#10, Result);
+      if P = 0 then
+        Exit('');
+      Result := TrimLeft(Copy(Result, P + 1, MaxInt));
+    end
+    else if Copy(Result, 1, 2) = '/*' then
+    begin
+      P := Pos('*/', Result);
+      if P = 0 then
+        Exit('');
+      Result := TrimLeft(Copy(Result, P + 2, MaxInt));
+    end
+    else
+      Exit;
+  until False;
+end;
+
+function Ordet(const Tekst: string; Nr: Integer): string;
+var
+  I, N: Integer;
+begin
+  { Ord nummer Nr (fra 1), med små bokstaver. Skilles av blanke, ( og ;. }
+  Result := '';
+  I := 1;
+  N := 0;
+  while I <= Length(Tekst) do
+  begin
+    while (I <= Length(Tekst)) and (Tekst[I] in [' ', #9, #10, #13, '(', ';']) do
+      Inc(I);
+    Result := '';
+    while (I <= Length(Tekst)) and not (Tekst[I] in [' ', #9, #10, #13, '(', ';']) do
+    begin
+      Result := Result + Tekst[I];
+      Inc(I);
+    end;
+    Inc(N);
+    if N = Nr then
+      Exit(LowerCase(Result));
+  end;
+  Result := '';
+end;
+
+function DelSkript(Linjer: TStrings; Fra, Til: TPoint; out HarSetTerm: Boolean): TSetninger;
+var
+  S, Term, NyTerm, Kjerne: string;
+  LS: array of Integer;
+  I, Slutt, Start, N, Y, Antall: Integer;
+  Innhold: Boolean;
+  C, Lukk: Char;
+  R: TRegExpr;
+  B: TStringBuilder;
+
+  function Pkt(Idx: Integer): TPoint;
+  var
+    Lav, Hoy, Midt: Integer;
+  begin
+    Lav := 1;
+    Hoy := N;
+    while Lav < Hoy do
+    begin
+      Midt := (Lav + Hoy + 1) div 2;
+      if LS[Midt] <= Idx then
+        Lav := Midt
+      else
+        Hoy := Midt - 1;
+    end;
+    Result := Point(Idx - LS[Lav] + 1, Lav);
+  end;
+
+  function Indeks(P: TPoint): Integer;
+  begin
+    if P.Y > N then
+      Result := Length(S) + 1
+    else if P.Y < 1 then
+      Result := 1
+    else
+      Result := Min(LS[P.Y] + P.X - 1, LS[P.Y + 1] - 1);
+  end;
+
+  procedure Legg(TilIdx, NesteIdx: Integer);
+  var
+    Ny: TSetning;
+  begin
+    if Innhold and (Start > 0) then
+    begin
+      Ny.Tekst := TrimRight(Copy(S, Start, TilIdx - Start));
+      Ny.Start := Pkt(Start);
+      Ny.Slutt := Pkt(NesteIdx);
+      Ny.SetTerm := False;
+      Kjerne := Trim(UtenLedendeKommentarer(Ny.Tekst));
+      if R.Exec(Kjerne) then
+      begin
+        Ny.SetTerm := True;
+        NyTerm := R.Match[1];
+        HarSetTerm := True;
+      end;
+      if Antall = Length(Result) then
+        SetLength(Result, Antall * 2 + 16);
+      Result[Antall] := Ny;
+      Inc(Antall);
+      if Ny.SetTerm then
+        Term := NyTerm;
+    end;
+    Start := 0;
+    Innhold := False;
+  end;
+
+begin
+  HarSetTerm := False;
+  Result := nil;
+  Antall := 0;
+  N := Linjer.Count;
+  if N = 0 then
+    Exit;
+  { Hele teksten i én streng med #10, og hvor hver linje begynner. }
+  SetLength(LS, N + 2);
+  B := TStringBuilder.Create;
+  try
+    for Y := 1 to N do
+    begin
+      LS[Y] := B.Length + 1;
+      B.Append(Linjer[Y - 1]);
+      B.Append(#10);
+    end;
+    S := B.ToString;
+  finally
+    B.Free;
+  end;
+  LS[N + 1] := Length(S) + 1;
+  R := TRegExpr.Create('^SET\s+TERM\s+(\S+)$');
+  try
+    R.ModifierI := True;
+    Term := ';';
+    I := Indeks(Fra);
+    Slutt := Min(Indeks(Til), Length(S) + 1);
+    Start := 0;
+    Innhold := False;
+    while I < Slutt do
+    begin
+      C := S[I];
+      if (Start = 0) and not (C in [' ', #9, #10, #13]) then
+        Start := I;
+      if (C = '-') and (I + 1 < Slutt) and (S[I + 1] = '-') then
+      begin
+        while (I < Slutt) and (S[I] <> #10) do
+          Inc(I);
+        Continue;
+      end;
+      if (C = '/') and (I + 1 < Slutt) and (S[I + 1] = '*') then
+      begin
+        Inc(I, 2);
+        while (I < Slutt) and not ((S[I] = '*') and (I + 1 < Slutt) and (S[I + 1] = '/')) do
+          Inc(I);
+        Inc(I, 2);
+        Continue;
+      end;
+      if (C in ['q', 'Q']) and (I + 2 < Slutt) and (S[I + 1] = '''') and
+         ((I = 1) or not (S[I - 1] in ['A'..'Z', 'a'..'z', '0'..'9', '_', '$'])) then
+      begin
+        // q-tekst fra Firebird 3, som q'[...]': alt fram til sluttegnet og ' er tekst.
+        case S[I + 2] of
+          '(': Lukk := ')';
+          '[': Lukk := ']';
+          '{': Lukk := '}';
+          '<': Lukk := '>';
+        else
+          Lukk := S[I + 2];
+        end;
+        Inc(I, 3);
+        while (I + 1 < Slutt) and not ((S[I] = Lukk) and (S[I + 1] = '''')) do
+          Inc(I);
+        Inc(I, 2);
+        Innhold := True;
+        Continue;
+      end;
+      if C in ['''', '"'] then
+      begin
+        Inc(I);
+        while I < Slutt do
+          if S[I] = C then
+          begin
+            if (I + 1 < Slutt) and (S[I + 1] = C) then
+              Inc(I, 2)
+            else
+              Break;
+          end
+          else
+            Inc(I);
+        Inc(I);
+        Innhold := True;
+        Continue;
+      end;
+      if (C = Term[1]) and (I + Length(Term) <= Slutt) and
+         (Copy(S, I, Length(Term)) = Term) then
+      begin
+        Legg(I, I + Length(Term));
+        Inc(I, Length(Term));
+        Continue;
+      end;
+      if not (C in [' ', #9, #10, #13]) then
+        Innhold := True;
+      Inc(I);
+    end;
+    Legg(Slutt, Slutt);
+  finally
+    R.Free;
+  end;
+  SetLength(Result, Antall);
+end;
+
+{ --------------------------------------------------------------------------
+  Plan og statistikk: tid, reads, fetches, tall per tabell og planen.
+  -------------------------------------------------------------------------- }
+
+function TallTekst(N: Int64): string;
+var
+  S: string;
+  I: Integer;
+begin
+  { Tusenskille med mellomrom, som på norsk. }
+  S := IntToStr(Abs(N));
+  Result := '';
+  for I := Length(S) downto 1 do
+  begin
+    Result := S[I] + Result;
+    if ((Length(S) - I + 1) mod 3 = 0) and (I > 1) then
+      Result := ' ' + Result;
+  end;
+  if N < 0 then
+    Result := '-' + Result;
+end;
+
+function SekunderTekst(Ms: Int64): string;
+begin
+  if Ms < 1000 then
+    Result := IntToStr(Ms) + ' ms'
+  else
+    Result := StringReplace(Format('%.2f', [Ms / 1000]), '.', ',', []) + ' s';
+end;
+
+procedure THovedForm.TaTabellTall(var Tall: TTabellTall);
+var
+  Info: TIBDatabaseInfo;
+  K: Integer;
+begin
+  { Teller per tabell for denne tilkoblingen, siden den ble åpnet:
+    lest med indeks, lest uten indeks, satt inn, endret og slettet. }
+  for K := 0 to High(Tall) do
+  begin
+    if Tall[K] = nil then
+      Tall[K] := TStringList.Create;
+    Tall[K].Clear;
+  end;
+  Info := TIBDatabaseInfo.Create(nil);
+  try
+    Info.Database := DB;
+    try
+      Tall[0].Assign(Info.ReadIdxCount);
+      Tall[1].Assign(Info.ReadSeqCount);
+      Tall[2].Assign(Info.InsertCount);
+      Tall[3].Assign(Info.UpdateCount);
+      Tall[4].Assign(Info.DeleteCount);
+      Tall[5].Values['R'] := IntToStr(Info.Reads);
+      Tall[5].Values['W'] := IntToStr(Info.Writes);
+      Tall[5].Values['F'] := IntToStr(Info.Fetches);
+      Tall[5].Values['M'] := IntToStr(Info.CurrentMemory);
+      Tall[5].Values['T'] := IntToStr(GetTickCount64);
+    except
+      { Ikke alle servere svarer på dette. Da blir det ingen tabelltall. }
+    end;
+  finally
+    Info.Free;
+  end;
+end;
+
+function TellereFra(const Foer, Etter: TTabellTall; var Stats: TPerfCounters): Boolean;
+  function D(const N: string): Int64;
+  begin
+    Result := StrToInt64Def(Etter[5].Values[N], 0) - StrToInt64Def(Foer[5].Values[N], 0);
+  end;
+begin
+  { Når IBX ikke har tall for setningen (insert, update, delete), brukes
+    tilkoblingens egne tellere før og etter. }
+  Result := (Foer[5] <> nil) and (Etter[5] <> nil) and (Etter[5].Values['F'] <> '');
+  if not Result then
+    Exit;
+  Stats[psReads] := D('R');
+  Stats[psWrites] := D('W');
+  Stats[psFetches] := D('F');
+  Stats[psDeltaMemory] := D('M');
+  Stats[psRealTime] := D('T');
+end;
+
+procedure FriTabellTall(var Tall: TTabellTall);
+var
+  K: Integer;
+begin
+  for K := 0 to High(Tall) do
+    FreeAndNil(Tall[K]);
+end;
+
+function THovedForm.TabellNavn(Id: Integer): string;
+var
+  Q2: TIBSQL;
+begin
+  if TabellNavnListe.IndexOfName(IntToStr(Id)) < 0 then
+  begin
+    TabellNavnListe.Clear;
+    try
+      Q2 := Sporring('select rdb$relation_id, trim(rdb$relation_name) from rdb$relations');
+      try
+        while not Q2.EOF do
+        begin
+          TabellNavnListe.Add(Q2.Fields[0].AsString + '=' + Q2.Fields[1].AsString);
+          Q2.Next;
+        end;
+      finally
+        Q2.Free;
+      end;
+    except
+    end;
+  end;
+  Result := TabellNavnListe.Values[IntToStr(Id)];
+  if Result = '' then
+    Result := '(tabell ' + IntToStr(Id) + ')';
+end;
+
+function THovedForm.TabellRapport(const Foer, Etter: TTabellTall; const Sql: string;
+  out FullScan: string): string;
+var
+  Id: TStringList;
+  I, K, Nr: Integer;
+  D: array[0..4] of Int64;
+  Navn, Linje: string;
+  Linjer, Navner: TStringList;
+  SqlStor: string;
+  Bredde: Integer;
+begin
+  { Forskjellen mellom før og etter, per tabell. Firebirds egne tabeller
+    (RDB$ og MON$) tas bare med når spørringen nevner dem. }
+  Result := '';
+  FullScan := '';
+  if (Etter[0] = nil) or (Foer[0] = nil) then
+    Exit;
+  SqlStor := UpperCase(Sql);
+  Id := TStringList.Create;
+  Linjer := TStringList.Create;
+  Navner := TStringList.Create;
+  try
+    Id.Sorted := True;
+    Id.Duplicates := dupIgnore;
+    for K := 0 to 4 do
+      for I := 0 to Etter[K].Count - 1 do
+        Id.Add(Etter[K].Names[I]);
+    for I := 0 to Id.Count - 1 do
+    begin
+      Nr := StrToIntDef(Id[I], -1);
+      for K := 0 to 4 do
+        D[K] := StrToInt64Def(Etter[K].Values[Id[I]], 0) - StrToInt64Def(Foer[K].Values[Id[I]], 0);
+      if (D[0] = 0) and (D[1] = 0) and (D[2] = 0) and (D[3] = 0) and (D[4] = 0) then
+        Continue;
+      Navn := TabellNavn(Nr);
+      if ((Copy(Navn, 1, 4) = 'RDB$') or (Copy(Navn, 1, 4) = 'MON$') or
+          (Copy(Navn, 1, 4) = 'SEC$')) and (Pos(Navn, SqlStor) = 0) then
+        Continue;
+      Navner.Add(Navn);
+      Linje := Format(' %12s %12s %9s %9s %9s', [TallTekst(D[0]), TallTekst(D[1]),
+        TallTekst(D[2]), TallTekst(D[3]), TallTekst(D[4])]);
+      if D[1] > 0 then
+      begin
+        Linje := Linje + '   ◄ leser hele tabellen';
+        if FullScan <> '' then
+          FullScan := FullScan + ', ';
+        FullScan := FullScan + Navn;
+      end;
+      Linjer.Add(Linje);
+    end;
+    { Navnekolonnen så bred som det lengste navnet. }
+    Bredde := 6;
+    for I := 0 to Navner.Count - 1 do
+      Bredde := Max(Bredde, Length(Navner[I]));
+    if Linjer.Count > 0 then
+    begin
+      Result := '  ' + Format('%-*s', [Bredde, 'Tabell']) + Format(' %12s %12s %9s %9s %9s',
+        ['Med indeks', 'Uten indeks', 'Inn', 'Endret', 'Slettet']) + LineEnding;
+      for I := 0 to Linjer.Count - 1 do
+        Result := Result + '  ' + Format('%-*s', [Bredde, Navner[I]]) + Linjer[I] + LineEnding;
+    end;
+  finally
+    Navner.Free;
+    Linjer.Free;
+    Id.Free;
+  end;
+end;
+
+function MerkPlan(const Plan: string): string;
+var
+  L: TStringList;
+  I: Integer;
+begin
+  { «Full Scan» og «Natural» betyr at hele tabellen leses uten indeks. }
+  L := TStringList.Create;
+  try
+    L.Text := Plan;
+    for I := 0 to L.Count - 1 do
+      if ((Pos('Full Scan', L[I]) > 0) and (Pos('Table ', L[I]) > 0)) or
+       (Pos(' NATURAL', UpperCase(L[I])) > 0) then
+        L[I] := L[I] + '   ◄ hele tabellen leses';
+    Result := L.Text;
+  finally
+    L.Free;
+  end;
+end;
+
+procedure THovedForm.VisPlan(const Sql, Plan: string; Kjort: Boolean;
+  const Stats: TPerfCounters; HarStats: Boolean; Rader: Integer; const Tabeller: string);
+var
+  L: TStringList;
+  Kort: string;
+begin
+  L := TStringList.Create;
+  try
+    Kort := EnLinje(UtenLedendeKommentarer(Sql));
+    if UTF8Length(Kort) > 200 then
+      Kort := UTF8Copy(Kort, 1, 199) + '…';
+    if Kjort then
+      L.Add('Kjørt ' + FormatDateTime('hh:nn:ss', Now) + ':  ' + Kort)
+    else
+      L.Add('Bare plan, ikke kjørt (' + FormatDateTime('hh:nn:ss', Now) + '):  ' + Kort);
+    L.Add('');
+    if Kjort and HarStats then
+    begin
+      L.Add(Format('  Tid       %12s', [SekunderTekst(Stats[psRealTime])]));
+      if Rader >= 0 then
+        L.Add(Format('  Rader     %12s', [TallTekst(Rader)]));
+      L.Add(Format('  Fetches   %12s    sider lest fra hurtigminnet', [TallTekst(Stats[psFetches])]));
+      L.Add(Format('  Reads     %12s    sider lest fra disken', [TallTekst(Stats[psReads])]));
+      L.Add(Format('  Writes    %12s    sider skrevet', [TallTekst(Stats[psWrites])]));
+      L.Add(Format('  Minne     %12s    endring i minnebruk på serveren',
+        [TallTekst(Stats[psDeltaMemory] div 1024) + ' kB']));
+      L.Add('');
+    end;
+    if Tabeller <> '' then
+    begin
+      L.Add('Rader per tabell:');
+      L.Add(TrimRight(Tabeller));
+      L.Add('');
+    end;
+    if Plan <> '' then
+    begin
+      L.Add('Plan:');
+      L.Add(TrimRight(MerkPlan(Plan)));
+    end
+    else
+      L.Add('Ingen plan: Firebird gir plan bare for select, update og delete.');
+    PlanTekst.Lines.Text := L.Text;
+  finally
+    L.Free;
+  end;
+end;
+
+function PlanFra(St: IStatement): string;
+begin
+  Result := '';
+  if St = nil then
+    Exit;
+  try
+    Result := Trim(St.GetPlan);
+  except
+    Result := '';
+  end;
+end;
+
+function THovedForm.HentPlan(S: TIBSQL): string;
+begin
+  Result := PlanFra(S.Statement);
+end;
+
+procedure THovedForm.VisPlanUtenAKjore;
+var
+  Liste: TSetninger;
+  Nr: Integer;
+  Psql: Boolean;
+  Sql: string;
+  S: TIBSQL;
+  Tom: TPerfCounters;
+begin
+  { Planen for setningen ved markøren (eller det merkede), uten å kjøre den. }
   if not DB.Connected then
   begin
     ShowMessage('Ingen database er koblet til');
     Exit;
   end;
-  Start := SqlStart;
   if SqlTekst.SelAvail then
-    Sql := SqlTekst.SelText
+    Sql := Trim(SqlTekst.SelText)
+  else if SetningVedMarkor(Liste, Nr, Psql) and not Psql then
+    Sql := Liste[Nr].Tekst
   else
-    Sql := SqlTekst.Text;
-  Sql := Trim(Sql);
+    Sql := Trim(SqlTekst.Text);
   if (Sql <> '') and (Sql[Length(Sql)] = ';') then
     Delete(Sql, Length(Sql), 1);
-  Sql := Trim(Sql);
   if Sql = '' then
     Exit;
-  Ord := ForsteOrd(Sql);
+  if not TR.Active then
+    TR.StartTransaction;
+  S := TIBSQL.Create(nil);
   try
-    Q.Close;
-    if not TR.Active then
-      TR.StartTransaction;
-    Q.SQL.Text := Sql;
-    if (Ord = 'select') or (Ord = 'with') then
+    S.Database := DB;
+    S.Transaction := TR;
+    S.ParamCheck := False;
+    S.SQL.Text := Sql;
+    try
+      S.Prepare;
+      FillChar(Tom, SizeOf(Tom), 0);
+      VisPlan(Sql, HentPlan(S), False, Tom, False, -1, '');
+      Sider.ActivePage := SidePlan;
+      SettStatus('Planen vises i Plan-fanen. Setningen er ikke kjørt.');
+    except
+      on E: Exception do
+        ShowMessage(E.Message);
+    end;
+  finally
+    S.Free;
+  end;
+end;
+
+procedure THovedForm.VisPlanClick(Sender: TObject);
+begin
+  VisPlanUtenAKjore;
+end;
+
+{ --------------------------------------------------------------------------
+  Eksport av resultatet: utklippstavlen, CSV og INSERT-setninger.
+  -------------------------------------------------------------------------- }
+
+type
+  TRutenettTilgang = class(TDBGrid);
+
+function FeltVerdi(F: TField; Art: TEksportArt; out ErNull: Boolean): string;
+var
+  M: TMemoryStream;
+  B: PByte;
+  I: Integer;
+  Desimal: Char;
+begin
+  { Verdien som tekst. For SQL er den ferdig sitert, for de andre ikke. }
+  ErNull := F.IsNull;
+  Result := '';
+  if ErNull then
+  begin
+    if Art = eaSql then
+      Result := 'NULL';
+    Exit;
+  end;
+  if Art in [eaTekst, eaCsvNorsk] then
+    Desimal := ','
+  else
+    Desimal := '.';
+  case F.DataType of
+    ftSmallint, ftInteger, ftWord, ftLargeint, ftAutoInc:
+      Result := F.AsString;
+    ftFloat, ftCurrency, ftBCD, ftFMTBcd:
+      begin
+        Result := F.AsString;
+        if DefaultFormatSettings.ThousandSeparator <> DefaultFormatSettings.DecimalSeparator then
+          Result := StringReplace(Result, DefaultFormatSettings.ThousandSeparator, '', [rfReplaceAll]);
+        Result := StringReplace(Result, DefaultFormatSettings.DecimalSeparator, Desimal, []);
+      end;
+    ftBoolean:
+      if F.AsBoolean then
+        Result := 'true'
+      else
+        Result := 'false';
+    ftDate:
+      Result := FormatDateTime('yyyy-mm-dd', F.AsDateTime);
+    ftTime:
+      if FormatDateTime('zzz', F.AsDateTime) <> '000' then
+        Result := FormatDateTime('hh:nn:ss.zzz', F.AsDateTime)
+      else
+        Result := FormatDateTime('hh:nn:ss', F.AsDateTime);
+    ftDateTime, ftTimeStamp:
+      if Frac(F.AsDateTime) = 0 then
+        Result := FormatDateTime('yyyy-mm-dd', F.AsDateTime)
+      else if FormatDateTime('zzz', F.AsDateTime) <> '000' then
+        Result := FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', F.AsDateTime)
+      else
+        Result := FormatDateTime('yyyy-mm-dd hh:nn:ss', F.AsDateTime);
+    ftBlob, ftGraphic, ftTypedBinary, ftBytes, ftVarBytes:
+      begin
+        { Binærdata: hex i SQL (ikke for store), ellers bare en merknad. }
+        M := TMemoryStream.Create;
+        try
+          if F is TBlobField then
+            TBlobField(F).SaveToStream(M);
+          if (Art = eaSql) and (M.Size <= 16000) then
+          begin
+            Result := 'x''';
+            B := M.Memory;
+            for I := 0 to M.Size - 1 do
+              Result := Result + IntToHex(B[I], 2);
+            Result := Result + '''';
+            Exit;
+          end
+          else if Art = eaSql then
+            Exit('NULL /* binærdata på ' + IntToStr(M.Size) + ' byte, for stor */')
+          else
+            Result := '(binær, ' + IntToStr(M.Size) + ' byte)';
+        finally
+          M.Free;
+        end;
+      end;
+  else
+    Result := F.AsString;
+  end;
+  if Art = eaSql then
+  begin
+    if not (F.DataType in [ftSmallint, ftInteger, ftWord, ftLargeint, ftAutoInc,
+      ftFloat, ftCurrency, ftBCD, ftFMTBcd, ftBoolean]) then
+      Result := SqlStreng(Result);
+  end
+  else if Art = eaTekst then
+  begin
+    { En celle i regnearket: tabulator og linjeskift blir mellomrom. }
+    Result := StringReplace(Result, #13#10, ' ', [rfReplaceAll]);
+    for I := 1 to Length(Result) do
+      if Result[I] in [#9, #10, #13] then
+        Result[I] := ' ';
+  end;
+end;
+
+function CsvFelt(const S: string; Skille: Char): string;
+begin
+  if (Pos(Skille, S) > 0) or (Pos('"', S) > 0) or (Pos(#10, S) > 0) or (Pos(#13, S) > 0) or
+     ((S <> '') and ((S[1] = ' ') or (S[Length(S)] = ' '))) then
+    Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
+  else
+    Result := S;
+end;
+
+function THovedForm.LagEksport(Art: TEksportArt; BareDenne: Boolean; const Tabell: string;
+  out Antall: Integer): string;
+var
+  B: TStringBuilder;
+  I: Integer;
+  Merke: TBookmark;
+  Skille, Ny: string;
+  Null: Boolean;
+  Kolonner: string;
+
+  procedure Rad;
+  var
+    J: Integer;
+    V: string;
+  begin
+    if Art = eaSql then
     begin
-      Q.Open;
-      Q.Last;
-      SettStatus(IntToStr(Q.RecordCount) + ' rader');
-      Q.First;
-      Sider.ActivePage := SideSQL;
+      B.Append('insert into ' + Tabell + ' (' + Kolonner + ') values (');
+      for J := 0 to Q.Fields.Count - 1 do
+      begin
+        if J > 0 then
+          B.Append(', ');
+        B.Append(FeltVerdi(Q.Fields[J], Art, Null));
+      end;
+      B.Append(');' + LineEnding);
     end
     else
     begin
-      Q.ExecSQL;
-      Ulagret := True;
-      SettStatus('Utført. Rader: ' + IntToStr(Q.RowsAffected));
+      for J := 0 to Q.Fields.Count - 1 do
+      begin
+        if J > 0 then
+          B.Append(Skille);
+        V := FeltVerdi(Q.Fields[J], Art, Null);
+        if Art in [eaCsvNorsk, eaCsv] then
+          V := CsvFelt(V, Skille[1]);
+        B.Append(V);
+      end;
+      B.Append(Ny);
     end;
+    Inc(Antall);
+  end;
+
+begin
+  Antall := 0;
+  Result := '';
+  if not Q.Active then
+    Exit;
+  case Art of
+    eaTekst: begin Skille := #9; Ny := LineEnding; end;
+    eaCsvNorsk: begin Skille := ';'; Ny := #13#10; end;
+    eaCsv: begin Skille := ','; Ny := #13#10; end;
+    eaSql: begin Skille := ''; Ny := LineEnding; end;
+  end;
+  Kolonner := '';
+  for I := 0 to Q.Fields.Count - 1 do
+  begin
+    if I > 0 then
+      Kolonner := Kolonner + ', ';
+    Kolonner := Kolonner + SqlNavn(Q.Fields[I].FieldName);
+  end;
+  B := TStringBuilder.Create;
+  try
+    { Overskrift: kolonnenavnene. }
+    if Art = eaSql then
+      B.Append('-- ' + IntToStr(Q.RecordCount) + ' rader fra Fbverktoy ' +
+        FormatDateTime('yyyy-mm-dd hh:nn', Now) + LineEnding)
+    else if not BareDenne or (Art <> eaTekst) then
+    begin
+      for I := 0 to Q.Fields.Count - 1 do
+      begin
+        if I > 0 then
+          B.Append(Skille);
+        if Art = eaTekst then
+          B.Append(Q.Fields[I].FieldName)
+        else
+          B.Append(CsvFelt(Q.Fields[I].FieldName, Skille[1]));
+      end;
+      B.Append(Ny);
+    end;
+    if BareDenne then
+      Rad
+    else
+    begin
+      Q.DisableControls;
+      Merke := Q.GetBookmark;
+      try
+        Q.First;
+        while not Q.EOF do
+        begin
+          Rad;
+          Q.Next;
+        end;
+        Q.GotoBookmark(Merke);
+      finally
+        Q.FreeBookmark(Merke);
+        Q.EnableControls;
+      end;
+    end;
+    if Art = eaSql then
+      B.Append('commit;' + LineEnding);
+    Result := B.ToString;
+  finally
+    B.Free;
+  end;
+end;
+
+function THovedForm.ValgtFelt: TField;
+begin
+  Result := nil;
+  if not Q.Active then
+    Exit;
+  if (ValgtKolonne <> '') then
+    Result := Q.FindField(ValgtKolonne);
+  if Result = nil then
+    Result := Rutenett.SelectedField;
+  if (Result = nil) and (Q.Fields.Count > 0) then
+    Result := Q.Fields[0];
+end;
+
+procedure THovedForm.RutenettMus(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var
+  C: TPoint;
+  Kol: Integer;
+begin
+  { Husk kolonnen det ble klikket i. Høyreklikk velger også raden. }
+  C := Rutenett.MouseCoord(X, Y);
+  if C.Y < 1 then
+    Exit;
+  Kol := C.X;
+  if dgIndicator in Rutenett.Options then
+    Dec(Kol);
+  if (Kol >= 0) and (Kol < Rutenett.Columns.Count) and (Rutenett.Columns[Kol].Field <> nil) then
+    ValgtKolonne := Rutenett.Columns[Kol].Field.FieldName;
+  { Row er skjult i TDBGrid, men nås via en avledet klasse i samme enhet. }
+  if (Button = mbRight) and Q.Active and (C.Y <> TRutenettTilgang(Rutenett).Row) then
+    Q.MoveBy(C.Y - TRutenettTilgang(Rutenett).Row);
+end;
+
+procedure THovedForm.RutenettMenyVises(Sender: TObject);
+var
+  I: Integer;
+  Data: Boolean;
+begin
+  Data := Q.Active and not Q.IsEmpty;
+  for I := 0 to RutenettMeny.Items.Count - 1 do
+    RutenettMeny.Items[I].Enabled := Data;
+end;
+
+procedure THovedForm.KopierCelleClick(Sender: TObject);
+var
+  F: TField;
+  Null: Boolean;
+begin
+  F := ValgtFelt;
+  if F = nil then
+    Exit;
+  Clipboard.AsText := FeltVerdi(F, eaTekst, Null);
+  SettStatus('Kopiert ' + F.FieldName);
+end;
+
+procedure THovedForm.KopierRadClick(Sender: TObject);
+var
+  N: Integer;
+begin
+  Clipboard.AsText := LagEksport(eaTekst, True, '', N);
+  SettStatus('Kopiert raden');
+end;
+
+procedure THovedForm.KopierAltClick(Sender: TObject);
+var
+  N: Integer;
+begin
+  Screen.Cursor := crHourGlass;
+  try
+    Clipboard.AsText := LagEksport(eaTekst, False, '', N);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  SettStatus('Kopiert ' + RaderTekst(N) + ' med overskrifter. Lim inn i et regneark.');
+end;
+
+function THovedForm.GjettTabell: string;
+var
+  R: TRegExpr;
+begin
+  { Første tabell etter FROM i spørringen, ellers ingenting. }
+  Result := '';
+  R := TRegExpr.Create('\bfrom\s+("[^"]+"|[A-Za-z_$][A-Za-z0-9_$]*)');
+  try
+    R.ModifierI := True;
+    if R.Exec(UtenLedendeKommentarer(Q.SQL.Text)) then
+      Result := R.Match[1];
+  finally
+    R.Free;
+  end;
+  if (Result <> '') and (Result[1] <> '"') then
+    Result := UpperCase(Result);
+end;
+
+function THovedForm.SporTabell(out Tabell: string): Boolean;
+begin
+  Tabell := GjettTabell;
+  if Tabell = '' then
+    Tabell := 'TABELL';
+  Result := InputQuery('INSERT-setninger', 'Hvilken tabell skal radene settes inn i?', Tabell);
+  Tabell := Trim(Tabell);
+  Result := Result and (Tabell <> '');
+end;
+
+procedure THovedForm.LagreEksport(Sql: Boolean);
+var
+  Dialog: TSaveDialog;
+  Tabell, Tekst, Navn: string;
+  Art: TEksportArt;
+  N: Integer;
+  F: TFileStream;
+begin
+  Tabell := '';
+  if Sql and not SporTabell(Tabell) then
+    Exit;
+  Dialog := TSaveDialog.Create(Self);
+  try
+    Navn := GjettTabell;
+    if Navn = '' then
+      Navn := 'resultat';
+    Navn := LowerCase(StringReplace(Navn, '"', '', [rfReplaceAll]));
+    if Sql then
+    begin
+      Dialog.Title := 'Lagre som INSERT-setninger';
+      Dialog.Filter := 'SQL (*.sql)|*.sql|Alle filer|*';
+      Dialog.DefaultExt := 'sql';
+      Dialog.FileName := Navn + '.sql';
+    end
+    else
+    begin
+      Dialog.Title := 'Lagre som CSV';
+      Dialog.Filter := 'CSV for norsk regneark, semikolon og desimalkomma (*.csv)|*.csv|' +
+        'CSV standard, komma og desimalpunktum (*.csv)|*.csv|Alle filer|*';
+      Dialog.DefaultExt := 'csv';
+      Dialog.FileName := Navn + '.csv';
+    end;
+    if SisteEksport <> '' then
+      Dialog.InitialDir := SisteEksport
+    else
+      Dialog.InitialDir := GetUserDir;
+    Dialog.Options := Dialog.Options + [ofOverwritePrompt];
+    if not Dialog.Execute then
+      Exit;
+    if Sql then
+      Art := eaSql
+    else if Dialog.FilterIndex = 2 then
+      Art := eaCsv
+    else
+      Art := eaCsvNorsk;
+    Screen.Cursor := crHourGlass;
+    try
+      Tekst := LagEksport(Art, False, Tabell, N);
+      F := TFileStream.Create(Dialog.FileName, fmCreate);
+      try
+        { CSV med BOM, så regneark skjønner at det er UTF-8. }
+        if Art in [eaCsvNorsk, eaCsv] then
+          F.WriteBuffer(PChar(#$EF#$BB#$BF)^, 3);
+        if Tekst <> '' then
+          F.WriteBuffer(Tekst[1], Length(Tekst));
+      finally
+        F.Free;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    SisteEksport := ExtractFilePath(Dialog.FileName);
+    SettStatus('Lagret ' + RaderTekst(N) + ' i ' + Dialog.FileName);
+  finally
+    Dialog.Free;
+  end;
+end;
+
+procedure THovedForm.LagreCsvClick(Sender: TObject);
+begin
+  LagreEksport(False);
+end;
+
+procedure THovedForm.LagreInsertClick(Sender: TObject);
+begin
+  LagreEksport(True);
+end;
+
+procedure THovedForm.KopierSqlClick(Sender: TObject);
+var
+  Tabell: string;
+  N: Integer;
+begin
+  if not SporTabell(Tabell) then
+    Exit;
+  Screen.Cursor := crHourGlass;
+  try
+    Clipboard.AsText := LagEksport(eaSql, False, Tabell, N);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  SettStatus('Kopiert ' + RaderTekst(N) + ' som INSERT-setninger');
+end;
+
+procedure THovedForm.LagRutenettMeny;
+  procedure Punkt(const Tittel: string; Hendelse: TNotifyEvent);
+  var
+    M: TMenuItem;
+  begin
+    M := TMenuItem.Create(RutenettMeny);
+    M.Caption := Tittel;
+    M.OnClick := Hendelse;
+    RutenettMeny.Items.Add(M);
+  end;
+begin
+  RutenettMeny := TPopupMenu.Create(Self);
+  RutenettMeny.OnPopup := RutenettMenyVises;
+  Punkt('Kopier cellen   (Ctrl+C)', KopierCelleClick);
+  Punkt('Kopier raden', KopierRadClick);
+  Punkt('Kopier alt, for regneark   (Ctrl+Shift+C)', KopierAltClick);
+  Punkt('-', nil);
+  Punkt('Lagre som CSV …', LagreCsvClick);
+  Punkt('Lagre som INSERT-setninger …', LagreInsertClick);
+  Punkt('Kopier som INSERT-setninger …', KopierSqlClick);
+  Rutenett.PopupMenu := RutenettMeny;
+end;
+
+{ --------------------------------------------------------------------------
+  Autofullføring i SQL-vinduet: Ctrl+Mellomrom, og av seg selv etter punktum.
+  Elementene i listen er «NAVN», tab, art (f, t, n) og en beskrivelse.
+  -------------------------------------------------------------------------- }
+
+const
+  Nokkelord: array[0..73] of string = (
+    'select', 'from', 'where', 'join', 'left join', 'inner join', 'right join', 'full join',
+    'cross join', 'on', 'group by', 'order by', 'having', 'distinct', 'first', 'skip', 'rows',
+    'union', 'union all', 'as', 'and', 'or', 'not', 'null', 'is null', 'is not null', 'like',
+    'containing', 'starting with', 'between', 'in', 'exists', 'case', 'when', 'then', 'else',
+    'end', 'insert into', 'values', 'update', 'set', 'delete from', 'update or insert into',
+    'merge into', 'returning', 'commit', 'rollback', 'execute block', 'execute procedure',
+    'begin', 'declare variable', 'suspend', 'coalesce', 'cast', 'iif', 'nullif', 'count',
+    'sum', 'avg', 'min', 'max', 'list', 'upper', 'lower', 'trim', 'substring', 'extract',
+    'current_date', 'current_timestamp', 'gen_id', 'next value for', 'asc', 'desc', 'with');
+
+function ErIdentTegn(C: Char): Boolean;
+begin
+  Result := C in ['A'..'Z', 'a'..'z', '0'..'9', '_', '$'];
+end;
+
+procedure THovedForm.LastForslagsdata;
+var
+  Q2: TIBSQL;
+  Tab: string;
+  Felter: TStringList;
+begin
+  { Alle tabeller, views, prosedyrer, funksjoner og generatorer, og feltene
+    med type. Lastes første gang og etter endringer i metadata. }
+  if ForslagLastet or not DB.Connected then
+    Exit;
+  ForslagObjekter.Clear;
+  ForslagFelter.Clear;
+  try
+    Q2 := Sporring('select trim(rdb$relation_name), iif(rdb$view_blr is null, ''tabell'', ''view''), ' +
+      'coalesce(rdb$system_flag, 0) from rdb$relations ' +
+      'union all select trim(rdb$procedure_name), ''prosedyre'', coalesce(rdb$system_flag, 0) ' +
+      'from rdb$procedures where rdb$package_name is null ' +
+      'union all select trim(rdb$function_name), ''funksjon'', coalesce(rdb$system_flag, 0) ' +
+      'from rdb$functions where rdb$package_name is null ' +
+      'union all select trim(rdb$generator_name), ''generator'', coalesce(rdb$system_flag, 0) ' +
+      'from rdb$generators order by 3, 1');
+    try
+      while not Q2.EOF do
+      begin
+        { Firebirds egne objekter merkes, så de kommer etter dine egne. }
+        if Q2.Fields[2].AsInteger <> 0 then
+          ForslagObjekter.Add(Q2.Fields[0].AsString + #9 + 's' + #9 + Trim(Q2.Fields[1].AsString) + ', system')
+        else
+          ForslagObjekter.Add(Q2.Fields[0].AsString + #9 + 'o' + #9 + Trim(Q2.Fields[1].AsString));
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+    Q2 := Sporring('select trim(rf.rdb$relation_name) tabell, trim(rf.rdb$field_name) felt, ' +
+      TypeFelter + 'from rdb$relation_fields rf ' +
+      'join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' + TypeKobling +
+      'order by 1, rf.rdb$field_position');
+    try
+      Tab := '';
+      Felter := nil;
+      while not Q2.EOF do
+      begin
+        if Q2.FieldByName('TABELL').AsString <> Tab then
+        begin
+          Tab := Q2.FieldByName('TABELL').AsString;
+          Felter := TStringList.Create;
+          ForslagFelter.AddObject(Tab, Felter);
+        end;
+        Felter.Add(Q2.FieldByName('FELT').AsString + #9 + 'f' + #9 + TypeTekst(LesType(Q2)));
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+    ForslagFelter.Sorted := True;
+    ForslagLastet := True;
   except
     on E: Exception do
+      SettStatus('Fant ikke navn til forslagene: ' + EnLinje(E.Message));
+  end;
+end;
+
+function THovedForm.FelterFor(const Tabell: string): TStringList;
+var
+  I: Integer;
+begin
+  Result := nil;
+  I := ForslagFelter.IndexOf(Tabell);
+  if I >= 0 then
+    Result := TStringList(ForslagFelter.Objects[I]);
+end;
+
+function UtenSitat(const Navn: string): string;
+begin
+  { "Navn" blir Navn, navn uten anførselstegn blir NAVN, som Firebird lagrer dem. }
+  if (Length(Navn) >= 2) and (Navn[1] = '"') then
+    Result := StringReplace(Copy(Navn, 2, Length(Navn) - 2), '""', '"', [rfReplaceAll])
+  else
+    Result := UpperCase(Navn);
+end;
+
+procedure THovedForm.FinnTabellerISetning(Alias, Tabeller: TStringList);
+var
+  Liste: TSetninger;
+  Nr, I, N: Integer;
+  Psql, IFrom: Boolean;
+  Tekst, T, Navn, Kalle: string;
+  Ord: TStringList;
+  C: Char;
+const
+  IkkeAlias = ',WHERE,JOIN,LEFT,RIGHT,INNER,OUTER,FULL,CROSS,ON,ORDER,GROUP,HAVING,SET,' +
+    'VALUES,UNION,PLAN,ROWS,NATURAL,USING,FOR,WITH,RETURNING,AS,SELECT,FROM,INTO,DEFAULT,' +
+    'MATCHING,LIMIT,FETCH,OFFSET,';
+  SlutterFrom = ',WHERE,GROUP,ORDER,HAVING,UNION,PLAN,ROWS,SELECT,SET,VALUES,RETURNING,ON,';
+
+  function ErNavn(const S: string): Boolean;
+  begin
+    Result := (S <> '') and ((S[1] = '"') or (S[1] in ['A'..'Z', 'a'..'z', '_', '$']));
+  end;
+
+begin
+  { Tabellene i setningen markøren står i, og aliasene deres:
+    from KUNDE k, join FAKTURA as f, update KUNDE k, insert into KUNDE,
+    og from A a, B b. Leses ord for ord, uten tekst og kommentarer. }
+  if SetningVedMarkor(Liste, Nr, Psql) and not Psql then
+    Tekst := Liste[Nr].Tekst
+  else
+    Tekst := SqlTekst.Text;
+  Ord := TStringList.Create;
+  try
+    I := 1;
+    N := Length(Tekst);
+    while I <= N do
     begin
-      FlyttTilFeil(E.Message, Start);
-      ShowMessage(E.Message);
+      C := Tekst[I];
+      if (C = '-') and (I < N) and (Tekst[I + 1] = '-') then
+      begin
+        while (I <= N) and (Tekst[I] <> #10) do
+          Inc(I);
+      end
+      else if (C = '/') and (I < N) and (Tekst[I + 1] = '*') then
+      begin
+        Inc(I, 2);
+        while (I < N) and not ((Tekst[I] = '*') and (Tekst[I + 1] = '/')) do
+          Inc(I);
+        Inc(I, 2);
+      end
+      else if C = '''' then
+      begin
+        Inc(I);
+        while (I <= N) and (Tekst[I] <> '''') do
+          Inc(I);
+        Inc(I);
+        Ord.Add('''');
+      end
+      else if C = '"' then
+      begin
+        T := '"';
+        Inc(I);
+        while (I <= N) and (Tekst[I] <> '"') do
+        begin
+          T := T + Tekst[I];
+          Inc(I);
+        end;
+        Ord.Add(T + '"');
+        Inc(I);
+      end
+      else if ErIdentTegn(C) then
+      begin
+        T := '';
+        while (I <= N) and ErIdentTegn(Tekst[I]) do
+        begin
+          T := T + Tekst[I];
+          Inc(I);
+        end;
+        Ord.Add(T);
+      end
+      else
+      begin
+        if not (C in [' ', #9, #10, #13]) then
+          Ord.Add(C);
+        Inc(I);
+      end;
+    end;
+    IFrom := False;
+    for I := 0 to Ord.Count - 2 do
+    begin
+      T := UpperCase(Ord[I]);
+      if Pos(',' + T + ',', SlutterFrom) > 0 then
+        IFrom := False;
+      if (T = 'FROM') or (T = 'JOIN') or (T = 'UPDATE') or (T = 'INTO') or ((T = ',') and IFrom) then
+      begin
+        if T = 'FROM' then
+          IFrom := True;
+        if not ErNavn(Ord[I + 1]) then
+          Continue;
+        Navn := UtenSitat(Ord[I + 1]);
+        if FelterFor(Navn) = nil then
+          Continue;
+        if Tabeller.IndexOf(Navn) < 0 then
+          Tabeller.Add(Navn);
+        Alias.Values[Navn] := Navn;
+        Kalle := '';
+        if I + 2 < Ord.Count then
+        begin
+          Kalle := Ord[I + 2];
+          if (UpperCase(Kalle) = 'AS') and (I + 3 < Ord.Count) then
+            Kalle := Ord[I + 3];
+        end;
+        if ErNavn(Kalle) and (Pos(',' + UpperCase(Kalle) + ',', IkkeAlias) = 0) then
+          Alias.Values[UtenSitat(Kalle)] := Navn;
+      end;
+    end;
+  finally
+    Ord.Free;
+  end;
+end;
+
+procedure THovedForm.FyllForslag(Sender: TObject);
+var
+  Linje, Foran, Kval, Tab, Navn: string;
+  P, I, J: Integer;
+  Alias, Tabeller, Felter: TStringList;
+begin
+  LastForslagsdata;
+  ForslagAlle.Clear;
+  Linje := SqlTekst.LineText;
+  P := SqlTekst.LogicalCaretXY.X - 1;
+  if P > Length(Linje) then
+    P := Length(Linje);
+  Foran := Copy(Linje, 1, P);
+  { Hopp over det som er skrevet av navnet, og se om det står et punktum foran. }
+  I := Length(Foran);
+  while (I > 0) and (ErIdentTegn(Foran[I]) or (Foran[I] = '"')) do
+    Dec(I);
+  Kval := '';
+  if (I > 0) and (Foran[I] = '.') then
+  begin
+    J := I - 1;
+    if (J > 0) and (Foran[J] = '"') then
+    begin
+      Dec(J);
+      while (J > 0) and (Foran[J] <> '"') do
+        Dec(J);
+      Kval := Copy(Foran, J, I - J);
+    end
+    else
+    begin
+      while (J > 0) and ErIdentTegn(Foran[J]) do
+        Dec(J);
+      Kval := Copy(Foran, J + 1, I - J - 1);
     end;
   end;
+  { Små bokstaver hvis du skriver med små: ser på navnet foran punktum eller første ord. }
+  if Kval <> '' then
+    ForslagSmaa := (Kval[1] <> '"') and (Kval = LowerCase(Kval))
+  else
+    ForslagSmaa := ForsteOrd(UtenLedendeKommentarer(SqlTekst.Text)) =
+      LowerCase(ForsteOrd(UtenLedendeKommentarer(SqlTekst.Text)));
+  Alias := TStringList.Create;
+  Tabeller := TStringList.Create;
+  try
+    FinnTabellerISetning(Alias, Tabeller);
+    if Kval <> '' then
+    begin
+      { Etter «alias.»: bare feltene i den tabellen. }
+      Tab := Alias.Values[UtenSitat(Kval)];
+      if Tab = '' then
+        Tab := UtenSitat(Kval);
+      Felter := FelterFor(Tab);
+      if Felter <> nil then
+        for J := 0 to Felter.Count - 1 do
+          ForslagAlle.Add(Felter[J]);
+    end
+    else
+    begin
+      for I := 0 to Tabeller.Count - 1 do
+      begin
+        Felter := FelterFor(Tabeller[I]);
+        if Felter <> nil then
+          for J := 0 to Felter.Count - 1 do
+            ForslagAlle.Add(StringReplace(Felter[J], #9'f'#9, #9'f'#9 + Tabeller[I] + ', ', []));
+      end;
+      for I := 0 to ForslagObjekter.Count - 1 do
+        if Pos(#9'o'#9, ForslagObjekter[I]) > 0 then
+          ForslagAlle.Add(ForslagObjekter[I]);
+      for I := 0 to High(Nokkelord) do
+        ForslagAlle.Add(Nokkelord[I] + #9 + 'n' + #9 + 'nøkkelord');
+      for I := 0 to ForslagObjekter.Count - 1 do
+        if Pos(#9's'#9, ForslagObjekter[I]) > 0 then
+          ForslagAlle.Add(ForslagObjekter[I]);
+    end;
+  finally
+    Alias.Free;
+    Tabeller.Free;
+  end;
+  Navn := '';
+  FiltrerForslag(Navn);
+end;
+
+procedure THovedForm.FiltrerForslag(var Valgt: string);
+var
+  Start, Navn: string;
+  I: Integer;
+begin
+  Start := Fullforing.CurrentString;
+  if (Start <> '') and (Start[1] = '"') then
+    Delete(Start, 1, 1);
+  Fullforing.ItemList.BeginUpdate;
+  try
+    Fullforing.ItemList.Clear;
+    for I := 0 to ForslagAlle.Count - 1 do
+    begin
+      Navn := Copy(ForslagAlle[I], 1, Pos(#9, ForslagAlle[I]) - 1);
+      if (Start = '') or (CompareText(Copy(Navn, 1, Length(Start)), Start) = 0) then
+        Fullforing.ItemList.Add(ForslagAlle[I]);
+    end;
+  finally
+    Fullforing.ItemList.EndUpdate;
+  end;
+end;
+
+procedure THovedForm.ForslagSok(var APosition: Integer);
+var
+  S: string;
+begin
+  S := '';
+  FiltrerForslag(S);
+  if Fullforing.ItemList.Count > 0 then
+    APosition := 0
+  else
+    APosition := -1;
+end;
+
+procedure THovedForm.ForslagValgt(var Value: string; SourceValue: string;
+  var SourceStart, SourceEnd: TPoint; KeyChar: TUTF8Char; Shift: TShiftState);
+var
+  Navn, Art, Linje: string;
+  Smaa: Boolean;
+begin
+  Navn := Copy(Value, 1, Pos(#9, Value) - 1);
+  Art := Copy(Value, Pos(#9, Value) + 1, 1);
+  if SourceValue <> '' then
+    Smaa := SourceValue = LowerCase(SourceValue)
+  else
+    Smaa := ForslagSmaa;
+  if Art = 'n' then
+  begin
+    if Smaa then
+      Value := Navn
+    else
+      Value := UpperCase(Navn);
+  end
+  else
+  begin
+    Value := SqlNavn(Navn);
+    if Smaa and (Value[1] <> '"') then
+      Value := LowerCase(Value);
+  end;
+  { Et anførselstegn som allerede er skrevet foran, erstattes. }
+  Linje := SqlTekst.Lines[SourceStart.Y - 1];
+  if (SourceStart.X > 1) and (SourceStart.X - 1 <= Length(Linje)) and
+     (Linje[SourceStart.X - 1] = '"') and (Value[1] = '"') then
+    Dec(SourceStart.X);
+end;
+
+function THovedForm.ForslagTegn(const AKey: string; ACanvas: TCanvas; X, Y: Integer;
+  Selected: Boolean; Index: Integer): Boolean;
+var
+  Navn, Beskrivelse: string;
+  P: Integer;
+begin
+  { Navnet til venstre, art og type i grått til høyre. }
+  P := Pos(#9, AKey);
+  Navn := Copy(AKey, 1, P - 1);
+  Beskrivelse := Copy(AKey, P + 3, MaxInt);
+  ACanvas.TextOut(X + 2, Y, Navn);
+  if not Selected then
+    ACanvas.Font.Color := clGrayText;
+  ACanvas.TextOut(X + Max(ACanvas.TextWidth(Navn) + 16, 230), Y, Beskrivelse);
+  Result := True;
+end;
+
+procedure THovedForm.ForslagEtterPunktum(Data: PtrInt);
+var
+  P: TPoint;
+begin
+  if not SqlTekst.Focused or not DB.Connected or Fullforing.IsActive then
+    Exit;
+  FyllForslag(nil);
+  { Bare når navnet foran punktum er en tabell eller et alias med felter. }
+  if ForslagAlle.Count = 0 then
+    Exit;
+  P := SqlTekst.ClientToScreen(Point(SqlTekst.CaretXPix, SqlTekst.CaretYPix + SqlTekst.LineHeight + 1));
+  Fullforing.Execute('', P.X, P.Y);
+end;
+
+procedure THovedForm.SqlKommando(Sender: TObject; var Command: TSynEditorCommand;
+  var AChar: TUTF8Char; Data: Pointer);
+var
+  Linje: string;
+  X: Integer;
+begin
+  if (Command = ecChar) and (AChar = '.') then
+  begin
+    { Ikke etter et tall, som 1.5. }
+    Linje := SqlTekst.LineText;
+    X := SqlTekst.LogicalCaretXY.X - 2;
+    if (X >= 1) and (X <= Length(Linje)) and (ErIdentTegn(Linje[X]) or (Linje[X] = '"')) and
+       not (Linje[X] in ['0'..'9']) then
+      Application.QueueAsyncCall(ForslagEtterPunktum, 0);
+  end;
+end;
+
+procedure THovedForm.GlemForslag;
+begin
+  ForslagLastet := False;
+end;
+
+procedure THovedForm.LagFullforing;
+begin
+  ForslagAlle := TStringList.Create;
+  ForslagObjekter := TStringList.Create;
+  ForslagFelter := TStringList.Create;
+  ForslagFelter.OwnsObjects := True;
+  Fullforing := TSynCompletion.Create(Self);
+  Fullforing.Editor := SqlTekst;
+  Fullforing.ShortCut := Menus.ShortCut(VK_SPACE, [ssCtrl]);
+  Fullforing.EndOfTokenChr := '()[].,;=<>+-*/|:''';
+  Fullforing.Width := 560;
+  Fullforing.LinesInWindow := 14;
+  Fullforing.OnExecute := FyllForslag;
+  Fullforing.OnSearchPosition := ForslagSok;
+  Fullforing.OnCodeCompletion := ForslagValgt;
+  Fullforing.OnPaintItem := ForslagTegn;
+  SqlTekst.RegisterCommandHandler(SqlKommandoHandler, nil, [hcfPostExec]);
+end;
+
+procedure THovedForm.SqlKommandoHandler(Sender: TObject; AfterProcessing: Boolean;
+  var Handled: Boolean; var Command: TSynEditorCommand; var AChar: TUTF8Char;
+  Data: Pointer; HandlerData: Pointer);
+begin
+  if AfterProcessing then
+    SqlKommando(Sender, Command, AChar, Data);
+end;
+
+{ --------------------------------------------------------------------------
+  Avhengigheter: «Brukes av» og «Bruker» under objektene i treet.
+  -------------------------------------------------------------------------- }
+
+procedure THovedForm.LeggAvhengighet(Forelder: TTreeNode; const Navn: string; Typ: Integer;
+  const Felter, Beregnet, Sjekk, SjekkTabell: string; Legacy, ErView: Boolean);
+var
+  N: TTreeNode;
+  B: TNodeInfo;
+  Tekst, Beskr: string;
+  Ext: TExtractObjectTypes;
+  Ikon: Integer;
+  Objekt: Boolean;
+begin
+  Objekt := True;
+  Ext := eoTable;
+  Ikon := ikTabell;
+  Beskr := '';
+  case Typ of
+    0, 1:
+      if ErView or (Typ = 1) then
+      begin
+        Ext := eoView;
+        Ikon := ikView;
+        Beskr := 'view';
+      end
+      else
+        Beskr := 'tabell';
+    2:
+      if Sjekk <> '' then
+      begin
+        { Sjekker lagres som systemtriggere: vis sjekken og tabellen i stedet. }
+        Objekt := False;
+        Ikon := ikSjekk;
+        Tekst := 'sjekk ' + Sjekk + ' på ' + SjekkTabell;
+        Beskr := 'sjekk (check) på tabellen ' + SjekkTabell;
+      end
+      else
+      begin
+        Ext := eoTrigger;
+        Ikon := ikTrigger;
+        Beskr := 'trigger';
+      end;
+    3:
+      begin
+        Objekt := False;
+        Ikon := ikBeregnet;
+        Tekst := 'beregnet felt ' + Beregnet;
+        Beskr := 'beregnet felt (computed by)';
+      end;
+    4, 9:
+      begin
+        Ext := eoDomain;
+        Ikon := ikType;
+        Beskr := 'domene';
+      end;
+    5:
+      begin
+        Ext := eoProcedure;
+        Ikon := ikProsedyre;
+        Beskr := 'prosedyre';
+      end;
+    6, 10:
+      begin
+        Objekt := False;
+        Ikon := ikIndeksStig;
+        Tekst := 'indeks ' + Navn;
+        Beskr := 'indeks med uttrykk';
+      end;
+    7:
+      begin
+        Ext := eoException;
+        Ikon := ikUnntak;
+        Beskr := 'unntak';
+      end;
+    14:
+      begin
+        Ext := eoGenerator;
+        Ikon := ikGenerator;
+        Beskr := 'generator';
+      end;
+    15:
+      if Legacy then
+      begin
+        Ext := eoFunction;
+        Ikon := ikEkstern;
+        Beskr := 'ekstern funksjon (UDF)';
+      end
+      else
+      begin
+        Ext := eoProcedure;
+        Ikon := ikFunksjon;
+        Beskr := 'funksjon';
+      end;
+    18, 19:
+      begin
+        Ext := eoPackage;
+        Ikon := ikPakke;
+        Beskr := 'pakke';
+      end;
+  else
+    Exit;
+  end;
+  if Objekt then
+    Tekst := Navn;
+  if Felter <> '' then
+  begin
+    if UTF8Length(Felter) > 70 then
+      Tekst := Tekst + '   (' + UTF8Copy(Felter, 1, 69) + '…)'
+    else
+      Tekst := Tekst + '   (' + Felter + ')';
+    Beskr := Beskr + ', felter: ' + Felter;
+  end;
+  if Objekt then
+  begin
+    { Et vanlig objekt: metadata ved klikk. }
+    N := NyNode(Forelder, Tekst, naObjekt, Ikon);
+    B := TNodeInfo(N.Data);
+    B.Extract := Ext;
+    B.Navn := Navn;
+    B.Beskrivelse := Beskr + '. Dobbeltklikk for å gå til ' + Navn + ' i treet';
+    { Ingen pil her: avhengigheter går ofte i ring (A bruker B, B brukes av A),
+      og da ville «fold ut alt» aldri bli ferdig. Dobbeltklikk hopper i stedet. }
+    B.Handling := hnAvhengighet;
+  end
+  else
+    Detalj(Forelder, Tekst, Ikon, Beskr);
+end;
+
+{ --------------------------------------------------------------------------
+  SQL-forslag i høyreklikkmenyen i treet. Forslaget legges nederst i
+  SQL-vinduet, og det første du bør fylle inn er markert. Ingenting kjøres.
+  I malene markerer ¤…¤ det som skal være valgt etterpå.
+  -------------------------------------------------------------------------- }
+
+function AvhengighetOrd(Typ: Integer): string;
+begin
+  case Typ of
+    0: Result := 'tabell';
+    1: Result := 'view';
+    2: Result := 'trigger';
+    3: Result := 'beregnet felt';
+    4: Result := 'domene';
+    5: Result := 'prosedyre';
+    6: Result := 'indeks';
+    7: Result := 'unntak';
+    14: Result := 'generator';
+    15: Result := 'funksjon';
+    18, 19: Result := 'pakke';
+  else
+    Result := 'objekt';
+  end;
+end;
+
+function KommentarLinjer(const Forspann: string; Navn: TStrings): string;
+var
+  Linje: string;
+  I: Integer;
+begin
+  { «-- Forspann: a, b, c», brutt før 100 tegn. }
+  Result := '';
+  if Navn.Count = 0 then
+    Exit;
+  Linje := '-- ' + Forspann + ': ';
+  for I := 0 to Navn.Count - 1 do
+  begin
+    if (I > 0) and (UTF8Length(Linje) + UTF8Length(Navn[I]) > 98) then
+    begin
+      Result := Result + TrimRight(Linje) + LineEnding;
+      Linje := '--   ';
+    end;
+    Linje := Linje + Navn[I];
+    if I < Navn.Count - 1 then
+      Linje := Linje + ', ';
+  end;
+  Result := Result + Linje + LineEnding;
+end;
+
+function THovedForm.BrukesAvKommentar(const Navn, Typer, Felt: string): string;
+var
+  Q2: TIBSQL;
+  Liste: TStringList;
+  Sql: string;
+begin
+  { Hvem som bruker objektet (eller feltet), som kommentarlinjer. }
+  Result := '';
+  Sql := 'select trim(rdb$dependent_name), rdb$dependent_type, ' +
+    'max(trim(t.rdb$relation_name)) from rdb$dependencies d ' +
+    'left join rdb$check_constraints cc on d.rdb$dependent_type = 2 and cc.rdb$trigger_name = d.rdb$dependent_name ' +
+    'left join rdb$triggers t on cc.rdb$trigger_name is not null and t.rdb$trigger_name = d.rdb$dependent_name ' +
+    'where d.rdb$depended_on_name = ' + SqlStreng(Navn) +
+    ' and d.rdb$depended_on_type in (' + Typer + ') and d.rdb$dependent_type not in (11, 17)';
+  if Felt <> '' then
+    Sql := Sql + ' and d.rdb$field_name = ' + SqlStreng(Felt);
+  Sql := Sql + ' and d.rdb$dependent_name <> d.rdb$depended_on_name group by 1, 2 order by 2, 1';
+  Liste := TStringList.Create;
+  try
+    try
+      Q2 := Sporring(Sql);
+      try
+        while not Q2.EOF do
+        begin
+          if Q2.Fields[2].AsString <> '' then
+            Liste.Add('sjekk på ' + Q2.Fields[2].AsString)
+          else
+            Liste.Add(AvhengighetOrd(Q2.Fields[1].AsInteger) + ' ' + Q2.Fields[0].AsString);
+          Q2.Next;
+        end;
+      finally
+        Q2.Free;
+      end;
+    except
+      on E: Exception do
+        Liste.Add('(kunne ikke lese avhengigheter: ' + EnLinje(E.Message) + ')');
+    end;
+    if Felt <> '' then
+      Result := KommentarLinjer(Felt + ' brukes av', Liste)
+    else
+      Result := KommentarLinjer(Navn + ' brukes av', Liste);
+  finally
+    Liste.Free;
+  end;
+end;
+
+function THovedForm.ListeFraSql(const Sql: string): TStringList;
+var
+  Q2: TIBSQL;
+begin
+  Result := TStringList.Create;
+  try
+    Q2 := Sporring(Sql);
+    try
+      while not Q2.EOF do
+      begin
+        Result.Add(Q2.Fields[0].AsString);
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+  except
+    { Et forslag skal ikke stoppe fordi en hjelpeliste ikke kunne leses. }
+  end;
+end;
+
+function THovedForm.EnVerdi(const Sql: string): string;
+var
+  Q2: TIBSQL;
+begin
+  Result := '';
+  try
+    Q2 := Sporring(Sql);
+    try
+      if not Q2.EOF then
+        Result := Q2.Fields[0].AsString;
+    finally
+      Q2.Free;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+function THovedForm.KildeSomEndring(Ext: TExtractObjectTypes; const Navn: string): string;
+var
+  Linjer: TStringList;
+  I, Start: Integer;
+  L, U, Ut: string;
+  Psql: Boolean;
+begin
+  { Henter definisjonen fra metadata og gjør CREATE om til CREATE OR ALTER. }
+  Result := '';
+  Extract.Items.Clear;
+  Extract.ExtractObject(Ext, Navn, []);
+  Linjer := TStringList.Create;
+  try
+    Linjer.Assign(Extract.Items);
+    Linjer.Text := Linjer.Text;
+    Start := -1;
+    for I := 0 to Linjer.Count - 1 do
+    begin
+      U := UpperCase(TrimLeft(Linjer[I]));
+      if (Pos('CREATE ', U) = 1) or (Pos('ALTER PROCEDURE', U) = 1) or (Pos('ALTER TRIGGER', U) = 1) then
+      begin
+        Start := I;
+        Break;
+      end;
+    end;
+    if Start < 0 then
+      Exit;
+    Psql := Ext in [eoProcedure, eoTrigger, eoFunction, eoPackage];
+    Ut := '';
+    for I := Start to Linjer.Count - 1 do
+    begin
+      L := Linjer[I];
+      U := UpperCase(Trim(L));
+      if (U = 'SET TERM ; ^') or (U = 'SET TERM ;^') or (Pos('COMMIT WORK', U) = 1) then
+        Break;
+      if (U = 'SET TERM ^ ;') or (U = 'SET TERM ^;') then
+        Continue;
+      if I = Start then
+      begin
+        { Første linje: CREATE … eller ALTER … blir CREATE OR ALTER … }
+        U := UpperCase(TrimLeft(L));
+        if Pos('CREATE OR ALTER ', U) = 1 then
+          L := 'create or alter ' + Copy(TrimLeft(L), 17, MaxInt)
+        else if Pos('CREATE ', U) = 1 then
+          L := 'create or alter ' + Copy(TrimLeft(L), 8, MaxInt)
+        else if Pos('ALTER ', U) = 1 then
+          L := 'create or alter ' + Copy(TrimLeft(L), 7, MaxInt);
+      end;
+      Ut := Ut + L + LineEnding;
+      { Et view slutter ved første semikolon på slutten av en linje. }
+      if (not Psql) and (Length(TrimRight(L)) > 0) and (TrimRight(L)[Length(TrimRight(L))] = ';') then
+        Break;
+    end;
+    Ut := TrimRight(Ut);
+    if Psql then
+    begin
+      if (Ut <> '') and (Ut[Length(Ut)] <> '^') then
+        Ut := Ut + '^';
+      Result := 'set term ^ ;' + LineEnding + Ut + LineEnding + 'set term ; ^' + LineEnding;
+    end
+    else
+      Result := Ut + LineEnding;
+  finally
+    Linjer.Free;
+  end;
+end;
+
+function THovedForm.ObjektNode(Node: TTreeNode): TNodeInfo;
+begin
+  { Objektet (tabell, view, …) som noden står under, eller noden selv. }
+  Result := nil;
+  while Node <> nil do
+  begin
+    if (Node.Data <> nil) and (TNodeInfo(Node.Data).Art = naObjekt) then
+    begin
+      Result := TNodeInfo(Node.Data);
+      Exit;
+    end;
+    Node := Node.Parent;
+  end;
+end;
+
+function THovedForm.ErFeltNode(Node: TTreeNode): Boolean;
+var
+  O: TNodeInfo;
+begin
+  Result := False;
+  if (Node = nil) or (Node.Data = nil) or (Node.Parent = nil) or (Node.Parent.Data = nil) then
+    Exit;
+  if (TNodeInfo(Node.Data).Art <> naDetalj) or (TNodeInfo(Node.Parent.Data).Ikon <> ikFelter) then
+    Exit;
+  if Node.Text = '(ingen)' then
+    Exit;
+  O := ObjektNode(Node);
+  Result := (O <> nil) and (O.Extract = eoTable) and (O.Handling <> hnAvhengighet);
+end;
+
+function THovedForm.ErIndeksNode(Node: TTreeNode): Boolean;
+begin
+  Result := (Node <> nil) and (Node.Data <> nil) and (Node.Parent <> nil) and
+    (Node.Parent.Data <> nil) and (TNodeInfo(Node.Data).Art = naDetalj) and
+    (TNodeInfo(Node.Parent.Data).Ikon = ikIndeks) and (Node.Parent.Text = 'Indekser');
+end;
+
+function THovedForm.LagForslag(Art: TForslag; Node: TTreeNode): string;
+var
+  Info, O: TNodeInfo;
+  T, Tn, F, Fn, Typ, S, Pk, Ny: string;
+  Felter, Liste: TStringList;
+  I, Antall: Integer;
+  Q2: TIBSQL;
+  Verdi: Int64;
+
+  function FeltNavn(const Linje: string): string;
+  begin
+    Result := Copy(Linje, 1, Pos(#9, Linje) - 1);
+  end;
+
+  function FeltType(const Linje: string): string;
+  begin
+    Result := Copy(Linje, Pos(#9, Linje) + 3, MaxInt);
+  end;
+
+  function Kommaliste(L: TStrings; Kvoter: Boolean): string;
+  var
+    J: Integer;
+  begin
+    Result := '';
+    for J := 0 to L.Count - 1 do
+    begin
+      if J > 0 then
+        Result := Result + ', ';
+      if Kvoter then
+        Result := Result + SqlNavn(L[J])
+      else
+        Result := Result + L[J];
+    end;
+  end;
+
+  function NavnFraFelter: TStringList;
+  var
+    J: Integer;
+  begin
+    Result := TStringList.Create;
+    if Felter <> nil then
+      for J := 0 to Felter.Count - 1 do
+        Result.Add(FeltNavn(Felter[J]));
+  end;
+
+  function PrimFelter(const Tab: string): TStringList;
+  begin
+    Result := ListeFraSql('select trim(s.rdb$field_name) from rdb$relation_constraints rc ' +
+      'join rdb$index_segments s on s.rdb$index_name = rc.rdb$index_name ' +
+      'where rc.rdb$relation_name = ' + SqlStreng(Tab) +
+      ' and rc.rdb$constraint_type = ''PRIMARY KEY'' order by s.rdb$field_position');
+  end;
+
+  function Domener: string;
+  begin
+    Liste := ListeFraSql('select trim(rdb$field_name) from rdb$fields ' +
+      'where coalesce(rdb$system_flag, 0) = 0 and rdb$field_name not starting with ''RDB$'' order by 1');
+    try
+      Result := KommentarLinjer('Domener', Liste);
+    finally
+      Liste.Free;
+    end;
+  end;
+
+  function Parametre(const Proc: string; Ut: Integer; MedKommentar: Boolean): string;
+  var
+    P: TIBSQL;
+    Linjer: TStringList;
+    J: Integer;
+  begin
+    { Inn-parametre som null-verdier, hver med navn og type i en kommentar. }
+    Result := '';
+    Linjer := TStringList.Create;
+    try
+      P := Sporring('select trim(pp.rdb$parameter_name) navn, ' + TypeFelter +
+        'from rdb$procedure_parameters pp join rdb$fields f on f.rdb$field_name = pp.rdb$field_source ' +
+        TypeKobling + 'where pp.rdb$procedure_name = ' + SqlStreng(Proc) +
+        ' and pp.rdb$package_name is null and pp.rdb$parameter_type = ' + IntToStr(Ut) +
+        ' order by pp.rdb$parameter_number');
+      try
+        while not P.EOF do
+        begin
+          Linjer.Add(P.FieldByName('NAVN').AsString + ' ' + TypeTekst(LesType(P)));
+          P.Next;
+        end;
+      finally
+        P.Free;
+      end;
+      if Linjer.Count = 0 then
+        Exit;
+      if not MedKommentar then
+      begin
+        Result := Kommaliste(Linjer, False);
+        Exit;
+      end;
+      Result := '(' + LineEnding;
+      for J := 0 to Linjer.Count - 1 do
+      begin
+        if J = 0 then
+          Result := Result + '  ¤null¤'
+        else
+          Result := Result + '  null';
+        if J < Linjer.Count - 1 then
+          Result := Result + ',';
+        Result := Result + '  -- ' + Linjer[J] + LineEnding;
+      end;
+      Result := Result + ')';
+    finally
+      Linjer.Free;
+    end;
+  end;
+
+begin
+  Result := '';
+  Info := TNodeInfo(Node.Data);
+  O := ObjektNode(Node);
+  T := '';
+  Tn := '';
+  if O <> nil then
+  begin
+    T := O.Navn;
+    Tn := SqlNavn(T);
+  end;
+  LastForslagsdata;
+  Felter := nil;
+  if T <> '' then
+    Felter := FelterFor(T);
+  case Art of
+    fsNyTabell:
+      Result := 'create table ¤NY_TABELL¤ (' + LineEnding +
+        '  ID integer generated by default as identity primary key,' + LineEnding +
+        '  NAVN varchar(100) not null,' + LineEnding +
+        '  OPPRETTET timestamp default current_timestamp' + LineEnding +
+        ');' + LineEnding + Domener;
+    fsNyttView:
+      Result := 'create view ¤NYTT_VIEW¤ as' + LineEnding +
+        'select *' + LineEnding + 'from TABELL;' + LineEnding;
+    fsNyProsedyre:
+      Result := 'set term ^ ;' + LineEnding +
+        'create or alter procedure ¤NY_PROSEDYRE¤ (' + LineEnding +
+        '  INN integer)' + LineEnding +
+        'returns (' + LineEnding + '  UT varchar(100))' + LineEnding +
+        'as' + LineEnding + 'begin' + LineEnding +
+        '  for select NAVN from TABELL where ID = :INN into :UT do' + LineEnding +
+        '    suspend;' + LineEnding + 'end^' + LineEnding + 'set term ; ^' + LineEnding;
+    fsNyFunksjon:
+      Result := 'set term ^ ;' + LineEnding +
+        'create or alter function ¤NY_FUNKSJON¤ (' + LineEnding +
+        '  INN integer)' + LineEnding +
+        'returns varchar(100)' + LineEnding +
+        'as' + LineEnding + 'begin' + LineEnding +
+        '  return (select NAVN from TABELL where ID = :INN);' + LineEnding +
+        'end^' + LineEnding + 'set term ; ^' + LineEnding;
+    fsNyGenerator:
+      Result := 'create sequence ¤NY_GENERATOR¤;' + LineEnding;
+    fsNyttUnntak:
+      Result := 'create exception ¤NYTT_UNNTAK¤ ''Meldingen som vises'';' + LineEnding;
+    fsNyttDomene:
+      Result := 'create domain ¤NYTT_DOMENE¤ as varchar(100)' + LineEnding +
+        '  -- default ''''' + LineEnding +
+        '  -- not null' + LineEnding +
+        '  -- check (value in (''A'', ''B''))' + LineEnding + ';' + LineEnding;
+    fsNyTrigger, fsTabellTrigger:
+      begin
+        if T = '' then
+          T := 'TABELL';
+        { Med én heltalls primærnøkkel foreslås nummerering fra en generator. }
+        Pk := '';
+        Liste := PrimFelter(T);
+        try
+          if (Liste.Count = 1) and (Felter <> nil) then
+            for I := 0 to Felter.Count - 1 do
+              if (FeltNavn(Felter[I]) = Liste[0]) and
+                 ((FeltType(Felter[I]) = 'INTEGER') or (FeltType(Felter[I]) = 'BIGINT') or
+                  (FeltType(Felter[I]) = 'SMALLINT')) then
+                Pk := SqlNavn(Liste[0]);
+          if (Pk = '') and (Art = fsNyTrigger) then
+            Pk := 'ID';
+        finally
+          Liste.Free;
+        end;
+        if Pk <> '' then
+          S := '  if (new.' + Pk + ' is null) then' + LineEnding +
+            '    new.' + Pk + ' = next value for GEN_' + T + ';' + LineEnding
+        else
+          S := '  -- new.FELT = …;' + LineEnding;
+        Result := 'set term ^ ;' + LineEnding +
+          'create or alter trigger ¤' + T + '_BI¤ for ' + SqlNavn(T) + LineEnding +
+          'active before insert position 0' + LineEnding +
+          'as' + LineEnding + 'begin' + LineEnding + S +
+          'end^' + LineEnding + 'set term ; ^' + LineEnding +
+          '-- før/etter: before | after;  hendelse: insert | update | delete | insert or update' + LineEnding;
+      end;
+    fsSelect:
+      begin
+        Liste := NavnFraFelter;
+        try
+          Result := 'select' + LineEnding;
+          for I := 0 to Liste.Count - 1 do
+          begin
+            Result := Result + '  ' + SqlNavn(Liste[I]);
+            if I < Liste.Count - 1 then
+              Result := Result + ',';
+            Result := Result + LineEnding;
+          end;
+          if Liste.Count = 0 then
+            Result := Result + '  *' + LineEnding;
+          Result := Result + 'from ' + Tn + LineEnding + 'where ¤1 = 1¤;' + LineEnding;
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsInsert:
+      begin
+        Liste := ListeFraSql('select trim(rf.rdb$field_name) from rdb$relation_fields rf ' +
+          'join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' +
+          'where rf.rdb$relation_name = ' + SqlStreng(T) +
+          ' and f.rdb$computed_blr is null order by rf.rdb$field_position');
+        try
+          Result := 'insert into ' + Tn + ' (' + LineEnding;
+          for I := 0 to Liste.Count - 1 do
+          begin
+            Result := Result + '  ' + SqlNavn(Liste[I]);
+            if I < Liste.Count - 1 then
+              Result := Result + ',';
+            Result := Result + LineEnding;
+          end;
+          Result := Result + ') values (' + LineEnding;
+          for I := 0 to Liste.Count - 1 do
+          begin
+            if I = 0 then
+              Result := Result + '  ¤null¤'
+            else
+              Result := Result + '  null';
+            if I < Liste.Count - 1 then
+              Result := Result + ',';
+            Typ := '';
+            if Felter <> nil then
+              for Antall := 0 to Felter.Count - 1 do
+                if FeltNavn(Felter[Antall]) = Liste[I] then
+                  Typ := ' ' + FeltType(Felter[Antall]);
+            Result := Result + '  -- ' + Liste[I] + Typ + LineEnding;
+          end;
+          Result := Result + ');' + LineEnding;
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsLeggTilFelt:
+      Result := 'alter table ' + Tn + ' add ¤NYTT_FELT¤ varchar(100);' + LineEnding +
+        '-- Med standardverdi og påkrevd: add NYTT_FELT integer default 0 not null' + LineEnding +
+        Domener;
+    fsNyIndeks:
+      begin
+        Liste := NavnFraFelter;
+        try
+          Result := 'create index ¤IX_' + T + '_1¤ on ' + Tn + ' (FELT);' + LineEnding +
+            '-- create unique index … / create descending index …' + LineEnding +
+            KommentarLinjer('Felter', Liste);
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsNyFremmed:
+      begin
+        Liste := NavnFraFelter;
+        try
+          Result := 'alter table ' + Tn + ' add constraint ¤FK_' + T + '_1¤' + LineEnding +
+            '  foreign key (FELT) references ANNEN_TABELL (ID)' + LineEnding +
+            '  on update cascade on delete no action;' + LineEnding +
+            '-- on update / on delete: no action | cascade | set null | set default' + LineEnding +
+            KommentarLinjer('Felter', Liste);
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsNySjekk:
+      begin
+        Liste := NavnFraFelter;
+        try
+          Result := 'alter table ' + Tn + ' add constraint ¤CHK_' + T + '_1¤' + LineEnding +
+            '  check (FELT > 0);' + LineEnding + KommentarLinjer('Felter', Liste);
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsPrimar:
+      begin
+        Liste := PrimFelter(T);
+        try
+          if Liste.Count > 0 then
+            Result := '-- ' + T + ' har allerede primærnøkkel: ' + Kommaliste(Liste, False) + LineEnding;
+        finally
+          Liste.Free;
+        end;
+        Liste := NavnFraFelter;
+        try
+          if Liste.Count = 0 then
+            Liste.Add('ID');
+          Result := Result + 'alter table ' + Tn + ' add constraint ¤PK_' + T + '¤' + LineEnding +
+            '  primary key (' + SqlNavn(Liste[0]) + ');' + LineEnding +
+            '-- Feltene må være not null og unike.' + LineEnding;
+        finally
+          Liste.Free;
+        end;
+      end;
+    fsSlettTabell:
+      Result := BrukesAvKommentar(T, '0, 1', '') +
+        '¤drop table ' + Tn + ';¤' + LineEnding;
+    fsFeltType, fsFeltNavn, fsFeltNull, fsFeltStandard, fsFeltPosisjon, fsFeltSlett:
+      begin
+        F := Info.Navn;
+        Fn := SqlNavn(F);
+        S := BrukesAvKommentar(T, '0', F);
+        Q2 := Sporring('select coalesce(rf.rdb$null_flag, f.rdb$null_flag, 0) ikkenull, ' +
+          'rf.rdb$field_position + 1 pos, coalesce(rf.rdb$default_source, f.rdb$default_source) std, ' +
+          'trim(rf.rdb$field_source) kilde, ' + TypeFelter +
+          'from rdb$relation_fields rf join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' +
+          TypeKobling + 'where rf.rdb$relation_name = ' + SqlStreng(T) +
+          ' and rf.rdb$field_name = ' + SqlStreng(F));
+        try
+          case Art of
+            fsFeltType:
+              begin
+                if Pos('RDB$', Q2.FieldByName('KILDE').AsString) = 1 then
+                  Typ := LowerCase(TypeTekst(LesType(Q2)))
+                else
+                  Typ := Q2.FieldByName('KILDE').AsString;
+                Result := S + 'alter table ' + Tn + ' alter column ' + Fn + ' type ¤' + Typ + '¤;' + LineEnding;
+                if S <> '' then
+                  Result := Result + '-- Firebird nekter ofte å endre typen når feltet brukes i prosedyrer, triggere eller views.' + LineEnding;
+              end;
+            fsFeltNavn:
+              begin
+                Result := S + 'alter table ' + Tn + ' alter column ' + Fn + ' to ¤' + F + '_NY¤;' + LineEnding;
+                if S <> '' then
+                  Result := Result + '-- Objektene over må endres til det nye navnet.' + LineEnding;
+              end;
+            fsFeltNull:
+              if Q2.FieldByName('IKKENULL').AsInteger = 1 then
+                Result := '¤alter table ' + Tn + ' alter column ' + Fn + ' drop not null;¤' + LineEnding
+              else
+                Result := '-- Sjekk først at ingen rader mangler verdi:' + LineEnding +
+                  'select count(*) from ' + Tn + ' where ' + Fn + ' is null;' + LineEnding +
+                  '¤alter table ' + Tn + ' alter column ' + Fn + ' set not null;¤' + LineEnding;
+            fsFeltStandard:
+              begin
+                Ny := Trim(Q2.FieldByName('STD').AsString);
+                if Ny <> '' then
+                  Result := '-- Nå: ' + Ny + LineEnding;
+                Ny := Trim(UtenOrd(Ny, 'DEFAULT'));
+                if Ny = '' then
+                  Ny := 'null';
+                Result := Result + 'alter table ' + Tn + ' alter column ' + Fn + ' set default ¤' + Ny + '¤;' + LineEnding +
+                  '-- Fjerne: alter table ' + Tn + ' alter column ' + Fn + ' drop default;' + LineEnding;
+              end;
+            fsFeltPosisjon:
+              Result := '-- ' + F + ' er nå nr. ' + Q2.FieldByName('POS').AsString + ' av ' +
+                IntToStr(Felter.Count) + LineEnding +
+                'alter table ' + Tn + ' alter column ' + Fn + ' position ¤' + Q2.FieldByName('POS').AsString + '¤;' + LineEnding;
+            fsFeltSlett:
+              begin
+                Result := S + '¤alter table ' + Tn + ' drop ' + Fn + ';¤' + LineEnding;
+                if S <> '' then
+                  Result := Result + '-- Firebird nekter å slette feltet så lenge objektene over bruker det.' + LineEnding;
+              end;
+          end;
+        finally
+          Q2.Free;
+        end;
+      end;
+    fsIndeksAktiv:
+      if EnVerdi('select coalesce(rdb$index_inactive, 0) from rdb$indices where rdb$index_name = ' +
+        SqlStreng(Info.Navn)) = '1' then
+        Result := '¤alter index ' + SqlNavn(Info.Navn) + ' active;¤' + LineEnding +
+          '-- Aktivering bygger indeksen på nytt.' + LineEnding
+      else
+        Result := '¤alter index ' + SqlNavn(Info.Navn) + ' inactive;¤' + LineEnding +
+          '-- Indekser for primær-, unik- og fremmednøkler kan ikke gjøres inaktive.' + LineEnding;
+    fsIndeksStatistikk:
+      Result := '-- Nå: ' + EnVerdi('select cast(rdb$statistics as numeric(18, 8)) from rdb$indices ' +
+        'where rdb$index_name = ' + SqlStreng(Info.Navn)) + ' (1 / antall ulike verdier; lavere er mer selektiv)' + LineEnding +
+        '¤set statistics index ' + SqlNavn(Info.Navn) + ';¤' + LineEnding;
+    fsIndeksSlett:
+      Result := '¤drop index ' + SqlNavn(Info.Navn) + ';¤' + LineEnding;
+    fsTriggerAktiv:
+      if EnVerdi('select coalesce(rdb$trigger_inactive, 0) from rdb$triggers where rdb$trigger_name = ' +
+        SqlStreng(Info.Navn)) = '1' then
+        Result := '¤alter trigger ' + SqlNavn(Info.Navn) + ' active;¤' + LineEnding
+      else
+        Result := '¤alter trigger ' + SqlNavn(Info.Navn) + ' inactive;¤' + LineEnding +
+          '-- Husk å gjøre den aktiv igjen: alter trigger ' + SqlNavn(Info.Navn) + ' active;' + LineEnding;
+    fsEndre:
+      begin
+        Result := KildeSomEndring(Info.Extract, Info.Navn);
+        if Result = '' then
+          Result := '-- Fant ikke definisjonen av ' + Info.Navn + LineEnding
+        else
+          Result := BrukesAvKommentar(Info.Navn, '0, 1, 5, 15', '') + Result;
+      end;
+    fsSlett:
+      begin
+        case Info.Extract of
+          eoView: S := 'drop view';
+          eoProcedure:
+            if Info.Ikon = ikFunksjon then
+              S := 'drop function'
+            else
+              S := 'drop procedure';
+          eoFunction: S := 'drop external function';
+          eoTrigger: S := 'drop trigger';
+          eoGenerator: S := 'drop sequence';
+          eoException: S := 'drop exception';
+          eoDomain: S := 'drop domain';
+          eoPackage: S := 'drop package';
+        else
+          S := 'drop';
+        end;
+        case Info.Extract of
+          eoView: Typ := '0, 1';
+          eoProcedure, eoFunction: Typ := '5, 15';
+          eoGenerator: Typ := '14';
+          eoException: Typ := '7';
+          eoDomain: Typ := '9';
+          eoPackage: Typ := '18, 19';
+        else
+          Typ := '';
+        end;
+        if Typ <> '' then
+          Result := BrukesAvKommentar(Info.Navn, Typ, '');
+        if Info.Extract = eoDomain then
+        begin
+          Liste := ListeFraSql('select trim(rdb$relation_name) || ''.'' || trim(rdb$field_name) ' +
+            'from rdb$relation_fields where rdb$field_source = ' + SqlStreng(Info.Navn) + ' order by 1');
+          try
+            Result := Result + KommentarLinjer('Felter med domenet', Liste);
+          finally
+            Liste.Free;
+          end;
+        end;
+        Result := Result + '¤' + S + ' ' + SqlNavn(Info.Navn) + ';¤' + LineEnding;
+      end;
+    fsGeneratorVerdi:
+      begin
+        Verdi := GeneratorVerdi(Info.Navn);
+        Result := '-- Nå: ' + IntToStr(Verdi) + LineEnding;
+        { Høyeste nøkkel i tabellene der en trigger bruker generatoren. }
+        Liste := ListeFraSql('select distinct trim(t.rdb$relation_name) from rdb$dependencies d ' +
+          'join rdb$triggers t on t.rdb$trigger_name = d.rdb$dependent_name ' +
+          'where d.rdb$depended_on_name = ' + SqlStreng(Info.Navn) +
+          ' and d.rdb$depended_on_type = 14 and d.rdb$dependent_type = 2');
+        try
+          for I := 0 to Liste.Count - 1 do
+          begin
+            Felter := PrimFelter(Liste[I]);
+            try
+              if Felter.Count = 1 then
+                Result := Result + '-- Høyeste ' + Felter[0] + ' i ' + Liste[I] + ': ' +
+                  EnVerdi('select max(' + SqlNavn(Felter[0]) + ') from ' + SqlNavn(Liste[I])) + LineEnding;
+            finally
+              Felter.Free;
+            end;
+          end;
+        finally
+          Liste.Free;
+        end;
+        Felter := nil;
+        { Fra Firebird 4 er tallet i restart with den neste verdien som deles ut;
+          i Firebird 3 og eldre er det verdien før den neste. }
+        S := EnVerdi('select rdb$get_context(''SYSTEM'', ''ENGINE_VERSION'') from rdb$database');
+        if (S <> '') and (S[1] in ['4'..'9']) then
+          Result := Result + 'alter sequence ' + SqlNavn(Info.Navn) + ' restart with ¤' + IntToStr(Verdi + 1) + '¤;' + LineEnding +
+            '-- Tallet er den neste verdien som deles ut (Firebird ' + S + ').' + LineEnding
+        else
+          Result := Result + 'alter sequence ' + SqlNavn(Info.Navn) + ' restart with ¤' + IntToStr(Verdi) + '¤;' + LineEnding +
+            '-- Neste verdi blir tallet + 1 (Firebird ' + S + ').' + LineEnding;
+      end;
+    fsKjorProsedyre:
+      if Info.Ikon = ikFunksjon then
+      begin
+        Liste := TStringList.Create;
+        try
+          Q2 := Sporring('select trim(a.rdb$argument_name) navn from rdb$function_arguments a ' +
+            'where a.rdb$function_name = ' + SqlStreng(Info.Navn) +
+            ' and a.rdb$package_name is null and a.rdb$argument_name is not null order by a.rdb$argument_position');
+          try
+            while not Q2.EOF do
+            begin
+              Liste.Add('null');
+              Q2.Next;
+            end;
+          finally
+            Q2.Free;
+          end;
+          if Liste.Count > 0 then
+            Liste[0] := '¤null¤';
+          Result := 'select ' + SqlNavn(Info.Navn) + '(' + Kommaliste(Liste, False) + ')' + LineEnding +
+            'from rdb$database;' + LineEnding;
+        finally
+          Liste.Free;
+        end;
+      end
+      else
+      begin
+        S := Parametre(Info.Navn, 0, True);
+        if EnVerdi('select coalesce(rdb$procedure_type, 1) from rdb$procedures where rdb$procedure_name = ' +
+          SqlStreng(Info.Navn) + ' and rdb$package_name is null') = '2' then
+          Result := 'execute procedure ' + SqlNavn(Info.Navn) + S + ';' + LineEnding
+        else
+          Result := 'select *' + LineEnding + 'from ' + SqlNavn(Info.Navn) + S + ';' + LineEnding;
+        S := Parametre(Info.Navn, 1, False);
+        if S <> '' then
+          Result := Result + '-- Gir: ' + S + LineEnding;
+      end;
+    fsDomeneType:
+      begin
+        Q2 := Sporring('select ' + TypeFelter + 'from rdb$fields f ' + TypeKobling +
+          'where f.rdb$field_name = ' + SqlStreng(Info.Navn));
+        try
+          Typ := LowerCase(TypeTekst(LesType(Q2)));
+        finally
+          Q2.Free;
+        end;
+        Liste := ListeFraSql('select trim(rdb$relation_name) || ''.'' || trim(rdb$field_name) ' +
+          'from rdb$relation_fields where rdb$field_source = ' + SqlStreng(Info.Navn) + ' order by 1');
+        try
+          Result := KommentarLinjer('Felter med domenet', Liste);
+        finally
+          Liste.Free;
+        end;
+        Result := Result + 'alter domain ' + SqlNavn(Info.Navn) + ' type ¤' + Typ + '¤;' + LineEnding +
+          '-- Også: alter domain … set default …  /  drop default  /  add check (…)  /  drop constraint' + LineEnding;
+      end;
+    fsUnntakMelding:
+      Result := 'alter exception ' + SqlNavn(Info.Navn) + ' ¤' +
+        SqlStreng(EnVerdi('select rdb$message from rdb$exceptions where rdb$exception_name = ' +
+        SqlStreng(Info.Navn))) + '¤;' + LineEnding;
+  end;
+end;
+
+procedure THovedForm.SettInnForslag(const Tekst: string);
+var
+  Ren, Foran: string;
+  Merk1, Merk2, I: Integer;
+  Slutt, Start, Fra, Til: TPoint;
+
+  function Punkt(Byte: Integer): TPoint;
+  var
+    J, Linje, Kol: Integer;
+  begin
+    { Posisjon i den innsatte teksten (1-basert byte) som punkt i editoren. }
+    Linje := Start.Y;
+    Kol := Start.X;
+    J := 1;
+    while J < Byte do
+    begin
+      if Copy(Foran + Ren, J, Length(LineEnding)) = LineEnding then
+      begin
+        Inc(Linje);
+        Kol := 1;
+        Inc(J, Length(LineEnding));
+      end
+      else
+      begin
+        Inc(Kol);
+        Inc(J);
+      end;
+    end;
+    Result := Point(Kol, Linje);
+  end;
+
+begin
+  { Legges til nederst etter en tom linje, så ingenting du har skrevet forsvinner. }
+  Sider.ActivePage := SideSQL;
+  { ¤ er to byte i UTF-8; byttes til ett kontrolltegn før posisjonene regnes ut. }
+  Ren := StringReplace(Tekst, '¤', #1, [rfReplaceAll]);
+  Merk1 := Pos(#1, Ren);
+  Merk2 := 0;
+  if Merk1 > 0 then
+  begin
+    Delete(Ren, Merk1, 1);
+    Merk2 := Pos(#1, Ren);
+    if Merk2 > 0 then
+      Delete(Ren, Merk2, 1);
+  end;
+  I := SqlTekst.Lines.Count;
+  if I = 0 then
+    Slutt := Point(1, 1)
+  else
+    Slutt := Point(Length(SqlTekst.Lines[I - 1]) + 1, I);
+  Foran := '';
+  if Trim(SqlTekst.Text) <> '' then
+  begin
+    if SqlTekst.Lines[I - 1] <> '' then
+      Foran := LineEnding + LineEnding
+    else if (I < 2) or (SqlTekst.Lines[I - 2] <> '') then
+      Foran := LineEnding;
+  end;
+  Start := Slutt;
+  SqlTekst.TextBetweenPointsEx[Slutt, Slutt, scamEnd] := Foran + Ren;
+  if (Merk1 > 0) and (Merk2 > Merk1) then
+  begin
+    Fra := Punkt(Length(Foran) + Merk1);
+    Til := Punkt(Length(Foran) + Merk2);
+  end
+  else
+  begin
+    Fra := Punkt(Length(Foran) + 1);
+    Til := Fra;
+  end;
+  SqlTekst.LogicalCaretXY := Til;
+  SqlTekst.BlockBegin := Fra;
+  SqlTekst.BlockEnd := Til;
+  SqlTekst.EnsureCursorPosVisible;
+  if SqlTekst.CanFocus then
+    SqlTekst.SetFocus;
+  SettStatus('SQL-forslaget er lagt nederst i SQL-vinduet. Ingenting er kjørt.');
+end;
+
+procedure THovedForm.SqlForslagClick(Sender: TObject);
+var
+  Tekst: string;
+begin
+  if (MenyNode = nil) or (MenyNode.Data = nil) or not DB.Connected then
+    Exit;
+  Screen.Cursor := crHourGlass;
+  try
+    try
+      Tekst := LagForslag(TForslag(TMenuItem(Sender).Tag), MenyNode);
+    except
+      on E: Exception do
+      begin
+        Screen.Cursor := crDefault;
+        MessageDlg('Kunne ikke lage forslaget: ' + E.Message, mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if Tekst <> '' then
+    SettInnForslag(Tekst);
+end;
+
+procedure THovedForm.LeggForslagMeny(Node: TTreeNode);
+var
+  Info: TNodeInfo;
+  Under: TMenuItem;
+
+  procedure F(const Tittel: string; Art: TForslag);
+  var
+    M: TMenuItem;
+  begin
+    M := TMenuItem.Create(Meny);
+    M.Caption := Tittel;
+    M.Tag := Ord(Art);
+    M.OnClick := SqlForslagClick;
+    Under.Add(M);
+  end;
+
+  procedure Strek;
+  var
+    M: TMenuItem;
+  begin
+    M := TMenuItem.Create(Meny);
+    M.Caption := '-';
+    Under.Add(M);
+  end;
+
+begin
+  { Undermenyen «SQL-forslag», etter hva det er klikket på. }
+  if (Node = nil) or (Node.Data = nil) or not DB.Connected or
+     (TilkoblingFor(Node) <> Aktiv) then
+    Exit;
+  Info := TNodeInfo(Node.Data);
+  if Info.Handling = hnAvhengighet then
+    Exit;
+  Under := TMenuItem.Create(Meny);
+  Under.Caption := 'SQL-forslag';
+  case Info.Art of
+    naGruppe:
+      case Info.Extract of
+        eoTable: F('Ny tabell', fsNyTabell);
+        eoView: F('Nytt view', fsNyttView);
+        eoProcedure:
+          if Info.Ikon = ikFunksjon then
+            F('Ny funksjon', fsNyFunksjon)
+          else
+            F('Ny prosedyre', fsNyProsedyre);
+        eoGenerator: F('Ny generator', fsNyGenerator);
+        eoException: F('Nytt unntak', fsNyttUnntak);
+        eoTrigger: F('Ny trigger', fsNyTrigger);
+        eoDomain: F('Nytt domene', fsNyttDomene);
+      end;
+    naObjekt:
+      case Info.Extract of
+        eoTable:
+          begin
+            F('Select med alle felter', fsSelect);
+            F('Insert med alle felter', fsInsert);
+            Strek;
+            F('Legg til felt', fsLeggTilFelt);
+            F('Ny indeks', fsNyIndeks);
+            F('Ny fremmednøkkel', fsNyFremmed);
+            F('Ny sjekk (check)', fsNySjekk);
+            F('Primærnøkkel', fsPrimar);
+            F('Ny trigger', fsTabellTrigger);
+            Strek;
+            F('Slett tabellen', fsSlettTabell);
+          end;
+        eoView:
+          begin
+            F('Select med alle felter', fsSelect);
+            F('Endre', fsEndre);
+            Strek;
+            F('Slett viewet', fsSlett);
+          end;
+        eoProcedure:
+          begin
+            F('Kjør', fsKjorProsedyre);
+            F('Endre', fsEndre);
+            Strek;
+            F('Slett', fsSlett);
+          end;
+        eoTrigger:
+          begin
+            F('Aktiv / inaktiv', fsTriggerAktiv);
+            F('Endre', fsEndre);
+            Strek;
+            F('Slett triggeren', fsSlett);
+          end;
+        eoGenerator:
+          begin
+            F('Sett ny verdi', fsGeneratorVerdi);
+            Strek;
+            F('Slett generatoren', fsSlett);
+          end;
+        eoException:
+          begin
+            F('Endre meldingen', fsUnntakMelding);
+            Strek;
+            F('Slett unntaket', fsSlett);
+          end;
+        eoDomain:
+          begin
+            F('Endre type', fsDomeneType);
+            Strek;
+            F('Slett domenet', fsSlett);
+          end;
+        eoFunction, eoPackage:
+          F('Slett', fsSlett);
+      end;
+    naDetalj:
+      if ErFeltNode(Node) then
+      begin
+        F('Endre type', fsFeltType);
+        F('Gi nytt navn', fsFeltNavn);
+        F('Påkrevd (not null) av / på', fsFeltNull);
+        F('Standardverdi', fsFeltStandard);
+        F('Flytt (posisjon)', fsFeltPosisjon);
+        Strek;
+        F('Slett feltet', fsFeltSlett);
+      end
+      else if ErIndeksNode(Node) then
+      begin
+        F('Aktiv / inaktiv', fsIndeksAktiv);
+        F('Beregn statistikk på nytt', fsIndeksStatistikk);
+        Strek;
+        F('Slett indeksen', fsIndeksSlett);
+      end;
+  end;
+  if Under.Count = 0 then
+  begin
+    Under.Free;
+    Exit;
+  end;
+  if Meny.Items.Count > 0 then
+    Meny.Items.Add(NewLine);
+  Meny.Items.Add(Under);
+end;
+
+procedure THovedForm.GaTil(Node: TTreeNode);
+var
+  Info, GInfo: TNodeInfo;
+  DbNode, Gruppe, Barn: TTreeNode;
+begin
+  { Finner objektet i sin vanlige gruppe under databasen og velger det. }
+  Info := TNodeInfo(Node.Data);
+  DbNode := Node;
+  while (DbNode <> nil) and not ((DbNode.Data <> nil) and (TNodeInfo(DbNode.Data).Art = naDatabase)) do
+    DbNode := DbNode.Parent;
+  if DbNode = nil then
+    Exit;
+  Gruppe := DbNode.GetFirstChild;
+  while Gruppe <> nil do
+  begin
+    GInfo := TNodeInfo(Gruppe.Data);
+    if (GInfo <> nil) and (GInfo.Art = naGruppe) and (GInfo.Extract = Info.Extract) and
+       ((Info.Extract <> eoProcedure) or (GInfo.Ikon = Info.Ikon)) then
+    begin
+      LastGruppe(Gruppe);
+      Barn := Gruppe.GetFirstChild;
+      while Barn <> nil do
+      begin
+        if (Barn.Data <> nil) and (TNodeInfo(Barn.Data).Navn = Info.Navn) then
+        begin
+          Gruppe.Expanded := True;
+          Tre.Selected := Barn;
+          Barn.MakeVisible;
+          Tre.SetFocus;
+          Exit;
+        end;
+        Barn := Barn.GetNextSibling;
+      end;
+    end;
+    Gruppe := Gruppe.GetNextSibling;
+  end;
+  SettStatus('Fant ikke ' + Info.Navn + ' i treet');
+end;
+
+procedure THovedForm.GaTilClick(Sender: TObject);
+begin
+  if MenyNode <> nil then
+    GaTil(MenyNode);
+end;
+
+procedure THovedForm.LeggAvhengigheter(Node: TTreeNode; Info: TNodeInfo);
+var
+  Navn, Typer, EgenTyper: string;
+  Gruppe: TTreeNode;
+  Q2: TIBSQL;
+  Antall: Integer;
+const
+  Grunn =
+    'select trim(d.%0:s) navn, d.%1:s typ, ' +
+    'list(distinct trim(d.rdb$field_name), '', '') felter, ' +
+    'max(trim(rf.rdb$relation_name) || ''.'' || trim(rf.rdb$field_name)) beregnet, ' +
+    'max(trim(cc.rdb$constraint_name)) sjekk, max(trim(t.rdb$relation_name)) sjekktabell, ' +
+    'max(coalesce(f.rdb$legacy_flag, 0)) legacy, max(iif(r.rdb$view_blr is null, 0, 1)) erview ' +
+    'from rdb$dependencies d ' +
+    'left join rdb$relation_fields rf on d.%1:s = 3 and rf.rdb$field_source = d.%0:s ' +
+    'left join rdb$check_constraints cc on d.%1:s = 2 and cc.rdb$trigger_name = d.%0:s ' +
+    'left join rdb$triggers t on d.%1:s = 2 and t.rdb$trigger_name = d.%0:s ' +
+    'left join rdb$functions f on d.%1:s = 15 and f.rdb$function_name = d.%0:s and f.rdb$package_name is null ' +
+    'left join rdb$relations r on d.%1:s in (0, 1) and r.rdb$relation_name = d.%0:s ' +
+    'where d.%2:s = %3:s and d.%4:s in (%5:s) and d.%1:s not in (11, 17) ' +
+    'and trim(d.%0:s) <> '''' and d.%0:s <> d.%2:s ' +
+    'group by 1, 2 order by 2, 1';
+
+  procedure Fyll(Gruppe: TTreeNode; const Sql: string);
+  begin
+    Q2 := Sporring(Sql);
+    try
+      while not Q2.EOF do
+      begin
+        LeggAvhengighet(Gruppe, Q2.FieldByName('NAVN').AsString, Q2.FieldByName('TYP').AsInteger,
+          Q2.FieldByName('FELTER').AsString, Q2.FieldByName('BEREGNET').AsString,
+          Q2.FieldByName('SJEKK').AsString, Q2.FieldByName('SJEKKTABELL').AsString,
+          Q2.FieldByName('LEGACY').AsInteger = 1, Q2.FieldByName('ERVIEW').AsInteger = 1);
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+  end;
+
+  procedure FyllEnkel(Gruppe: TTreeNode; const Sql: string; Typ: Integer);
+  begin
+    Q2 := Sporring(Sql);
+    try
+      while not Q2.EOF do
+      begin
+        LeggAvhengighet(Gruppe, Q2.Fields[0].AsString, Typ, Q2.Fields[1].AsString, '', '', '',
+          False, False);
+        Q2.Next;
+      end;
+    finally
+      Q2.Free;
+    end;
+  end;
+
+begin
+  Navn := SqlStreng(Info.Navn);
+  { Hvilke typer objektet har i RDB$DEPENDENCIES, som avhengig og som brukt. }
+  case Info.Extract of
+    eoTable, eoView: begin Typer := '0, 1'; EgenTyper := '1'; end;
+    eoProcedure: begin Typer := '5, 15'; EgenTyper := '5, 15'; end;
+    eoFunction: begin Typer := '15'; EgenTyper := '15'; end;
+    eoTrigger: begin Typer := ''; EgenTyper := '2'; end;
+    eoGenerator: begin Typer := '14'; EgenTyper := ''; end;
+    eoException: begin Typer := '7'; EgenTyper := ''; end;
+    eoDomain: begin Typer := '9'; EgenTyper := ''; end;
+    eoPackage: begin Typer := '18, 19'; EgenTyper := '18, 19'; end;
+  else
+    Exit;
+  end;
+  if Info.Extract = eoTable then
+    EgenTyper := '';
+
+  if (Typer <> '') or (Info.Extract = eoDomain) then
+  begin
+    Gruppe := Detalj(Node, 'Brukes av', ikFremmedGruppe,
+      'Objekter som bruker ' + Info.Navn + '. Feltene de bruker står i parentes');
+    if Typer <> '' then
+      Fyll(Gruppe, Format(Grunn, ['rdb$dependent_name', 'rdb$dependent_type',
+        'rdb$depended_on_name', Navn, 'rdb$depended_on_type', Typer]));
+    if Info.Extract = eoDomain then
+    begin
+      { Felter og parametre som har domenet som type, står ikke i RDB$DEPENDENCIES. }
+      FyllEnkel(Gruppe, 'select trim(rdb$relation_name), list(trim(rdb$field_name), '', '') ' +
+        'from rdb$relation_fields where rdb$field_source = ' + Navn + ' group by 1 order by 1', 0);
+      FyllEnkel(Gruppe, 'select trim(rdb$procedure_name), list(trim(rdb$parameter_name), '', '') ' +
+        'from rdb$procedure_parameters where rdb$field_source = ' + Navn +
+        ' and rdb$package_name is null group by 1 order by 1', 5);
+    end;
+    Antall := Gruppe.Count;
+    Gruppe.Text := Format('Brukes av (%d)', [Antall]);
+    if Antall = 0 then
+      Gruppe.Delete;
+  end;
+
+  if EgenTyper <> '' then
+  begin
+    Gruppe := Detalj(Node, 'Bruker', ikReferanse,
+      'Objekter som ' + Info.Navn + ' bruker. Feltene står i parentes');
+    Fyll(Gruppe, Format(Grunn, ['rdb$depended_on_name', 'rdb$depended_on_type',
+      'rdb$dependent_name', Navn, 'rdb$dependent_type', EgenTyper]));
+    Antall := Gruppe.Count;
+    Gruppe.Text := Format('Bruker (%d)', [Antall]);
+    if Antall = 0 then
+      Gruppe.Delete;
+  end;
+
+  if Node.Count = 0 then
+    Detalj(Node, '(ingen avhengigheter)', ikReferanse, 'Ingen andre objekter bruker dette, og det bruker ingen');
+end;
+
+function ErPsqlKropp(const Tekst: string): Boolean;
+var
+  R: TRegExpr;
+begin
+  { Prosedyre, trigger, funksjon, pakke eller execute block med kropp. Uten
+    SET TERM deles slike opp ved første ; inne i kroppen. }
+  R := TRegExpr.Create('^((create\s+or\s+alter|create|alter|recreate)\s+' +
+    '(procedure|trigger|function|package)\b|execute\s+block\b)');
+  try
+    R.ModifierI := True;
+    Result := R.Exec(Trim(UtenLedendeKommentarer(Tekst)));
+    if Result then
+    begin
+      R.Expression := '\b(as|begin)\b';
+      Result := R.Exec(Tekst);
+    end;
+  finally
+    R.Free;
+  end;
+end;
+
+function FoerPunkt(A, B: TPoint): Boolean;
+begin
+  Result := (A.Y < B.Y) or ((A.Y = B.Y) and (A.X < B.X));
+end;
+
+function THovedForm.HeleTeksten(out Fra, Til: TPoint): Boolean;
+var
+  N: Integer;
+begin
+  { Det merkede, eller hele SQL-vinduet. True når noe er merket. }
+  Result := SqlTekst.SelAvail;
+  if Result then
+  begin
+    Fra := SqlTekst.BlockBegin;
+    Til := SqlTekst.BlockEnd;
+  end
+  else
+  begin
+    N := SqlTekst.Lines.Count;
+    Fra := Point(1, 1);
+    if N = 0 then
+      Til := Point(1, 1)
+    else
+      Til := Point(Length(SqlTekst.Lines[N - 1]) + 1, N);
+  end;
+end;
+
+function THovedForm.SetningVedMarkor(out Liste: TSetninger; out Nr: Integer;
+  out Psql: Boolean): Boolean;
+var
+  Fra, Til, P: TPoint;
+  HarTerm: Boolean;
+  I: Integer;
+begin
+  { Setningen markøren står i (eller rett etter). Teller hele vinduet. }
+  Result := False;
+  Nr := -1;
+  Psql := False;
+  Fra := Point(1, 1);
+  if SqlTekst.Lines.Count = 0 then
+    Exit;
+  Til := Point(Length(SqlTekst.Lines[SqlTekst.Lines.Count - 1]) + 1, SqlTekst.Lines.Count);
+  Liste := DelSkript(SqlTekst.Lines, Fra, Til, HarTerm);
+  if Length(Liste) = 0 then
+    Exit;
+  { PSQL uten SET TERM: setningene kan ikke skilles sikkert. }
+  if not HarTerm then
+    for I := 0 to High(Liste) do
+      if ErPsqlKropp(Liste[I].Tekst) then
+        Psql := True;
+  P := SqlTekst.LogicalCaretXY;
+  Nr := High(Liste);
+  for I := 0 to High(Liste) do
+    if FoerPunkt(P, Liste[I].Slutt) then
+    begin
+      Nr := I;
+      Break;
+    end;
+  { Markøren i blanke foran en setning hører til den forrige, hvis det finnes en. }
+  if (Nr > 0) and FoerPunkt(P, Liste[Nr].Start) then
+    Dec(Nr);
+  Result := True;
+end;
+
+procedure THovedForm.KjorSQL;
+var
+  Fra, Til: TPoint;
+  Liste: TSetninger;
+  HarTerm, Psql: Boolean;
+  I: Integer;
+  Sql: string;
+begin
+  if Kjorer then
+    Exit;
+  if not DB.Connected then
+  begin
+    ShowMessage('Ingen database er koblet til');
+    Exit;
+  end;
+  HeleTeksten(Fra, Til);
+  Liste := DelSkript(SqlTekst.Lines, Fra, Til, HarTerm);
+  if Length(Liste) = 0 then
+    Exit;
+  Psql := False;
+  if not HarTerm then
+    for I := 0 to High(Liste) do
+      if ErPsqlKropp(Liste[I].Tekst) then
+        Psql := True;
+  if Psql then
+  begin
+    { PSQL uten SET TERM: hele teksten er én setning, som før. }
+    if SqlTekst.SelAvail then
+      Sql := SqlTekst.SelText
+    else
+      Sql := SqlTekst.Text;
+    Sql := Trim(Sql);
+    if (Sql <> '') and (Sql[Length(Sql)] = ';') then
+      Delete(Sql, Length(Sql), 1);
+    KjorEn(Trim(Sql), SqlStart);
+  end
+  else if (Length(Liste) = 1) and not Liste[0].SetTerm then
+    KjorEn(Liste[0].Tekst, Liste[0].Start)
+  else
+    KjorSkript(Liste);
+end;
+
+procedure THovedForm.KjorSetningVedMarkor;
+var
+  Liste: TSetninger;
+  Nr: Integer;
+  Psql: Boolean;
+begin
+  if Kjorer then
+    Exit;
+  if not DB.Connected then
+  begin
+    ShowMessage('Ingen database er koblet til');
+    Exit;
+  end;
+  if not SetningVedMarkor(Liste, Nr, Psql) then
+    Exit;
+  if Psql then
+  begin
+    { PSQL uten SET TERM: hele vinduet er én setning, som med F9. }
+    KjorSQL;
+    Exit;
+  end;
+  if Liste[Nr].SetTerm then
+  begin
+    SettStatus('SET TERM gjelder bare skript. Kjør hele skriptet med F9.');
+    Exit;
+  end;
+  KjorEn(Liste[Nr].Tekst, Liste[Nr].Start);
+end;
+
+procedure THovedForm.KjorEn(const Sql: string; Start: TPoint);
+var
+  Ord, Full, Tab, Tekst: string;
+  Foer, Etter: TTabellTall;
+  Stats: TPerfCounters;
+  Har: Boolean;
+  Rader: Integer;
+begin
+  if Sql = '' then
+    Exit;
+  Ord := ForsteOrd(UtenLedendeKommentarer(Sql));
+  FillChar(Stats, SizeOf(Stats), 0);
+  FillChar(Foer, SizeOf(Foer), 0);
+  FillChar(Etter, SizeOf(Etter), 0);
+  try
+    try
+      Q.Close;
+      if not TR.Active then
+        TR.StartTransaction;
+      Q.SQL.Text := Sql;
+      TaTabellTall(Foer);
+      if (Ord = 'select') or (Ord = 'with') then
+      begin
+        Q.Open;
+        Q.Last;
+        Rader := Q.RecordCount;
+        Q.First;
+        Har := Q.GetPerfStatistics(Stats);
+        Tekst := RaderTekst(Rader);
+        Sider.ActivePage := SideSQL;
+      end
+      else
+      begin
+        if (Ord = 'create') or (Ord = 'alter') or (Ord = 'recreate') or (Ord = 'drop') then
+          GlemForslag;
+        Q.ExecSQL;
+        Rader := Q.RowsAffected;
+        Har := (Q.StmtHandle <> nil) and Q.StmtHandle.GetPerfStatistics(Stats);
+        Ulagret := True;
+        Tekst := 'Utført. ' + RaderTekst(Rader);
+      end;
+      TaTabellTall(Etter);
+      if not Har then
+        Har := TellereFra(Foer, Etter, Stats);
+      Tab := TabellRapport(Foer, Etter, Sql, Full);
+      VisPlan(Sql, PlanFra(Q.StmtHandle), True, Stats, Har, Rader, Tab);
+      if Har then
+        Tekst := Tekst + '  ·  ' + SekunderTekst(Stats[psRealTime]) + '  ·  ' +
+          TallTekst(Stats[psFetches]) + ' fetches  ·  ' + TallTekst(Stats[psReads]) + ' reads';
+      if Full <> '' then
+        Tekst := Tekst + '  ·  leser hele ' + Full + ' (se Plan)';
+      SettStatus(Tekst);
+    except
+      on E: Exception do
+      begin
+        FlyttTilFeil(E.Message, Start);
+        ShowMessage(E.Message);
+      end;
+    end;
+  finally
+    FriTabellTall(Foer);
+    FriTabellTall(Etter);
+  end;
   OppdaterKnapper;
+end;
+
+function THovedForm.SporOmFeil(Nr, Antall: Integer; const Melding: string): TModalResult;
+begin
+  Result := QuestionDlg('Feil i setning ' + IntToStr(Nr) + ' av ' + IntToStr(Antall),
+    Melding, mtError,
+    [mrAbort, 'Stopp', 'IsDefault', mrIgnore, 'Fortsett', mrAll, 'Fortsett ved alle feil'], 0);
+end;
+
+procedure THovedForm.Logg(const Tekst: string);
+begin
+  LoggTekst.Lines.Add(Tekst);
+end;
+
+procedure THovedForm.KjorSkript(const Liste: TSetninger);
+type
+  TArt = (arVanlig, arSelect, arDdl, arCommit, arCommitBehold, arRollback, arHopp);
+var
+  I, Ok, Feil, Hoppet, Rader: Integer;
+  Art: TArt;
+  Kjerne, O1, O2, Kort, Svar, Merk: string;
+  TrDdl: TIBTransaction;
+  S: TIBSQL;
+  T0, Tid0: QWord;
+  AltFortsett, Stoppet, Vist: Boolean;
+  Valg: TModalResult;
+  Feilpunkt: Integer;
+  Stt: TPerfCounters;
+  Ekstra: string;
+
+  function Klassifiser(const K: string; out Merknad: string): TArt;
+  begin
+    Merknad := '';
+    O1 := Ordet(K, 1);
+    O2 := Ordet(K, 2);
+    if (O1 = 'select') or (O1 = 'with') then
+      Result := arSelect
+    else if (O1 = 'commit') then
+    begin
+      if (O2 = 'retain') or (Ordet(K, 3) = 'retain') then
+        Result := arCommitBehold
+      else
+        Result := arCommit;
+    end
+    else if (O1 = 'rollback') and (O2 <> 'to') and (Ordet(K, 3) <> 'to') then
+      Result := arRollback
+    else if (O1 = 'create') and (O2 = 'database') then
+    begin
+      Result := arHopp;
+      Merknad := 'CREATE DATABASE: lag databasen med Ny database i treet';
+    end
+    else if (O1 = 'drop') and (O2 = 'database') then
+    begin
+      Result := arHopp;
+      Merknad := 'DROP DATABASE kjøres ikke fra skript';
+    end
+    else if (O1 = 'create') or (O1 = 'alter') or (O1 = 'recreate') or (O1 = 'drop') or
+      (O1 = 'declare') or (O1 = 'grant') or (O1 = 'revoke') or (O1 = 'comment') then
+      Result := arDdl
+    else if O1 = 'set' then
+    begin
+      if (O2 = 'generator') or (O2 = 'statistics') then
+        Result := arDdl
+      else if (O2 = 'time') or (O2 = 'decfloat') or (O2 = 'bind') or (O2 = 'session') or
+        (O2 = 'role') or (O2 = 'trusted') or (O2 = 'search_path') or (O2 = 'optimize') then
+        Result := arVanlig
+      else if O2 = 'transaction' then
+      begin
+        Result := arHopp;
+        Merknad := 'SET TRANSACTION: Fbverktoy bruker sin egen transaksjon';
+      end
+      else
+      begin
+        Result := arHopp;
+        Merknad := 'isql-kommando';
+      end;
+    end
+    else if (O1 = 'show') or (O1 = 'quit') or (O1 = 'exit') or (O1 = 'output') or
+      (O1 = 'input') or (O1 = 'connect') or (O1 = 'help') or (O1 = 'edit') or
+      (O1 = 'shell') or (O1 = 'blobdump') or (O1 = 'blobview') or (O1 = 'add') or (O1 = 'copy') then
+    begin
+      Result := arHopp;
+      Merknad := 'isql-kommando';
+    end
+    else
+      Result := arVanlig;
+  end;
+
+  procedure SikreTr;
+  begin
+    if not TR.Active then
+      TR.StartTransaction;
+  end;
+
+begin
+  Kjorer := True;
+  AvbrytSkript := False;
+  OppdaterKnapper;
+  LoggTekst.Lines.BeginUpdate;
+  LoggTekst.Lines.Clear;
+  LoggTekst.Lines.EndUpdate;
+  Logg('Skript startet ' + FormatDateTime('hh:nn:ss', Now) + ', ' + IntToStr(Length(Liste)) +
+    ' setninger. Esc avbryter.');
+  Logg('');
+  Ok := 0;
+  Feil := 0;
+  Hoppet := 0;
+  AltFortsett := False;
+  Stoppet := False;
+  Vist := False;
+  Feilpunkt := -1;
+  Tid0 := GetTickCount64;
+  TrDdl := TIBTransaction.Create(nil);
+  Screen.Cursor := crHourGlass;
+  try
+    TrDdl.DefaultDatabase := DB;
+    Q.Close;
+    for I := 0 to High(Liste) do
+    begin
+      Application.ProcessMessages;
+      if AvbrytSkript then
+      begin
+        Logg('');
+        Logg('Avbrutt med Esc før setning ' + IntToStr(I + 1) + '.');
+        Stoppet := True;
+        Break;
+      end;
+      SettStatus(Format('Kjører setning %d av %d …  (Esc avbryter)', [I + 1, Length(Liste)]));
+      Kort := EnLinje(UtenLedendeKommentarer(Liste[I].Tekst));
+      if UTF8Length(Kort) > 60 then
+        Kort := UTF8Copy(Kort, 1, 59) + '…';
+      { Linjen der selve setningen begynner, etter kommentarer foran. }
+      Kjerne := UtenLedendeKommentarer(Liste[I].Tekst);
+      Rader := Liste[I].Start.Y;
+      for T0 := 1 to Length(Liste[I].Tekst) - Length(Kjerne) do
+        if Liste[I].Tekst[T0] = #10 then
+          Inc(Rader);
+      { Fyll ut etter antall tegn, ikke bytes, så kolonnene står rett med æøå og …. }
+      Kort := Format('%4d  linje %-5d ', [I + 1, Rader]) + Kort +
+        StringOfChar(' ', Max(1, 62 - UTF8Length(Kort)));
+      if Liste[I].SetTerm then
+      begin
+        Logg(Kort + 'skilletegn byttet');
+        Continue;
+      end;
+      Kjerne := Trim(UtenLedendeKommentarer(Liste[I].Tekst));
+      Art := Klassifiser(Kjerne, Merk);
+      Ekstra := '';
+      T0 := GetTickCount64;
+      try
+        case Art of
+          arHopp:
+            begin
+              Logg(Kort + 'hoppet over (' + Merk + ')');
+              Inc(Hoppet);
+              Continue;
+            end;
+          arCommit:
+            begin
+              Q.Close;
+              if TR.Active then
+                TR.Commit;
+              Ulagret := False;
+              Svar := 'lagret (commit)';
+            end;
+          arCommitBehold:
+            begin
+              if TR.Active then
+                TR.CommitRetaining;
+              Ulagret := False;
+              Svar := 'lagret (commit retain)';
+            end;
+          arRollback:
+            begin
+              Q.Close;
+              if TR.Active then
+                TR.Rollback;
+              Ulagret := False;
+              Svar := 'rullet tilbake';
+            end;
+          arDdl:
+            begin
+              GlemForslag;
+              { Som AUTODDL i isql: egen transaksjon som lagres med en gang. }
+              S := TIBSQL.Create(nil);
+              try
+                S.Database := DB;
+                S.Transaction := TrDdl;
+                S.ParamCheck := False;
+                TrDdl.StartTransaction;
+                S.SQL.Text := Liste[I].Tekst;
+                try
+                  S.ExecQuery;
+                  TrDdl.Commit;
+                except
+                  if TrDdl.InTransaction then
+                    TrDdl.Rollback;
+                  raise;
+                end;
+              finally
+                S.Free;
+              end;
+              Svar := 'OK (lagret)';
+            end;
+          arSelect:
+            if I = High(Liste) then
+            begin
+              { Siste setning: resultatet vises i rutenettet. }
+              SikreTr;
+              Q.SQL.Text := Liste[I].Tekst;
+              Q.Open;
+              Q.Last;
+              Rader := Q.RecordCount;
+              Q.First;
+              Vist := True;
+              if Q.GetPerfStatistics(Stt) then
+              begin
+                Ekstra := ', ' + TallTekst(Stt[psFetches]) + ' fetches';
+                VisPlan(Liste[I].Tekst, PlanFra(Q.StmtHandle), True, Stt, True, Rader, '');
+              end;
+              Svar := RaderTekst(Rader) + ', vises i rutenettet';
+            end
+            else
+            begin
+              SikreTr;
+              S := TIBSQL.Create(nil);
+              try
+                S.Database := DB;
+                S.Transaction := TR;
+                S.ParamCheck := False;
+                S.SQL.Text := Liste[I].Tekst;
+                S.Prepare;
+                S.Statement.EnableStatistics(True);
+                S.ExecQuery;
+                Rader := 0;
+                while not S.EOF do
+                begin
+                  Inc(Rader);
+                  S.Next;
+                end;
+                if S.Statement.GetPerfStatistics(Stt) then
+                  Ekstra := ', ' + TallTekst(Stt[psFetches]) + ' fetches';
+              finally
+                S.Free;
+              end;
+              Svar := RaderTekst(Rader);
+            end;
+        else
+          begin
+            SikreTr;
+            S := TIBSQL.Create(nil);
+            try
+              S.Database := DB;
+              S.Transaction := TR;
+              S.ParamCheck := False;
+              S.SQL.Text := Liste[I].Tekst;
+              S.Prepare;
+              S.Statement.EnableStatistics(True);
+              S.ExecQuery;
+              Rader := S.RowsAffected;
+              if S.Statement.GetPerfStatistics(Stt) then
+                Ekstra := ', ' + TallTekst(Stt[psFetches]) + ' fetches';
+            finally
+              S.Free;
+            end;
+            Ulagret := True;
+            if Rader > 0 then
+              Svar := 'OK, ' + RaderTekst(Rader)
+            else
+              Svar := 'OK';
+          end;
+        end;
+        Inc(Ok);
+        Logg(Kort + Svar + Format('  %d ms', [GetTickCount64 - T0]) + Ekstra);
+      except
+        on E: Exception do
+        begin
+          Inc(Feil);
+          Logg(Kort + 'FEIL');
+          Logg('            ' + StringReplace(Trim(E.Message), LineEnding,
+            LineEnding + '            ', [rfReplaceAll]));
+          if Feilpunkt < 0 then
+            Feilpunkt := I;
+          if not AltFortsett then
+          begin
+            Screen.Cursor := crDefault;
+            Valg := SporOmFeil(I + 1, Length(Liste), E.Message);
+            Screen.Cursor := crHourGlass;
+            if Valg = mrAll then
+              AltFortsett := True
+            else if Valg <> mrIgnore then
+            begin
+              Logg('');
+              Logg('Stoppet ved feil i setning ' + IntToStr(I + 1) + '.');
+              Stoppet := True;
+              Feilpunkt := I;
+              if not FlyttTilFeil(E.Message, Liste[I].Start) then
+              begin
+                Sider.ActivePage := SideSQL;
+                SqlTekst.LogicalCaretXY := Liste[I].Start;
+                SqlTekst.EnsureCursorPosVisible;
+              end;
+              Break;
+            end;
+          end;
+        end;
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+    TrDdl.Free;
+    Kjorer := False;
+  end;
+  Logg('');
+  Svar := Format('%d OK, %d feil, %d hoppet over, %.1f s', [Ok, Feil, Hoppet,
+    (GetTickCount64 - Tid0) / 1000]);
+  Logg('Ferdig: ' + Svar + '.');
+  if Ulagret then
+    Logg('Endringer i data er ikke lagret ennå: bruk Commit eller Rollback. ' +
+      'Endringer i metadata (DDL) er lagret.');
+  if Stoppet then
+    SettStatus('Skriptet stoppet: ' + Svar + '. Se Logg-fanen.')
+  else
+    SettStatus('Skript ferdig: ' + Svar);
+  if Stoppet and (Feilpunkt >= 0) then
+    { Markøren står ved feilen i SQL-fanen. }
+  else if Vist and (Feil = 0) then
+    Sider.ActivePage := SideSQL
+  else
+    Sider.ActivePage := SideLogg;
+  LoggTekst.CaretY := LoggTekst.Lines.Count;
+  LoggTekst.EnsureCursorPosVisible;
+  OppdaterKnapper;
+  OppdaterVerktoy;
+end;
+
+procedure THovedForm.KjorSetningClick(Sender: TObject);
+begin
+  KjorSetningVedMarkor;
 end;
 
 procedure THovedForm.SettStatus(const Tekst: string);
@@ -5971,8 +9653,10 @@ end;
 procedure THovedForm.OppdaterPosisjon;
 var
   P, S: TPoint;
-  Linje, Kolonne: Integer;
-  Tekst: string;
+  Linje, Kolonne, Nr: Integer;
+  Tekst, Foran: string;
+  Liste: TSetninger;
+  Psql: Boolean;
 begin
   { Viser posisjonen slik Firebird ville oppgitt den i en feilmelding:
     linje fra starten av det som kjøres, kolonne i bytes, tab som 1. }
@@ -5980,6 +9664,14 @@ begin
     Exit;
   P := SqlTekst.LogicalCaretXY;
   S := SqlStart;
+  Foran := '';
+  { I et skript regner Firebird fra starten av hver setning. }
+  if not SqlTekst.SelAvail and (SqlTekst.Lines.Count < 5000) and
+     SetningVedMarkor(Liste, Nr, Psql) and (Length(Liste) > 1) and not Psql then
+  begin
+    S := Liste[Nr].Start;
+    Foran := Format('Setning %d av %d:  ', [Nr + 1, Length(Liste)]);
+  end;
   if (P.Y < S.Y) or ((P.Y = S.Y) and (P.X < S.X)) then
     Tekst := 'Før SQL  (rad ' + IntToStr(P.Y) + ')'
   else
@@ -5993,7 +9685,7 @@ begin
     if Linje <> P.Y then
       Tekst := Tekst + Format('  (rad %d)', [P.Y]);
   end;
-  Status.Panels[1].Text := Tekst;
+  Status.Panels[1].Text := Foran + Tekst;
 end;
 
 procedure THovedForm.SqlEndret(Sender: TObject; Changes: TSynStatusChanges);
@@ -6023,6 +9715,10 @@ function THovedForm.AktivEditor: TSynEdit;
 begin
   if Sider.ActivePage = SideMeta then
     Result := MetaTekst
+  else if Sider.ActivePage = SideLogg then
+    Result := LoggTekst
+  else if Sider.ActivePage = SidePlan then
+    Result := PlanTekst
   else
     Result := SqlTekst;
 end;
@@ -6372,7 +10068,7 @@ begin
   Inne := DB.Connected;
   if not Inne then
     Ulagret := False;
-  KnappKjor.Enabled := Inne;
+  KnappKjor.Enabled := Inne and not Kjorer;
   KnappCommit.Enabled := Inne and Ulagret;
   KnappRollback.Enabled := Inne and Ulagret;
 end;
