@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn;
 
 type
   TTilkobling = class
@@ -1667,7 +1667,7 @@ begin
   SideLogg.PageControl := Sider;
   SideLogg.Caption := 'Logg';
 
-  SqlFarge := TSynSQLSyn.Create(Self);
+  SqlFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(SqlFarge);
   SqlTekst := TSynEdit.Create(Self);
   SqlTekst.Parent := SideSQL;
@@ -1714,7 +1714,7 @@ begin
     'Høyreklikk for å kopiere eller lagre resultatet';
   Rutenett.ShowHint := True;
 
-  MetaFarge := TSynSQLSyn.Create(Self);
+  MetaFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(MetaFarge);
   MetaLinjal := TPaintBox.Create(Self);
   MetaLinjal.Parent := SideMeta;

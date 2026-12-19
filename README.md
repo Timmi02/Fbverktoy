@@ -7,7 +7,9 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
 
 - Tre med servere og databaser. Lokale filer åpnes med innebygd Firebird,
   andre maskiner som `vert:/sti/til/database.fdb`.
-- SQL-vindu med fargelegging og resultat i rutenett.
+- SQL-vindu med fargelegging og resultat i rutenett. Fargeleggingen kjenner
+  Firebird-ord som recreate, returning, iif og boolean, og q-strenger
+  (q'{…}') også over flere linjer.
   - Skript med flere setninger, også `SET TERM` og PSQL. DDL lagres med en
     gang, som AUTODDL i isql. Logg per setning, og valg om å stoppe eller
     fortsette ved feil.
