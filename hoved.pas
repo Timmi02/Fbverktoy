@@ -31,7 +31,8 @@ type
 
   { Hva en node under System gjør. }
   THandling = (hnIngen, hnSystem, hnStatistikk, hnValidering, hnValg, hnBrukere, hnBruker,
-    hnSikkerhet, hnBackup, hnRestore, hnRestoreNy, hnAvhengighet);
+    hnSikkerhet, hnBackup, hnRestore, hnRestoreNy, hnAvhengighet,
+    hnOvervaking, hnTilkoblingMon, hnTransaksjonMon, hnSporringMon);
   TForslag = (fsNyTabell, fsNyttView, fsNyProsedyre, fsNyFunksjon, fsNyGenerator, fsNyttUnntak,
     fsNyTrigger, fsNyttDomene, fsSelect, fsInsert, fsLeggTilFelt, fsNyIndeks, fsNyFremmed,
     fsNySjekk, fsPrimar, fsTabellTrigger, fsSlettTabell, fsFeltType, fsFeltNavn, fsFeltNull,
@@ -315,6 +316,14 @@ type
     procedure SqlForslagClick(Sender: TObject);
     procedure LeggForslagMeny(Node: TTreeNode);
     function DbKeySql(const Sql: string; out Tabell: string): string;
+    function NyOvTransaksjon: TIBTransaction;
+    function OvSporring(Tr: TIBTransaction; const Sql: string): TIBSQL;
+    procedure LastOvervaking(Node: TTreeNode);
+    procedure OppdaterOvervaking(Node: TTreeNode);
+    procedure KobleFraMonClick(Sender: TObject);
+    procedure AvbrytSporringClick(Sender: TObject);
+    procedure OppdaterOvervakingClick(Sender: TObject);
+    procedure TreLukket(Sender: TObject; Node: TTreeNode);
     procedure IkkeRedigerbar;
     procedure GjorRedigerbar(const Tabell: string);
     procedure FeltEndret(Sender: TField);
@@ -1627,6 +1636,7 @@ begin
   Tre.OnExpanding := TreExpanding;
   Tre.OnChange := TreChange;
   Tre.OnDblClick := TreDblClick;
+  Tre.OnCollapsed := TreLukket;
   Tre.OnClick := TreKlikk;
   Tre.OnKeyPress := TreTast;
   Tre.OnDeletion := TreDeletion;
@@ -2981,6 +2991,19 @@ begin
           begin
             Punkt('Ny bruker …', NyBrukerClick);
             Punkt('Oppdater', OppdaterClick);
+          end;
+        hnOvervaking, hnTransaksjonMon:
+          Punkt('Oppdater', OppdaterOvervakingClick);
+        hnTilkoblingMon:
+          begin
+            if not TNodeInfo(Node.Data).HarVerdi then
+              Punkt('Koble fra …', KobleFraMonClick);
+            Punkt('Oppdater', OppdaterOvervakingClick);
+          end;
+        hnSporringMon:
+          begin
+            Punkt('Avbryt spørringen …', AvbrytSporringClick);
+            Punkt('Oppdater', OppdaterOvervakingClick);
           end;
         hnBruker:
           begin
@@ -5482,7 +5505,7 @@ var
   end;
 
 begin
-  Sys := Detalj(DbNode, 'System', ikSystem, 'Statistikk, validering og brukere');
+  Sys := Detalj(DbNode, 'System', ikSystem, 'Statistikk, validering, backup, brukere og overvåking');
   TNodeInfo(Sys.Data).Handling := hnSystem;
 
   N := Detalj(Sys, 'Statistikk', ikStatistikk,
@@ -5522,6 +5545,11 @@ begin
 
   N := Detalj(Sys, 'Brukere', ikBrukere, 'Brukerne på serveren. Høyreklikk for ny bruker');
   TNodeInfo(N.Data).Handling := hnBrukere;
+  Tre.Items.AddChild(N, '...');
+
+  N := Detalj(Sys, 'Overvåking', ikStatistikk,
+    'Hvem som er koblet til, åpne transaksjoner og spørringer som kjører. Høyreklikk for Oppdater');
+  TNodeInfo(N.Data).Handling := hnOvervaking;
   Tre.Items.AddChild(N, '...');
 end;
 
@@ -6150,7 +6178,9 @@ begin
         LastDetaljer(Node);
     naDetalj:
       if Info.Handling = hnBrukere then
-        LastBrukere(Node);
+        LastBrukere(Node)
+      else if Info.Handling = hnOvervaking then
+        LastOvervaking(Node);
     naDatabase:
       if (Info.Tilkobling <> Aktiv) or not DB.Connected then
       begin
@@ -6288,6 +6318,9 @@ begin
     VisData(Info.Navn)
   else if Info.Handling in [hnStatistikk, hnValidering] then
     KjorSystem(Tre.Selected)
+  else if Info.Handling in [hnOvervaking, hnTilkoblingMon, hnTransaksjonMon, hnSporringMon] then
+    { Dobbeltklikk i overvåkingen tar et nytt øyeblikksbilde. }
+    OppdaterOvervaking(Tre.Selected)
   else if Info.Handling in [hnBackup, hnRestore, hnRestoreNy] then
     KjorSikkerhet(Tre.Selected)
   else if Info.Handling = hnBruker then
@@ -9900,6 +9933,462 @@ begin
         Result := False;
       end;
     end;
+end;
+
+{ --------------------------------------------------------------------------
+  Overvåking under System: hvem som er koblet til, åpne transaksjoner og
+  spørringer som kjører, fra Firebirds MON$-tabeller. MON$-dataene står
+  stille gjennom en transaksjon, så hver lesing får sin egen.
+  -------------------------------------------------------------------------- }
+
+function TidTekst(Sek: Int64): string;
+begin
+  if Sek < 0 then
+    Sek := 0;
+  if Sek < 60 then
+    Result := IntToStr(Sek) + ' s'
+  else if Sek < 3600 then
+    Result := IntToStr(Sek div 60) + ' min'
+  else if Sek < 86400 then
+    Result := IntToStr(Sek div 3600) + ' t ' + IntToStr((Sek mod 3600) div 60) + ' min'
+  else
+    Result := IntToStr(Sek div 86400) + ' d ' + IntToStr((Sek mod 86400) div 3600) + ' t';
+end;
+
+function IsolasjonTekst(Iso: Integer): string;
+begin
+  case Iso of
+    0: Result := 'consistency';
+    1: Result := 'snapshot';
+    2: Result := 'read committed';
+    3: Result := 'read committed no record_version';
+    4: Result := 'read committed read consistency';
+  else
+    Result := 'isolasjon ' + IntToStr(Iso);
+  end;
+end;
+
+function THovedForm.NyOvTransaksjon: TIBTransaction;
+begin
+  Result := TIBTransaction.Create(nil);
+  Result.DefaultDatabase := DB;
+  Result.Params.Add('read_committed');
+  Result.Params.Add('rec_version');
+  Result.Params.Add('nowait');
+  Result.StartTransaction;
+end;
+
+function THovedForm.OvSporring(Tr: TIBTransaction; const Sql: string): TIBSQL;
+begin
+  Result := TIBSQL.Create(nil);
+  try
+    Result.Database := DB;
+    Result.Transaction := Tr;
+    Result.SQL.Text := Sql;
+    Result.ExecQuery;
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+procedure THovedForm.LastOvervaking(Node: TTreeNode);
+var
+  Info, AInfo: TNodeInfo;
+  Tr: TIBTransaction;
+  S: TIBSQL;
+  Tilk, ANode, N, DbN: TTreeNode;
+  Noder: TStringList;
+  Navn, Hvor, Tekst, Def, Eldste, Hvem: string;
+  Antall, Interne, Neste, Oat, Ost, Ot, Sek: Int64;
+  Ny: Boolean;
+
+  function Felt(const F: string): string;
+  begin
+    if S.FieldByName(F).IsNull then
+      Result := ''
+    else
+      Result := Trim(S.FieldByName(F).AsString);
+  end;
+
+  function Tid(const F: string): string;
+  begin
+    if S.FieldByName(F).IsNull then
+      Result := ''
+    else
+      Result := FormatDateTime('yyyy-mm-dd hh:nn:ss', S.FieldByName(F).AsDateTime);
+  end;
+
+  function Linje(const Etikett, Verdi: string): string;
+  begin
+    { Tomme verdier (lokal tilkobling har verken adresse eller program) utelates. }
+    if (Verdi = '') or (Verdi = 'NONE') then
+      Result := ''
+    else
+      Result := Etikett + Verdi + LineEnding;
+  end;
+
+begin
+  Info := TNodeInfo(Node.Data);
+  if Info.Lastet then
+    Exit;
+  Screen.Cursor := crHourGlass;
+  Tre.Items.BeginUpdate;
+  Noder := TStringList.Create;
+  Tr := nil;
+  try
+    Node.DeleteChildren;
+    try
+      Tr := NyOvTransaksjon;
+      { Databasen: transaksjonstellere og innstillinger. }
+      S := OvSporring(Tr, 'select * from mon$database');
+      try
+        Neste := S.FieldByName('MON$NEXT_TRANSACTION').AsInt64;
+        Oat := S.FieldByName('MON$OLDEST_ACTIVE').AsInt64;
+        Ost := S.FieldByName('MON$OLDEST_SNAPSHOT').AsInt64;
+        Ot := S.FieldByName('MON$OLDEST_TRANSACTION').AsInt64;
+        Def := 'Database:                 ' + Felt('MON$DATABASE_NAME') + LineEnding +
+          'Neste transaksjon:        ' + IntToStr(Neste) + LineEnding +
+          'Eldste aktive (OAT):      ' + IntToStr(Oat) + '   (' + IntToStr(Neste - Oat) + ' bak)' + LineEnding +
+          'Eldste snapshot (OST):    ' + IntToStr(Ost) + LineEnding +
+          'Eldste interessante (OIT):' + IntToStr(Ot) + LineEnding +
+          'Sweep-intervall:          ' + Felt('MON$SWEEP_INTERVAL') + LineEnding +
+          'Sidestørrelse:            ' + Felt('MON$PAGE_SIZE') + LineEnding +
+          'Sider:                    ' + Felt('MON$PAGES') + LineEnding +
+          'Sidebuffere:              ' + Felt('MON$PAGE_BUFFERS') + LineEnding +
+          'ODS:                      ' + Felt('MON$ODS_MAJOR') + '.' + Felt('MON$ODS_MINOR') + LineEnding +
+          'Forced writes:            ' + BoolToStr(Felt('MON$FORCED_WRITES') = '1', 'på', 'av') + LineEnding +
+          'Skrivebeskyttet:          ' + BoolToStr(Felt('MON$READ_ONLY') = '1', 'ja', 'nei') + LineEnding +
+          'Opprettet:                ' + Tid('MON$CREATION_DATE') + LineEnding;
+      finally
+        S.Free;
+      end;
+      { Hvem holder den eldste aktive transaksjonen? Den hindrer opprydding. }
+      Eldste := '';
+      try
+        S := OvSporring(Tr, 'select trim(a.mon$user) bruker, coalesce(a.mon$remote_process, '''') prosess, ' +
+          'coalesce(a.mon$remote_address, '''') adresse, ' +
+          'datediff(second from t.mon$timestamp to current_timestamp) sek ' +
+          'from mon$transactions t join mon$attachments a on a.mon$attachment_id = t.mon$attachment_id ' +
+          'where t.mon$transaction_id = ' + IntToStr(Oat));
+        try
+          if not S.EOF then
+          begin
+            Hvem := Felt('BRUKER');
+            if Felt('PROSESS') <> '' then
+              Hvem := Hvem + ' i ' + ExtractFileName(StringReplace(Felt('PROSESS'), '\', '/', [rfReplaceAll]));
+            if Felt('ADRESSE') <> '' then
+              Hvem := Hvem + ' fra ' + Felt('ADRESSE');
+            Eldste := 'Eldste aktive transaksjon (' + IntToStr(Oat) + ') er åpnet av ' + Hvem +
+              ' for ' + TidTekst(S.FieldByName('SEK').AsInt64) + ' siden.';
+          end;
+        finally
+          S.Free;
+        end;
+      except
+      end;
+      if Eldste <> '' then
+        Def := Def + LineEnding + Eldste + LineEnding;
+      if Neste - Oat > 20000 then
+        Def := Def + LineEnding + 'Avstanden mellom neste og eldste aktive transaksjon er stor. Gamle ' +
+          'postversjoner kan ikke ryddes bort så lenge den eldste er åpen, og databasen kan bli tregere.' +
+          LineEnding;
+      Tekst := 'Transaksjoner: neste ' + IntToStr(Neste) + ', eldste aktive ' + IntToStr(Oat) +
+        ' (' + IntToStr(Neste - Oat) + ' bak)';
+      if Neste - Oat > 20000 then
+        Tekst := Tekst + '  ⚠';
+      DbN := Detalj(Node, Tekst, ikDatabase,
+        'Transaksjonstellerne. Stor avstand betyr at en gammel transaksjon er åpen', Def);
+
+      { Tilkoblingene. Ny Firebird har flere felter; eldre får færre. }
+      Tilk := Detalj(Node, 'Tilkoblinger', ikBrukere, 'Hvem som er koblet til databasen nå');
+      Antall := 0;
+      Interne := 0;
+      try
+        S := OvSporring(Tr, 'select a.*, iif(a.mon$attachment_id = current_connection, 1, 0) meg, ' +
+          'datediff(second from a.mon$timestamp to current_timestamp) sek, ' +
+          'io.mon$page_reads lesinger, io.mon$page_writes skrivinger, io.mon$page_fetches fetches ' +
+          'from mon$attachments a left join mon$io_stats io on io.mon$stat_id = a.mon$stat_id ' +
+          'order by 1');
+      except
+        S := OvSporring(Tr, 'select a.*, iif(a.mon$attachment_id = current_connection, 1, 0) meg, ' +
+          'datediff(second from a.mon$timestamp to current_timestamp) sek, ' +
+          'cast(null as bigint) lesinger, cast(null as bigint) skrivinger, cast(null as bigint) fetches ' +
+          'from mon$attachments a order by 1');
+      end;
+      try
+        while not S.EOF do
+        begin
+          { Firebirds egne (garbage collector, cache writer) telles bare. }
+          if (S.FieldIndex['MON$SYSTEM_FLAG'] >= 0) and (Felt('MON$SYSTEM_FLAG') = '1') then
+          begin
+            Inc(Interne);
+            S.Next;
+            Continue;
+          end;
+          Inc(Antall);
+          Navn := Felt('MON$USER');
+          Hvor := Felt('MON$REMOTE_ADDRESS');
+          if Hvor = '' then
+            Hvor := 'lokal';
+          Tekst := Navn + '  ·  ' + Hvor;
+          if Felt('MON$REMOTE_PROCESS') <> '' then
+            Tekst := Tekst + '  ·  ' + ExtractFileName(StringReplace(Felt('MON$REMOTE_PROCESS'), '\', '/', [rfReplaceAll]));
+          Tekst := Tekst + '  ·  ' + TidTekst(S.FieldByName('SEK').AsInt64);
+          Ny := Felt('MEG') = '1';
+          if Ny then
+            Tekst := Tekst + '  (deg)';
+          Def := Linje('Tilkobling:      ', Felt('MON$ATTACHMENT_ID')) +
+            Linje('Bruker:          ', Navn) +
+            Linje('Rolle:           ', Felt('MON$ROLE')) +
+            Linje('Adresse:         ', Felt('MON$REMOTE_ADDRESS'));
+          if S.FieldIndex['MON$REMOTE_HOST'] >= 0 then
+            Def := Def + Linje('Maskin:          ', Felt('MON$REMOTE_HOST')) +
+              Linje('OS-bruker:       ', Felt('MON$REMOTE_OS_USER'));
+          Def := Def + Linje('Program:         ', Felt('MON$REMOTE_PROCESS')) +
+            Linje('Prosess-ID:      ', Felt('MON$REMOTE_PID')) +
+            Linje('Protokoll:       ', Felt('MON$REMOTE_PROTOCOL'));
+          if S.FieldIndex['MON$CLIENT_VERSION'] >= 0 then
+            Def := Def + Linje('Klient:          ', Felt('MON$CLIENT_VERSION'));
+          if Felt('MON$REMOTE_ADDRESS') = '' then
+            Def := Def + 'Tilkobling:      lokal fil (innebygd Firebird), ikke via serveren' + LineEnding;
+          Def := Def + 'Koblet til:      ' + Tid('MON$TIMESTAMP') + '  (' + TidTekst(S.FieldByName('SEK').AsInt64) + ' siden)' + LineEnding +
+            'Tilstand:        ' + BoolToStr(Felt('MON$STATE') = '1', 'aktiv', 'venter') + LineEnding +
+            Linje('Sider lest:      ', Felt('LESINGER')) +
+            Linje('Sider skrevet:   ', Felt('SKRIVINGER')) +
+            Linje('Fetches:         ', Felt('FETCHES'));
+          if Ny then
+            Def := Def + LineEnding + 'Dette er Fbverktoy sin egen tilkobling.' + LineEnding;
+          if Ny then
+            ANode := Detalj(Tilk, Tekst, ikBrukere, 'Din egen tilkobling', Def)
+          else
+            ANode := Detalj(Tilk, Tekst, ikBruker, 'Høyreklikk for å koble den fra', Def);
+          AInfo := TNodeInfo(ANode.Data);
+          AInfo.Handling := hnTilkoblingMon;
+          AInfo.Verdi := S.FieldByName('MON$ATTACHMENT_ID').AsInt64;
+          AInfo.HarVerdi := Ny;
+          AInfo.Navn := Tekst;
+          Noder.AddObject(Felt('MON$ATTACHMENT_ID'), ANode);
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+      Tekst := 'Tilkoblinger (' + IntToStr(Antall) + ')';
+      if Interne > 0 then
+        Tekst := Tekst + '  + ' + IntToStr(Interne) + ' interne';
+      Tilk.Text := Tekst;
+
+      { Åpne transaksjoner under tilkoblingen sin. Vår egen lesing hoppes over. }
+      S := OvSporring(Tr, 'select t.mon$transaction_id id, t.mon$attachment_id tilk, ' +
+        't.mon$isolation_mode iso, t.mon$read_only lese, t.mon$state tilstand, ' +
+        't.mon$timestamp startet, datediff(second from t.mon$timestamp to current_timestamp) sek ' +
+        'from mon$transactions t where t.mon$transaction_id <> current_transaction ' +
+        'order by t.mon$timestamp');
+      try
+        while not S.EOF do
+        begin
+          ANode := nil;
+          if Noder.IndexOf(Felt('TILK')) >= 0 then
+            ANode := TTreeNode(Noder.Objects[Noder.IndexOf(Felt('TILK'))]);
+          if ANode <> nil then
+          begin
+            Sek := S.FieldByName('SEK').AsInt64;
+            Tekst := 'Transaksjon ' + Felt('ID') + '  ·  åpen i ' + TidTekst(Sek) + '  ·  ' +
+              IsolasjonTekst(S.FieldByName('ISO').AsInteger);
+            if Felt('LESE') = '1' then
+              Tekst := Tekst + ', bare lesing';
+            if StrToInt64Def(Felt('ID'), 0) = Oat then
+              Tekst := Tekst + '  ·  eldste aktive';
+            N := Detalj(ANode, Tekst, ikCommit, 'Åpen transaksjon',
+              'Transaksjon:  ' + Felt('ID') + LineEnding +
+              'Startet:      ' + Tid('STARTET') + '  (' + TidTekst(Sek) + ' siden)' + LineEnding +
+              'Isolasjon:    ' + IsolasjonTekst(S.FieldByName('ISO').AsInteger) + LineEnding +
+              'Bare lesing:  ' + BoolToStr(Felt('LESE') = '1', 'ja', 'nei') + LineEnding +
+              'Tilstand:     ' + BoolToStr(Felt('TILSTAND') = '1', 'aktiv', 'venter') + LineEnding);
+            TNodeInfo(N.Data).Handling := hnTransaksjonMon;
+          end;
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+
+      { Spørringer som kjører, og åpne spørringer der programmet ikke har hentet
+        alle radene ennå (tilstand 2). }
+      S := OvSporring(Tr, 'select s.mon$statement_id id, s.mon$attachment_id tilk, ' +
+        's.mon$transaction_id tr, s.mon$state tilstand, ' +
+        'datediff(second from s.mon$timestamp to current_timestamp) sek, s.mon$sql_text tekst ' +
+        'from mon$statements s where s.mon$state <> 0 ' +
+        'and not (s.mon$attachment_id = current_connection and s.mon$transaction_id = current_transaction) ' +
+        'order by s.mon$timestamp');
+      try
+        while not S.EOF do
+        begin
+          ANode := nil;
+          if Noder.IndexOf(Felt('TILK')) >= 0 then
+            ANode := TTreeNode(Noder.Objects[Noder.IndexOf(Felt('TILK'))]);
+          if ANode <> nil then
+          begin
+            Sek := S.FieldByName('SEK').AsInt64;
+            if Felt('TILSTAND') = '2' then
+              Tekst := 'Åpen, venter på programmet, '
+            else
+              Tekst := 'Kjører, ';
+            Tekst := Tekst + TidTekst(Sek) + ':  ' + EnLinje(UTF8Copy(S.FieldByName('TEKST').AsString, 1, 90));
+            if Felt('TILSTAND') = '2' then
+              N := Detalj(ANode, Tekst, ikKjor, 'Spørringen er åpen, men programmet har ikke hentet ' +
+                'alle radene. Høyreklikk for å avbryte', S.FieldByName('TEKST').AsString)
+            else
+              N := Detalj(ANode, Tekst, ikKjor, 'Spørringen kjører nå. Høyreklikk for å avbryte',
+                S.FieldByName('TEKST').AsString);
+            TNodeInfo(N.Data).Handling := hnSporringMon;
+            TNodeInfo(N.Data).Verdi := S.FieldByName('ID').AsInt64;
+            ANode.Expanded := True;
+          end;
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+      Tr.Commit;
+      Tilk.Expanded := True;
+      Info.Lastet := True;
+      Info.Definisjon := 'Overvåking ' + FormatDateTime('hh:nn:ss', Now) + LineEnding + LineEnding +
+        TNodeInfo(DbN.Data).Definisjon + LineEnding + IntToStr(Antall) + ' tilkoblinger';
+      if Interne > 0 then
+        Info.Definisjon := Info.Definisjon + ', pluss ' + IntToStr(Interne) +
+          ' interne (garbage collector og lignende)';
+      Info.Definisjon := Info.Definisjon + '.' + LineEnding + LineEnding +
+        'Brukere som ikke er SYSDBA eller eier av databasen, ser bare sine egne tilkoblinger.' + LineEnding +
+        'Dette er et øyeblikksbilde. Dobbeltklikk, høyreklikk → Oppdater, eller lukk og åpne' + LineEnding +
+      'Overvåking for et nytt.';
+      { Tidspunktet i noden viser at dette er et øyeblikksbilde. }
+      Node.Text := 'Overvåking  (' + FormatDateTime('hh:nn:ss', Now) + ')';
+      SettStatus('Overvåking ' + FormatDateTime('hh:nn:ss', Now) + ': ' + IntToStr(Antall) +
+        ' tilkoblinger. Dobbeltklikk eller høyreklikk → Oppdater for et nytt bilde.');
+    except
+      on E: Exception do
+      begin
+        Node.DeleteChildren;
+        Tre.Items.AddChild(Node, '(feil: ' + EnLinje(E.Message) + ')');
+      end;
+    end;
+  finally
+    if (Tr <> nil) and Tr.InTransaction then
+      Tr.Rollback;
+    Tr.Free;
+    Noder.Free;
+    Tre.Items.EndUpdate;
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure THovedForm.OppdaterOvervaking(Node: TTreeNode);
+begin
+  { Finn Overvåking-noden over og les den på nytt. }
+  while (Node <> nil) and not ((Node.Data <> nil) and (TNodeInfo(Node.Data).Handling = hnOvervaking)) do
+    Node := Node.Parent;
+  if Node = nil then
+    Exit;
+  TNodeInfo(Node.Data).Lastet := False;
+  Node.DeleteChildren;
+  Tre.Items.AddChild(Node, '...');
+  Node.Expand(False);
+  Tre.Selected := Node;
+end;
+
+procedure THovedForm.KobleFraMonClick(Sender: TObject);
+var
+  Info: TNodeInfo;
+  Tr: TIBTransaction;
+  S: TIBSQL;
+begin
+  if (MenyNode = nil) or (MenyNode.Data = nil) then
+    Exit;
+  Info := TNodeInfo(MenyNode.Data);
+  if Info.HarVerdi then
+  begin
+    ShowMessage('Dette er Fbverktoy sin egen tilkobling. Bruk Koble fra på databasen i treet.');
+    Exit;
+  end;
+  if QuestionDlg('Koble fra', 'Koble fra denne tilkoblingen?' + LineEnding + LineEnding +
+    Info.Navn + LineEnding + LineEnding +
+    'Arbeid som ikke er lagret med commit i den, rulles tilbake. Programmet får feil ' +
+    'neste gang det bruker databasen.', mtWarning,
+    [mrYes, 'Koble fra', mrCancel, 'Avbryt', 'IsDefault'], 0) <> mrYes then
+    Exit;
+  Tr := NyOvTransaksjon;
+  try
+    try
+      S := OvSporring(Tr, 'delete from mon$attachments where mon$attachment_id = ' + IntToStr(Info.Verdi));
+      S.Free;
+      Tr.Commit;
+      SettStatus('Tilkobling ' + IntToStr(Info.Verdi) + ' er koblet fra');
+    except
+      on E: Exception do
+        MessageDlg('Kunne ikke koble fra: ' + E.Message, mtError, [mbOK], 0);
+    end;
+  finally
+    if Tr.InTransaction then
+      Tr.Rollback;
+    Tr.Free;
+  end;
+  OppdaterOvervaking(MenyNode);
+end;
+
+procedure THovedForm.AvbrytSporringClick(Sender: TObject);
+var
+  Info: TNodeInfo;
+  Tr: TIBTransaction;
+  S: TIBSQL;
+begin
+  if (MenyNode = nil) or (MenyNode.Data = nil) then
+    Exit;
+  Info := TNodeInfo(MenyNode.Data);
+  if QuestionDlg('Avbryt spørringen', 'Avbryte denne spørringen?' + LineEnding + LineEnding +
+    MenyNode.Text + LineEnding + LineEnding +
+    'Programmet som kjørte den, får en feilmelding. Tilkoblingen beholdes.', mtWarning,
+    [mrYes, 'Avbryt spørringen', mrCancel, 'Nei', 'IsDefault'], 0) <> mrYes then
+    Exit;
+  Tr := NyOvTransaksjon;
+  try
+    try
+      S := OvSporring(Tr, 'delete from mon$statements where mon$statement_id = ' + IntToStr(Info.Verdi));
+      S.Free;
+      Tr.Commit;
+      if Pos('Åpen', MenyNode.Text) = 1 then
+        SettStatus('Spørringen er avbrutt. Den blir stående i listen til programmet prøver å hente flere rader.')
+      else
+        SettStatus('Spørringen er avbrutt');
+    except
+      on E: Exception do
+        MessageDlg('Kunne ikke avbryte: ' + E.Message, mtError, [mbOK], 0);
+    end;
+  finally
+    if Tr.InTransaction then
+      Tr.Rollback;
+    Tr.Free;
+  end;
+  OppdaterOvervaking(MenyNode);
+end;
+
+procedure THovedForm.TreLukket(Sender: TObject; Node: TTreeNode);
+begin
+  { Overvåking leses på nytt hver gang den åpnes. }
+  if (Node <> nil) and (Node.Data <> nil) and (TNodeInfo(Node.Data).Handling = hnOvervaking) and
+     TNodeInfo(Node.Data).Lastet then
+  begin
+    TNodeInfo(Node.Data).Lastet := False;
+    Node.DeleteChildren;
+    Tre.Items.AddChild(Node, '...');
+    Node.Text := 'Overvåking';
+  end;
+end;
+
+procedure THovedForm.OppdaterOvervakingClick(Sender: TObject);
+begin
+  OppdaterOvervaking(MenyNode);
 end;
 
 function ErPsqlKropp(const Tekst: string): Boolean;

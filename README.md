@@ -45,6 +45,10 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
   - Validering, reparasjon og sweep med `gfix`
   - Backup og restore med `gbak`
   - Brukere: ny, endre og slett
+  - Overvåking (MON$): transaksjonstellere og hvem som holder den eldste
+    aktive transaksjonen, tilkoblinger med program og adresse, åpne
+    transaksjoner og spørringer som kjører. Koble fra en tilkobling eller
+    avbryt en spørring. Dobbeltklikk tar et nytt øyeblikksbilde.
 
 ## Bygge
 
