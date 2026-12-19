@@ -38,3 +38,7 @@ starter treet tomt: høyreklikk på Servere og velg «Ny database …».
 
 Ikonene er tegnet i koden (`LagIkoner` i `hoved.pas`). `lag_piksler.py`
 laget pikselkoden fra BMP-ikonene til ibtool og trengs ikke for å bygge.
+
+## Lisens
+
+MIT. Se `LICENSE`.
