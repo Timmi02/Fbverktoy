@@ -1,0 +1,20 @@
+# Tilkoblinger med passord: aldri i git
+fbverktoy.ini
+*.ini
+
+# Bygget program og byggefiler
+fbverktoy
+fbverktoy.exe
+lib/
+backup/
+*.res
+*.lps
+*.o
+*.ppu
+*.compiled
+
+# Sikkerhetskopier og midlertidige filer
+*.foer_*
+*.bak
+*~
+__pycache__/
