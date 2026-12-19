@@ -325,6 +325,7 @@ type
     procedure OppdaterOvervakingClick(Sender: TObject);
     procedure TreLukket(Sender: TObject; Node: TTreeNode);
     procedure IkkeRedigerbar;
+    procedure SlippSporringer;
     procedure GjorRedigerbar(const Tabell: string);
     procedure FeltEndret(Sender: TField);
     procedure QForPost(DataSet: TDataSet);
@@ -6507,6 +6508,20 @@ begin
   Result := '';
 end;
 
+function ErDdl(const Kjerne: string): Boolean;
+var
+  O1, O2: string;
+begin
+  { Endringer i metadata. Som AUTODDL i isql lagres de med en gang, både i
+    skript og når én setning kjøres. CREATE/DROP DATABASE regnes ikke med. }
+  O1 := Ordet(Kjerne, 1);
+  O2 := Ordet(Kjerne, 2);
+  Result := (((O1 = 'create') or (O1 = 'alter') or (O1 = 'recreate') or (O1 = 'drop')) and
+      (O2 <> 'database')) or
+    (O1 = 'declare') or (O1 = 'grant') or (O1 = 'revoke') or (O1 = 'comment') or
+    ((O1 = 'set') and ((O2 = 'generator') or (O2 = 'statistics')));
+end;
+
 function DelSkript(Linjer: TStrings; Fra, Til: TPoint; out HarSetTerm: Boolean): TSetninger;
 var
   S, Term, NyTerm, Kjerne: string;
@@ -9414,6 +9429,22 @@ begin
       Q.Fields[I].OnChange := nil;
 end;
 
+procedure THovedForm.SlippSporringer;
+begin
+  { Før DDL: en forberedt spørring holder tabellen «in use» selv når den er
+    lukket. Ny tekst frigjør den, både i resultatet og i redigerings-SQL-ene. }
+  Q.Close;
+  IkkeRedigerbar;
+  Q.SQL.Clear;
+  Oppdatering.ModifySQL.Clear;
+  Oppdatering.InsertSQL.Clear;
+  Oppdatering.DeleteSQL.Clear;
+  { En åpen transaksjon som har lest tabellen, hindrer DDL i en annen
+    transaksjon («object in use»). Uten ulagrede endringer avsluttes den. }
+  if TR.Active and not Ulagret then
+    TR.Commit;
+end;
+
 procedure THovedForm.GjorRedigerbar(const Tabell: string);
 var
   I: Integer;
@@ -10554,12 +10585,58 @@ var
   Stats: TPerfCounters;
   Har: Boolean;
   Rader: Integer;
+  TrDdl: TIBTransaction;
+  S: TIBSQL;
 begin
   if Sql = '' then
     Exit;
   if not LagrePagaende then
     Exit;
   Ord := ForsteOrd(UtenLedendeKommentarer(Sql));
+  if ErDdl(Trim(UtenLedendeKommentarer(Sql))) then
+  begin
+    { DDL kjøres i en egen transaksjon som lagres med en gang, som i skript.
+      Ulagrede dataendringer i hovedtransaksjonen røres ikke. }
+    GlemForslag;
+    SlippSporringer;
+    TrDdl := TIBTransaction.Create(nil);
+    S := TIBSQL.Create(nil);
+    try
+      try
+        TrDdl.DefaultDatabase := DB;
+        { nowait: står en ulagret endring i veien, kommer feilen med en gang
+          i stedet for at programmet venter på seg selv. }
+        TrDdl.Params.Add('nowait');
+        S.Database := DB;
+        S.Transaction := TrDdl;
+        S.ParamCheck := False;
+        S.SQL.Text := Sql;
+        TrDdl.StartTransaction;
+        S.ExecQuery;
+        TrDdl.Commit;
+        SettStatus('Utført og lagret. Endringer i metadata (DDL) lagres med en gang.');
+      except
+        on E: Exception do
+        begin
+          if TrDdl.InTransaction then
+            TrDdl.Rollback;
+          SettStatus('Feil. Ingenting er endret: ' + EnLinje(E.Message));
+          FlyttTilFeil(E.Message, Start);
+          if Ulagret and ((Pos('in use', E.Message) > 0) or (Pos('lock conflict', E.Message) > 0)) then
+            ShowMessage(E.Message + LineEnding + LineEnding +
+              'Du har endringer i data som ikke er lagret. Bruk Commit eller Rollback ' +
+              'først, og kjør setningen på nytt.')
+          else
+            ShowMessage(E.Message);
+        end;
+      end;
+    finally
+      S.Free;
+      TrDdl.Free;
+    end;
+    OppdaterKnapper;
+    Exit;
+  end;
   FillChar(Stats, SizeOf(Stats), 0);
   FillChar(Foer, SizeOf(Foer), 0);
   FillChar(Etter, SizeOf(Etter), 0);
@@ -10611,8 +10688,6 @@ begin
       end
       else
       begin
-        if (Ord = 'create') or (Ord = 'alter') or (Ord = 'recreate') or (Ord = 'drop') then
-          GlemForslag;
         Q.ExecSQL;
         Rader := Q.RowsAffected;
         Har := (Q.StmtHandle <> nil) and Q.StmtHandle.GetPerfStatistics(Stats);
@@ -10698,8 +10773,7 @@ var
       Result := arHopp;
       Merknad := 'DROP DATABASE kjøres ikke fra skript';
     end
-    else if (O1 = 'create') or (O1 = 'alter') or (O1 = 'recreate') or (O1 = 'drop') or
-      (O1 = 'declare') or (O1 = 'grant') or (O1 = 'revoke') or (O1 = 'comment') then
+    else if ErDdl(K) then
       Result := arDdl
     else if O1 = 'set' then
     begin
@@ -10758,6 +10832,7 @@ begin
   Screen.Cursor := crHourGlass;
   try
     TrDdl.DefaultDatabase := DB;
+    TrDdl.Params.Add('nowait');
     Q.Close;
     for I := 0 to High(Liste) do
     begin
@@ -10831,6 +10906,7 @@ begin
           arDdl:
             begin
               GlemForslag;
+              SlippSporringer;
               { Som AUTODDL i isql: egen transaksjon som lagres med en gang. }
               S := TIBSQL.Create(nil);
               try
@@ -10843,9 +10919,16 @@ begin
                   S.ExecQuery;
                   TrDdl.Commit;
                 except
-                  if TrDdl.InTransaction then
-                    TrDdl.Rollback;
-                  raise;
+                  on E: Exception do
+                  begin
+                    if TrDdl.InTransaction then
+                      TrDdl.Rollback;
+                    if Ulagret and ((Pos('in use', E.Message) > 0) or (Pos('lock conflict', E.Message) > 0)) then
+                      E.Message := E.Message + LineEnding + LineEnding +
+                        'Endringer i data tidligere i skriptet er ikke lagret ennå og står i veien. ' +
+                        'Sett inn COMMIT; før denne setningen.';
+                    raise;
+                  end;
                 end;
               finally
                 S.Free;

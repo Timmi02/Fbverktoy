@@ -10,9 +10,11 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
 - SQL-vindu med fargelegging og resultat i rutenett. Fargeleggingen kjenner
   Firebird-ord som recreate, returning, iif og boolean, og q-strenger
   (q'{…}') også over flere linjer.
-  - Skript med flere setninger, også `SET TERM` og PSQL. DDL lagres med en
-    gang, som AUTODDL i isql. Logg per setning, og valg om å stoppe eller
-    fortsette ved feil.
+  - Skript med flere setninger, også `SET TERM` og PSQL. Logg per setning,
+    og valg om å stoppe eller fortsette ved feil.
+  - DDL (create, alter, drop, comment, grant …) lagres med en gang, som
+    AUTODDL i isql, både i skript og når én setning kjøres. Ulagrede
+    endringer i data røres ikke.
   - Ctrl+Enter kjører setningen markøren står i.
   - Plan og statistikk: kjøretid, fetches, reads og lesinger per tabell.
     Tabeller som leses i sin helhet blir markert. Shift+F9 viser planen uten
