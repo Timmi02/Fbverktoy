@@ -41,6 +41,19 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
   ny rad og slett. Endrede celler er gule til Commit, og Commit viser først
   hva som er endret, nøkkelfelt som er endret og kaskader til andre tabeller.
   Raden finnes med primærnøkkelen, ellers med `RDB$DB_KEY`.
+- ER-diagram (høyreklikk på databasen, eller fanen Diagram): tabeller som
+  bokser med felter, relasjoner som streker med kråkefot. Ekte fremmednøkler
+  tegnes heltrukket. Mangler de, som i databaser som kom fra Paradox, gjettes
+  relasjoner ut fra feltnavn og type og tegnes stiplet (1:1 i grønt).
+  - Plasseres automatisk; dra boksene dit du vil, og plasseringen huskes per
+    database i `sql/<navn>.diagram`. Ctrl+musehjul zoomer.
+  - Utsnitt: én tabell med naboene, fra diagrammet eller «Vis i diagram» i
+    treet.
+  - Høyreklikk på en strek: godkjenn eller fjern en gjettet relasjon, eller få
+    SQL for å gjøre den til en ekte fremmednøkkel. Høyreklikk på et felt for å
+    legge til en relasjon selv. Valgene lagres i samme fil.
+  - Eksport som PNG, SVG og DXF (R12, med lag for tabeller, felter, typer og
+    hver slags relasjon, for LibreCAD og AutoCAD), og utskrift på ett ark.
 - Dobbeltklikk på et felt i resultatet viser innholdet som bilde (PNG, JPEG,
   GIF, BMP, TIFF, ICO, også Delphi-bilder med eget hode), tekst (UTF-8 eller
   Windows-1252, med linjebryting) eller hex for binærdata.

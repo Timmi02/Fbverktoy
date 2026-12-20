@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram;
 
 type
   TTilkobling = class
@@ -106,6 +106,9 @@ type
     Deler: TSplitter;
     Sider: TPageControl;
     SideSQL, SideMeta, SidePlan, SideLogg: TTabSheet;
+    SideDiagram: TTabSheet;
+    DiagramVis: TDiagramVisning;
+    DiagramFor: TTilkobling;
     LoggTekst, PlanTekst: TSynEdit;
     TabellNavnListe: TStringList;
     RutenettMeny: TPopupMenu;
@@ -326,6 +329,13 @@ type
     procedure TreLukket(Sender: TObject; Node: TTreeNode);
     procedure IkkeRedigerbar;
     procedure SlippSporringer;
+    procedure LagDiagram;
+    procedure DiagramClick(Sender: TObject);
+    function DiagramFil(T: TTilkobling): string;
+    procedure DiagramEndret(Sender: TObject);
+    procedure DiagramLesInn(Sender: TObject);
+    procedure DiagramFkSql(const Fra, FraFelt, Til, TilFelt: string);
+    procedure VisIDiagramClick(Sender: TObject);
     procedure GjorRedigerbar(const Tabell: string);
     procedure FeltEndret(Sender: TField);
     procedure QForPost(DataSet: TDataSet);
@@ -1667,6 +1677,17 @@ begin
   SideLogg := TTabSheet.Create(Self);
   SideLogg.PageControl := Sider;
   SideLogg.Caption := 'Logg';
+  SideDiagram := TTabSheet.Create(Self);
+  SideDiagram.PageControl := Sider;
+  SideDiagram.Caption := 'Diagram';
+  DiagramVis := TDiagramVisning.Create(Self);
+  DiagramVis.Parent := SideDiagram;
+  DiagramVis.Align := alClient;
+  DiagramVis.Tomtekst := 'Koble til en database, så tegnes tabellene og relasjonene her.';
+  DiagramVis.OnMelding := SettStatus;
+  DiagramVis.OnEndret := DiagramEndret;
+  DiagramVis.OnLesInn := DiagramLesInn;
+  DiagramVis.OnFkSql := DiagramFkSql;
 
   SqlFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(SqlFarge);
@@ -2965,6 +2986,11 @@ begin
           Punkt('Koble til', KobleTilClick);
         Punkt('Endre …', EndreClick);
         Punkt('Slett', SlettClick);
+        if Inne then
+        begin
+          Punkt('-', nil);
+          Punkt('ER-diagram', DiagramClick);
+        end;
         Punkt('-', nil);
         Punkt('Sikkerhetskopi …', SikkerhetskopiClick);
         Punkt('Erstatt med sikkerhetskopi …', ErstattClick);
@@ -2982,6 +3008,8 @@ begin
       begin
         if TNodeInfo(Node.Data).Extract in [eoTable, eoView] then
           Punkt('Vis data', VisDataClick);
+        if TNodeInfo(Node.Data).Extract = eoTable then
+          Punkt('Vis i diagram', VisIDiagramClick);
         Punkt('Oppdater', OppdaterClick);
       end;
     naDetalj:
@@ -3432,6 +3460,12 @@ begin
     FyllEksempler;
   end;
   MetaTekst.Clear;
+  if (DiagramVis <> nil) and not (csDestroying in ComponentState) then
+  begin
+    DiagramFor := nil;
+    DiagramVis.Diagram.Tom;
+    DiagramVis.Tilpass;
+  end;
   { Gruppene under databasen hører til tilkoblingen og må bort. }
   if not (csDestroying in ComponentState) then
     ByggTre;
@@ -9445,6 +9479,195 @@ begin
     TR.Commit;
 end;
 
+function TypeKlasse(const T: TTypeInfo): string;
+begin
+  { For gjetting av relasjoner: et felt kan peke på en nøkkel av samme slag. }
+  if (T.Typ in [7, 8, 16, 26]) and (T.Skala = 0) then
+    Result := 'heltall'
+  else if T.Typ in [14, 37] then
+    Result := 'tekst'
+  else
+    Result := IntToStr(T.Typ) + '/' + IntToStr(T.Skala);
+end;
+
+procedure THovedForm.LagDiagram;
+var
+  Tr: TIBTransaction;
+  S: TIBSQL;
+  D: TDiagram;
+  I, Nye: Integer;
+  Plass: string;
+begin
+  if not DB.Connected then
+    Exit;
+  Screen.Cursor := crHourGlass;
+  D := DiagramVis.Diagram;
+  D.Tom;
+  Tr := nil;
+  try
+    try
+      Tr := NyOvTransaksjon;
+      S := OvSporring(Tr, 'select trim(rf.rdb$relation_name) tabell, trim(rf.rdb$field_name) felt, ' +
+        TypeFelter + 'from rdb$relation_fields rf ' +
+        'join rdb$relations r on r.rdb$relation_name = rf.rdb$relation_name ' +
+        'join rdb$fields f on f.rdb$field_name = rf.rdb$field_source ' + TypeKobling +
+        'where coalesce(r.rdb$system_flag, 0) = 0 and r.rdb$view_blr is null ' +
+        'order by rf.rdb$relation_name, rf.rdb$field_position');
+      try
+        while not S.EOF do
+        begin
+          D.LeggFelt(S.FieldByName('TABELL').AsString, S.FieldByName('FELT').AsString,
+            LowerCase(TypeTekst(LesType(S))), TypeKlasse(LesType(S)));
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+      S := OvSporring(Tr, 'select trim(rc.rdb$relation_name) tabell, trim(s.rdb$field_name) felt ' +
+        'from rdb$relation_constraints rc ' +
+        'join rdb$index_segments s on s.rdb$index_name = rc.rdb$index_name ' +
+        'where rc.rdb$constraint_type = ''PRIMARY KEY'' ' +
+        'order by rc.rdb$relation_name, s.rdb$field_position');
+      try
+        while not S.EOF do
+        begin
+          D.SettPK(S.FieldByName('TABELL').AsString, S.FieldByName('FELT').AsString);
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+      S := OvSporring(Tr, 'select trim(rc.rdb$constraint_name) navn, trim(rc.rdb$relation_name) fra, ' +
+        '(select list(trim(x.rdb$field_name), '','') from (select s.rdb$field_name from rdb$index_segments s ' +
+        ' where s.rdb$index_name = rc.rdb$index_name order by s.rdb$field_position) x) frafelt, ' +
+        'trim(uq.rdb$relation_name) til, ' +
+        '(select list(trim(x.rdb$field_name), '','') from (select s.rdb$field_name from rdb$index_segments s ' +
+        ' where s.rdb$index_name = uq.rdb$index_name order by s.rdb$field_position) x) tilfelt ' +
+        'from rdb$relation_constraints rc ' +
+        'join rdb$ref_constraints ref on ref.rdb$constraint_name = rc.rdb$constraint_name ' +
+        'join rdb$relation_constraints uq on uq.rdb$constraint_name = ref.rdb$const_name_uq ' +
+        'where rc.rdb$constraint_type = ''FOREIGN KEY'' order by 2, 1');
+      try
+        while not S.EOF do
+        begin
+          D.LeggEkte(S.FieldByName('NAVN').AsString, S.FieldByName('FRA').AsString,
+            S.FieldByName('FRAFELT').AsString, S.FieldByName('TIL').AsString,
+            S.FieldByName('TILFELT').AsString);
+          S.Next;
+        end;
+      finally
+        S.Free;
+      end;
+      Tr.Commit;
+      D.Gjett;
+      DiagramVis.DbNavn := StringReplace(Aktiv.Navn, PathDelim, '-', [rfReplaceAll]);
+      DiagramVis.Oppdater(DiagramFil(Aktiv));
+      DiagramVis.TilpassVindu;
+      DiagramFor := Aktiv;
+      Nye := 0;
+      for I := 0 to D.Tabeller.Count - 1 do
+        if FileExists(DiagramFil(Aktiv)) and not D.Tabell(I).Plassert then
+          Inc(Nye);
+      if not FileExists(DiagramFil(Aktiv)) or (Nye = D.Tabeller.Count) then
+        Plass := 'Plassert automatisk; flytter du bokser, huskes det. '
+      else if Nye > 0 then
+        Plass := 'Lagret plassering, ' + IntToStr(Nye) +
+          BoolToStr(Nye = 1, ' ny tabell lagt', ' nye tabeller lagt') + ' nederst. '
+      else
+        Plass := 'Lagret plassering. ';
+      SettStatus(Format('Diagram: %d tabeller, %d fremmednøkler (hel strek), %d gjettede ' +
+        'relasjoner (stiplet), %d 1:1 (grønn). %sCtrl+musehjul zoomer, høyreklikk for mer.',
+        [D.Tabeller.Count, D.Antall(raEkte), D.Antall(raGjettet), D.Antall(raEnTilEn), Plass]));
+    except
+      on E: Exception do
+      begin
+        D.Tom;
+        DiagramVis.Tilpass;
+        MessageDlg('Kunne ikke lage diagrammet: ' + E.Message, mtError, [mbOK], 0);
+      end;
+    end;
+  finally
+    if (Tr <> nil) and Tr.InTransaction then
+      Tr.Rollback;
+    Tr.Free;
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+function THovedForm.DiagramFil(T: TTilkobling): string;
+begin
+  { Ved siden av SQL-boken for databasen, med samme navn. }
+  Result := '';
+  if T <> nil then
+    Result := ChangeFileExt(DbEksempelFil(T), '.diagram');
+end;
+
+procedure THovedForm.DiagramEndret(Sender: TObject);
+begin
+  if (Aktiv = nil) or (DiagramFor <> Aktiv) then
+    Exit;
+  try
+    DiagramVis.Diagram.SkrivFil(DiagramFil(Aktiv));
+  except
+    on E: Exception do
+      SettStatus('Kunne ikke lagre plasseringen: ' + EnLinje(E.Message));
+  end;
+end;
+
+procedure THovedForm.DiagramLesInn(Sender: TObject);
+begin
+  LagDiagram;
+end;
+
+procedure THovedForm.DiagramFkSql(const Fra, FraFelt, Til, TilFelt: string);
+var
+  Navn, Tekst: string;
+begin
+  { En gjettet relasjon gjøres til en ekte fremmednøkkel. Ingenting kjøres. }
+  Navn := Copy('FK_' + Fra + '_' + FraFelt, 1, 31);
+  Tekst := '-- Fremmednøkkel fra diagrammet: ' + Fra + '.' + FraFelt + ' -> ' + Til + '.' + TilFelt +
+    LineEnding + LineEnding +
+    '-- 1. Rader som peker på noe som ikke finnes. Er det noen, feiler alter table under.' +
+    LineEnding +
+    'select f.' + SqlNavn(FraFelt) + ', count(*) from ' + SqlNavn(Fra) + ' f' + LineEnding +
+    'where f.' + SqlNavn(FraFelt) + ' is not null' + LineEnding +
+    '  and not exists (select 1 from ' + SqlNavn(Til) + ' t where t.' + SqlNavn(TilFelt) +
+    ' = f.' + SqlNavn(FraFelt) + ')' + LineEnding +
+    'group by 1;' + LineEnding + LineEnding +
+    '-- 2. Fremmednøkkelen. Vurder on delete / on update (cascade, set null) før du kjører.' +
+    LineEnding +
+    'alter table ' + SqlNavn(Fra) + ' add constraint ¤' + Navn + '¤' + LineEnding +
+    '  foreign key (' + SqlNavn(FraFelt) + ') references ' + SqlNavn(Til) + ' (' +
+    SqlNavn(TilFelt) + ');';
+  Sider.ActivePage := SideSQL;
+  SettInnForslag(Tekst);
+end;
+
+procedure THovedForm.VisIDiagramClick(Sender: TObject);
+var
+  Navn: string;
+begin
+  if (MenyNode = nil) or (MenyNode.Data = nil) or not DB.Connected then
+    Exit;
+  Navn := TNodeInfo(MenyNode.Data).Navn;
+  Sider.ActivePage := SideDiagram;
+  if DiagramFor <> Aktiv then
+    LagDiagram;
+  if DiagramVis.Diagram.Finn(Navn) <> nil then
+    DiagramVis.VisUtsnitt(Navn)
+  else
+    SettStatus(Navn + ' finnes ikke i diagrammet');
+end;
+
+procedure THovedForm.DiagramClick(Sender: TObject);
+begin
+  { Fra menyen: tegn på nytt, for eksempel etter endringer i tabellene. }
+  if MenyTilkobling <> Aktiv then
+    Exit;
+  Sider.ActivePage := SideDiagram;
+  LagDiagram;
+end;
+
 procedure THovedForm.GjorRedigerbar(const Tabell: string);
 var
   I: Integer;
@@ -11137,6 +11360,9 @@ end;
 
 procedure THovedForm.SideByttet(Sender: TObject);
 begin
+  { Diagrammet tegnes første gang fanen åpnes for en tilkobling. }
+  if (Sider.ActivePage = SideDiagram) and DB.Connected and (DiagramFor <> Aktiv) then
+    LagDiagram;
   OppdaterVerktoy;
 end;
 
