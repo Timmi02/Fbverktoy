@@ -86,6 +86,8 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
     aktive transaksjonen, tilkoblinger med program og adresse, åpne
     transaksjoner og spørringer som kjører. Koble fra en tilkobling eller
     avbryt en spørring. Dobbeltklikk tar et nytt øyeblikksbilde.
+- Dobbeltklikk på logoen til høyre i verktøylinjen viser Om-vinduet med
+  versjon, Firebird-klient og serverversjonen til databasen du er koblet til.
 
 ## Bygge
 
@@ -105,6 +107,10 @@ starter treet tomt: høyreklikk på Servere og velg «Ny database …».
 
 Ikonene er tegnet i koden (`LagIkoner` i `hoved.pas`). `lag_piksler.py`
 laget pikselkoden fra BMP-ikonene til ibtool og trengs ikke for å bygge.
+
+Logoen til Timland Data ligger i `logo.lrs`, laget med
+`lazres logo.lrs td_logo.png td_liten.png`. `td_liten.png` er skalert ned til
+verktøylinjen med litt tykkere streker.
 
 ## Lisens
 

@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil, om;
 
 type
   TTilkobling = class
@@ -103,6 +103,7 @@ type
     SammenlignVis: TSammenligningVisning;
     SideDiagram: TTabSheet;
     DiagramVis: TDiagramVisning;
+    LogoBilde: TImage;
     SideProfil: TTabSheet;
     ProfilVis: TProfilVisning;
     DiagramFor: TTilkobling;
@@ -335,6 +336,7 @@ type
     procedure SammenlignSkript(const Tekst, NavnB: string; Antall: Integer);
     procedure KjorMedProfiler;
     procedure ProfilerClick(Sender: TObject);
+    procedure LogoDblClick(Sender: TObject);
     function GodtaProfilTabeller: Boolean;
     procedure FyllSammenlign;
     procedure DiagramLesInn(Sender: TObject);
@@ -1529,6 +1531,9 @@ begin
 end;
 
 procedure THovedForm.ByggVindu;
+var
+  LogoPng: TPortableNetworkGraphic;
+
   function VerktoyKnapp(Ikon, Venstre: Integer; const Tips: string;
     Hendelse: TNotifyEvent): TSpeedButton;
   begin
@@ -1577,6 +1582,23 @@ begin
   Skille(358);
   KnappEksempler := VerktoyKnapp(ikEksempler, 364, 'SQL-eksempler', EksemplerClick);
   EksempelMeny := TPopupMenu.Create(Self);
+  { Logoen til høyre; dobbeltklikk viser Om-vinduet. }
+  LogoBilde := TImage.Create(Self);
+  LogoBilde.Parent := Verktoy;
+  LogoBilde.Align := alRight;
+  LogoBilde.BorderSpacing.Right := 8;
+  LogoBilde.BorderSpacing.Top := 1;
+  LogoBilde.Width := 30;
+  LogoBilde.Center := True;
+  LogoPng := LagLogo(True);
+  try
+    LogoBilde.Picture.Assign(LogoPng);
+  finally
+    LogoPng.Free;
+  end;
+  LogoBilde.Hint := 'Om Fbverktoy (dobbeltklikk)';
+  LogoBilde.ShowHint := True;
+  LogoBilde.OnDblClick := LogoDblClick;
 
   Status := TStatusBar.Create(Self);
   Status.Parent := Self;
@@ -11301,6 +11323,20 @@ begin
   LoggTekst.EnsureCursorPosVisible;
   OppdaterKnapper;
   OppdaterVerktoy;
+end;
+
+procedure THovedForm.LogoDblClick(Sender: TObject);
+var
+  Server: string;
+begin
+  Server := '';
+  if DB.Connected then
+    try
+      Server := EnVerdi('select rdb$get_context(''SYSTEM'', ''ENGINE_VERSION'') from rdb$database');
+    except
+      Server := '';
+    end;
+  VisOm(Server, DB.DatabaseName);
 end;
 
 procedure THovedForm.ProfilerClick(Sender: TObject);
