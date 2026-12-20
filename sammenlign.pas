@@ -20,7 +20,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Contnrs, Controls, Graphics, ExtCtrls, StdCtrls, ComCtrls, Forms,
-  Dialogs, IBDatabase, IBSQL, SynEdit, SynEditMiscClasses, SynEditTypes, fbtyper;
+  Dialogs, Menus, IBDatabase, IBSQL, SynEdit, SynEditMiscClasses, SynEditTypes, fbtyper;
 
 type
   TObjArt = (oaTabell, oaFelt, oaNokkel, oaSjekk, oaIndeks, oaView, oaProsedyre, oaFunksjon,
@@ -35,6 +35,14 @@ type
     Tekst: string;     { definisjonen som vises }
     Kort: string;      { en kort beskrivelse på én linje (felttype o.l.), kan være tom }
     Norm: string;      { det som sammenlignes }
+    { Til skriptet som gjør B lik A: }
+    DbNavn: string;    { navnet i databasen (nøkkel, sjekk, indeks), også når Firebird laget det }
+    Til: string;       { fremmednøkkel: tabellen den peker på; nøkkel: PK, UQ, FK eller CK }
+    Typ, Standard, Sortering, Ident, Sjekk: string;   { felt og domene }
+    Beregnet, IkkeNull, Inaktiv, Udf: Boolean;
+    Okning, Startverdi: Int64;   { generator }
+    Grunn: string;     { indeks: create-setningen uten inaktiv }
+    Stubb: string;     { prosedyre og funksjon: en tom utgave med samme parametere }
   end;
 
   TSkjema = class
@@ -80,6 +88,7 @@ type
 
   TKobleEvent = function(Indeks: Integer; DB: TIBDatabase): Boolean of object;
   TMeldEvent = procedure(const Tekst: string) of object;
+  TSkriptEvent = procedure(const Tekst, NavnB: string; Antall: Integer) of object;
 
   TBoolListe = array of Boolean;
 
@@ -87,7 +96,8 @@ type
   private
     FTopp: TPanel;
     FKomboA, FKomboB: TComboBox;
-    FKnapp, FBytt: TButton;
+    FKnapp, FBytt, FSkriptKnapp: TButton;
+    FListeMeny: TPopupMenu;
     FListe: TTreeView;
     FHoyre: TPanel;
     FPanelA, FPanelB: TPanel;
@@ -98,6 +108,10 @@ type
     FMerkA, FMerkB: TBoolListe;
     FSynker: Boolean;
     procedure Rullet(Sender: TObject; Changes: TSynStatusChanges);
+    procedure SkriptAltClick(Sender: TObject);
+    procedure SkriptValgtClick(Sender: TObject);
+    procedure LagSkriptFor(Node: TTreeNode);
+    procedure SamleFunn(Node: TTreeNode; L: TList);
     procedure KnappClick(Sender: TObject);
     procedure ByttClick(Sender: TObject);
     procedure ListeValgt(Sender: TObject; Node: TTreeNode);
@@ -113,6 +127,7 @@ type
     EdA, EdB: TSynEdit;
     OnKoble: TKobleEvent;
     OnMelding: TMeldEvent;
+    OnSkript: TSkriptEvent;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     { Navnene på tilkoblingene; valget beholdes når navnet finnes. }
@@ -123,11 +138,18 @@ type
     property KomboA: TComboBox read FKomboA;
     property KomboB: TComboBox read FKomboB;
     property Funn: TObjectList read FFunn;
+    property NavnB: string read FNavnB;
+    property SkriptKnapp: TButton read FSkriptKnapp;
+    { Skript for noden og alt under den; nil gir alle funn. }
+    procedure Skript(Node: TTreeNode);
   end;
 
 function Normal(const S: string): string;
 procedure SammenlignSkjema(A, B: TSkjema; Funn: TObjectList; out Like: Integer);
 procedure MerkUlikeLinjer(const TA, TB: string; out MA, MB: TBoolListe);
+{ Skript som gjør B lik A for funnene i Valgte (TFunn). Antall er setninger som kjøres. }
+function LagSkript(A, B: TSkjema; Valgte: TList; const NavnA, NavnB: string;
+  out Antall: Integer): string;
 
 const
   ArtNavn: array[TObjArt] of string = ('Tabeller', 'Felter', 'Nøkler', 'Sjekker', 'Indekser',
@@ -501,6 +523,27 @@ begin
       end;
       O := Legg(oaFelt, Tab + '.' + Felt, 'F:' + Tab + '.' + Felt, Tab, Felt + ' ' + Typ);
       O.Kort := Typ;
+      O.DbNavn := Felt;
+      O.Beregnet := T.Beregnet <> '';
+      if O.Beregnet then
+        O.Typ := Typ
+      else
+      begin
+        if Egen then
+        begin
+          O.Typ := TypeTekst(T);
+          if HarTegnsett(T) and (T.Tegnsett <> '') then
+            O.Typ := O.Typ + ' character set ' + T.Tegnsett;
+        end
+        else
+          O.Typ := Kilde;
+        if not Q.FieldByName('IDENT').IsNull then
+          O.Ident := Q.FieldByName('IDENT').AsString;
+        O.Standard := Standard;
+        O.IkkeNull := (Q.FieldByName('K_IKKENULL').AsInteger = 1) or (Egen and T.IkkeNull);
+        if (Sort <> '') and (Sort <> T.Tegnsett) then
+          O.Sortering := Sort;
+      end;
       DefFor(Def, Tab).Add('  ' + Felt + ' ' + Typ);
       Q.Next;
     end;
@@ -513,6 +556,7 @@ procedure TSkjema.LesNokler(Def: TStringList);
 var
   Q: TIBSQL;
   Navn, Tab, Art, Felter, Til, TilFelter, Regel, Tekst, Nok, Vis: string;
+  O: TSkjemaObjekt;
 begin
   Q := Sp('select trim(rc.rdb$constraint_name) navn, trim(rc.rdb$relation_name) tab, ' +
     'trim(rc.rdb$constraint_type) art, ' + Format(SegmentListe, ['rc.rdb$index_name']) + ' felter, ' +
@@ -560,7 +604,13 @@ begin
         Nok := 'FK:' + Tab + '(' + Felter + ')>' + Til;
         Vis := Tab + ': fremmednøkkel (' + Felter + ') → ' + Til;
       end;
-      Legg(oaNokkel, Vis, Nok, Tab, Tekst + ';');
+      O := Legg(oaNokkel, Vis, Nok, Tab, Tekst + ';');
+      O.DbNavn := Navn;
+      if Art = 'FOREIGN KEY' then
+        O.Til := Til
+      else
+        O.Til := '';
+      O.Typ := Copy(Nok, 1, 2);
       DefFor(Def, Tab).Add(Tekst + ';');
       Q.Next;
     end;
@@ -573,6 +623,7 @@ procedure TSkjema.LesSjekker(Def: TStringList);
 var
   Q: TIBSQL;
   Navn, Tab, Kilde, Tekst, Nok: string;
+  O: TSkjemaObjekt;
 begin
   Q := Sp('select trim(rc.rdb$constraint_name) navn, trim(rc.rdb$relation_name) tab, ' +
     't.rdb$trigger_source kilde ' +
@@ -597,9 +648,10 @@ begin
       end;
       Tekst := Tekst + Kilde + ';';
       if Laget(Navn) then
-        Legg(oaSjekk, Tab + ': ' + Kilde, Nok, Tab, Tekst)
+        O := Legg(oaSjekk, Tab + ': ' + Kilde, Nok, Tab, Tekst)
       else
-        Legg(oaSjekk, Tab + ': ' + Navn, Nok, Tab, Tekst);
+        O := Legg(oaSjekk, Tab + ': ' + Navn, Nok, Tab, Tekst);
+      O.DbNavn := Navn;
       DefFor(Def, Tab).Add(Tekst);
       Q.Next;
     end;
@@ -620,7 +672,8 @@ const
     'order by 2, 1';
 var
   Q: TIBSQL;
-  Navn, Tab, Hva, Tekst, Nok, S: string;
+  Navn, Tab, Hva, Tekst, Nok, S, Grunn: string;
+  O: TSkjemaObjekt;
 begin
   S := StringReplace(Sql, 'BYTT', Format(SegmentListe, ['i.rdb$index_name']), []);
   Q := Prov(Format(S, ['i.rdb$condition_source']), Format(S, ['null']));
@@ -642,6 +695,7 @@ begin
       if Trim(Q.FieldByName('BETINGELSE').AsString) <> '' then
         Tekst := Tekst + ' ' + Trim(Q.FieldByName('BETINGELSE').AsString);
       Tekst := Tekst + ';';
+      Grunn := Tekst;
       if Q.FieldByName('INAKTIV').AsInteger = 1 then
         Tekst := Tekst + LineEnding + 'alter index ' + Navn + ' inactive;';
       if Laget(Navn) then
@@ -652,7 +706,10 @@ begin
       end
       else
         Nok := 'IX:' + Navn;
-      Legg(oaIndeks, Tab + ': ' + Navn + ' ' + Hva, Nok, Tab, Tekst);
+      O := Legg(oaIndeks, Tab + ': ' + Navn + ' ' + Hva, Nok, Tab, Tekst);
+      O.DbNavn := Navn;
+      O.Grunn := Grunn;
+      O.Inaktiv := Q.FieldByName('INAKTIV').AsInteger = 1;
       DefFor(Def, Tab).Add(Tekst);
       Q.Next;
     end;
@@ -686,8 +743,9 @@ const
 var
   Q: TIBSQL;
   Inn, Ut: TStringList;
-  Navn, Tekst, P: string;
+  Navn, Tekst, P, Stubb: string;
   I: Integer;
+  O: TSkjemaObjekt;
 begin
   Inn := TStringList.Create;
   Inn.Sorted := True;
@@ -729,12 +787,22 @@ begin
         I := Ut.IndexOf(Navn);
         if I >= 0 then
           Tekst := Tekst + LineEnding + 'returns (' + LineEnding + Liste(TStringList(Ut.Objects[I])) + ')';
+        { Med utparametere kan et view lese fra prosedyren, og da må den ha suspend. }
+        if Ut.IndexOf(Navn) >= 0 then
+          Stubb := Tekst + LineEnding + 'as' + LineEnding + 'begin' + LineEnding + '  suspend;' +
+            LineEnding + 'end'
+        else
+          Stubb := Tekst + LineEnding + 'as' + LineEnding + 'begin' + LineEnding + 'end';
         if Q.FieldByName('MOTOR').AsString <> '' then
+        begin
           Tekst := Tekst + LineEnding + 'external name ' + Sitert(Q.FieldByName('INNGANG').AsString) +
-            ' engine ' + Q.FieldByName('MOTOR').AsString
+            ' engine ' + Q.FieldByName('MOTOR').AsString;
+          Stubb := '';
+        end
         else
           Tekst := Tekst + LineEnding + 'as' + LineEnding + Trim(Q.FieldByName('KILDE').AsString);
-        Legg(oaProsedyre, Navn, 'P:' + Navn, '', Tekst);
+        O := Legg(oaProsedyre, Navn, 'P:' + Navn, '', Tekst);
+        O.Stubb := Stubb;
         Q.Next;
       end;
     finally
@@ -750,9 +818,10 @@ procedure TSkjema.LesFunksjoner;
 var
   Q: TIBSQL;
   Arg: TStringList;
-  Navn, Tekst, Retur, S: string;
+  Navn, Tekst, Retur, S, Stubb: string;
   I: Integer;
   UT: TTypeInfo;
+  O: TSkjemaObjekt;
 begin
   Arg := TStringList.Create;
   try
@@ -836,13 +905,23 @@ begin
           Tekst := 'create or alter function ' + Navn + Tekst + LineEnding + 'returns ' + Retur;
           if Q.FieldByName('DET').AsInteger = 1 then
             Tekst := Tekst + ' deterministic';
+          Stubb := Tekst + LineEnding + 'as' + LineEnding + 'begin' + LineEnding + '  return null;' +
+            LineEnding + 'end';
           if Q.FieldByName('MOTOR').AsString <> '' then
+          begin
             Tekst := Tekst + LineEnding + 'external name ' + Sitert(Q.FieldByName('INNGANG').AsString) +
-              ' engine ' + Q.FieldByName('MOTOR').AsString
+              ' engine ' + Q.FieldByName('MOTOR').AsString;
+            Stubb := '';
+          end
           else
             Tekst := Tekst + LineEnding + 'as' + LineEnding + Trim(Q.FieldByName('KILDE').AsString);
         end;
-        Legg(oaFunksjon, Navn, 'FN:' + Navn, '', Tekst);
+        O := Legg(oaFunksjon, Navn, 'FN:' + Navn, '', Tekst);
+        O.Udf := Q.FieldByName('MODUL').AsString <> '';
+        if O.Udf then
+          O.Stubb := ''
+        else
+          O.Stubb := Stubb;
         Q.Next;
       end;
     finally
@@ -934,6 +1013,8 @@ begin
         Kort := Kort + ' increment by ' + Q.FieldByName('OKNING').AsString;
       O := Legg(oaGenerator, Navn, 'G:' + Navn, '', Tekst + Kort + ';');
       O.Kort := Trim(Kort);
+      O.Okning := Q.FieldByName('OKNING').AsInt64;
+      O.Startverdi := Q.FieldByName('STARTVERDI').AsInt64;
       Q.Next;
     end;
   finally
@@ -991,6 +1072,14 @@ begin
         Typ := Typ + ' collate ' + T.Sortering;
       O := Legg(oaDomene, Navn, 'D:' + Navn, '', 'create domain ' + Navn + ' as ' + Typ + ';');
       O.Kort := Typ;
+      O.Typ := TypeTekst(T);
+      if HarTegnsett(T) and (T.Tegnsett <> '') then
+        O.Typ := O.Typ + ' character set ' + T.Tegnsett;
+      O.Standard := T.Standard;
+      O.IkkeNull := T.IkkeNull;
+      O.Sjekk := T.Sjekk;
+      if (T.Sortering <> '') and (T.Sortering <> T.Tegnsett) then
+        O.Sortering := T.Sortering;
       Q.Next;
     end;
   finally
@@ -1194,6 +1283,461 @@ begin
   end;
 end;
 
+{ ---------------------------------------------------------------- skript: gjør B lik A }
+
+type
+  TFase = (fsBareB, fsDropFk, fsDropAndre, fsGrunn, fsTabell, fsFelt, fsNokkel, fsFk, fsIndeks,
+    fsStubb, fsView, fsFunk, fsPakkehode, fsPros, fsPakkekropp, fsTrigger, fsManuelt);
+
+const
+  FaseTittel: array[TFase] of string = (
+    'Finnes bare i B. Slettes ikke av seg selv: fjern -- foran det du vil slette.',
+    'Fremmednøkler som endres eller må vike: fjernes først',
+    'Nøkler, sjekker og indekser som endres: fjernes først',
+    'Domener, unntak, generatorer og eksterne funksjoner',
+    'Nye tabeller',
+    'Felter: nye og endrede',
+    'Primærnøkler, unike nøkler og sjekker',
+    'Fremmednøkler',
+    'Indekser',
+    'Tomme utgaver av nye prosedyrer og funksjoner, så alt de kaller finnes',
+    'Views',
+    'Funksjoner',
+    'Pakker',
+    'Prosedyrer',
+    'Pakkekropper',
+    'Triggere',
+    'Må gjøres for hånd');
+
+  { Fasene som er PSQL og skrives med ^ som skilletegn. }
+  PsqlFaser = [fsStubb, fsView, fsFunk, fsPakkehode, fsPros, fsPakkekropp, fsTrigger];
+
+function Kommentert(const S: string): string;
+var
+  L: TStringList;
+  I: Integer;
+begin
+  L := TStringList.Create;
+  try
+    L.Text := S;
+    for I := 0 to L.Count - 1 do
+      L[I] := '-- ' + L[I];
+    Result := TrimRight(L.Text);
+  finally
+    L.Free;
+  end;
+end;
+
+function FeltNavn(O: TSkjemaObjekt): string;
+begin
+  Result := O.DbNavn;
+  if Result = '' then
+    Result := Copy(O.Navn, Pos('.', O.Navn) + 1, MaxInt);
+end;
+
+function DropTekst(O: TSkjemaObjekt): string;
+begin
+  case O.Art of
+    oaTabell: Result := 'drop table ' + O.Navn + ';';
+    oaFelt: Result := 'alter table ' + O.Tabell + ' drop ' + FeltNavn(O) + ';';
+    oaNokkel, oaSjekk: Result := 'alter table ' + O.Tabell + ' drop constraint ' + O.DbNavn + ';';
+    oaIndeks: Result := 'drop index ' + O.DbNavn + ';';
+    oaView: Result := 'drop view ' + O.Navn + ';';
+    oaProsedyre: Result := 'drop procedure ' + O.Navn + ';';
+    oaFunksjon:
+      if O.Udf then
+        Result := 'drop external function ' + O.Navn + ';'
+      else
+        Result := 'drop function ' + O.Navn + ';';
+    oaPakke: Result := 'drop package body ' + O.Navn + ';' + LineEnding + 'drop package ' + O.Navn + ';';
+    oaTrigger: Result := 'drop trigger ' + O.Navn + ';';
+    oaGenerator: Result := 'drop sequence ' + O.Navn + ';';
+    oaUnntak: Result := 'drop exception ' + O.Navn + ';';
+    oaDomene: Result := 'drop domain ' + O.Navn + ';';
+  end;
+end;
+
+function TekstLengde(const Typ: string): Integer;
+var
+  P, Q: Integer;
+begin
+  { Lengden i CHAR(n) og VARCHAR(n); -1 for andre typer. }
+  Result := -1;
+  if (Copy(Typ, 1, 5) <> 'CHAR(') and (Copy(Typ, 1, 8) <> 'VARCHAR(') then
+    Exit;
+  P := Pos('(', Typ);
+  Q := Pos(')', Typ);
+  Result := StrToIntDef(Copy(Typ, P + 1, Q - P - 1), -1);
+end;
+
+function Kortere(const NyTyp, GammelTyp: string): Boolean;
+begin
+  { Firebird lar ikke et tekstfelt bli kortere med alter … type. }
+  Result := (TekstLengde(NyTyp) >= 0) and (TekstLengde(GammelTyp) >= 0) and
+    (TekstLengde(NyTyp) < TekstLengde(GammelTyp));
+end;
+
+function LagSkript(A, B: TSkjema; Valgte: TList; const NavnA, NavnB: string;
+  out Antall: Integer): string;
+var
+  Faser: array[TFase] of TStringList;
+  Fase: TFase;
+  Gjort: TStringList;   { nøkler for det som allerede er med, så ingenting kommer to ganger }
+  I: Integer;
+  F: TFunn;
+  Ut: TStringList;
+  Term: Boolean;
+
+  procedure Legg(Fa: TFase; const S: string);
+  begin
+    Faser[Fa].Add(S);
+  end;
+
+  procedure Psql(Fa: TFase; const S: string);
+  begin
+    Faser[Fa].Add(TrimRight(S) + '^');
+  end;
+
+  function Forste(const Hva: string): Boolean;
+  begin
+    { True første gang Hva kommer; deretter False. }
+    Result := Gjort.IndexOf(Hva) < 0;
+    if Result then
+      Gjort.Add(Hva);
+  end;
+
+  procedure Ny(O: TSkjemaObjekt); forward;
+
+  procedure DropB(O: TSkjemaObjekt; Fa: TFase);
+  begin
+    if Forste('drop ' + O.Nokkel) then
+      Legg(Fa, DropTekst(O));
+  end;
+
+  { Fremmednøkler i B som peker på Tab må vike før nøkkelen der endres, og
+    legges på igjen (slik de er i A) etterpå. }
+  procedure FkTil(const Tab: string);
+  var
+    J: Integer;
+    O, P: TSkjemaObjekt;
+  begin
+    for J := 0 to B.Antall - 1 do
+    begin
+      O := B.Obj(J);
+      if (O.Art = oaNokkel) and (O.Typ = 'FK') and (O.Til = Tab) then
+      begin
+        DropB(O, fsDropFk);
+        P := A.Finn(O.Nokkel);
+        if P <> nil then
+          Ny(P);
+      end;
+    end;
+  end;
+
+  procedure Ny(O: TSkjemaObjekt);
+  var
+    J: Integer;
+    P: TSkjemaObjekt;
+    S: string;
+  begin
+    if not Forste('ny ' + O.Nokkel) then
+      Exit;
+    case O.Art of
+      oaTabell:
+        begin
+          { create table er teksten frem til og med «);», resten er nøkler og indekser. }
+          S := O.Tekst;
+          J := Pos(LineEnding + ');', S);
+          if J > 0 then
+            S := Copy(S, 1, J + Length(LineEnding) + 1);
+          Legg(fsTabell, S);
+          for J := 0 to A.Antall - 1 do
+          begin
+            P := A.Obj(J);
+            if (P.Tabell = O.Navn) and (P.Art in [oaNokkel, oaSjekk, oaIndeks, oaTrigger]) then
+              Ny(P);
+          end;
+        end;
+      oaFelt:
+        begin
+          if O.IkkeNull and (O.Standard = '') and not O.Beregnet then
+            Legg(fsFelt, '-- Obs: NOT NULL uten standardverdi feiler hvis ' + O.Tabell + ' har rader.');
+          Legg(fsFelt, 'alter table ' + O.Tabell + ' add ' + O.Tekst + ';');
+        end;
+      oaNokkel:
+        if O.Typ = 'FK' then
+          Legg(fsFk, O.Tekst)
+        else
+          Legg(fsNokkel, O.Tekst);
+      oaSjekk:
+        Legg(fsNokkel, O.Tekst);
+      oaIndeks:
+        Legg(fsIndeks, O.Tekst);
+      oaView:
+        Psql(fsView, O.Tekst);
+      oaProsedyre:
+        begin
+          if O.Stubb <> '' then
+            Psql(fsStubb, O.Stubb);
+          Psql(fsPros, O.Tekst);
+        end;
+      oaFunksjon:
+        if O.Udf then
+          Legg(fsGrunn, O.Tekst + ';')
+        else
+        begin
+          if O.Stubb <> '' then
+            Psql(fsStubb, O.Stubb);
+          Psql(fsFunk, O.Tekst);
+        end;
+      oaPakke:
+        begin
+          J := Pos('recreate package body', O.Tekst);
+          if J > 0 then
+          begin
+            Psql(fsPakkehode, Copy(O.Tekst, 1, J - 1));
+            Psql(fsPakkekropp, Copy(O.Tekst, J, MaxInt));
+          end
+          else
+            Psql(fsPakkehode, O.Tekst);
+        end;
+      oaTrigger:
+        Psql(fsTrigger, O.Tekst);
+      oaGenerator, oaUnntak, oaDomene:
+        Legg(fsGrunn, O.Tekst);
+    end;
+  end;
+
+  procedure EndreFelt(OA, OB: TSkjemaObjekt);
+  var
+    Pre, S: string;
+  begin
+    Pre := 'alter table ' + OA.Tabell + ' alter ' + FeltNavn(OA);
+    if OA.Beregnet or OB.Beregnet then
+    begin
+      if OA.Beregnet and OB.Beregnet then
+        Legg(fsFelt, Pre + ' ' + OA.Typ + ';')
+      else
+        Legg(fsManuelt, '-- ' + OA.Navn + ' er beregnet i bare den ene databasen. Det må slettes og ' +
+          'legges til på nytt, og innholdet går tapt:' + LineEnding +
+          Kommentert(DropTekst(OB) + LineEnding + 'alter table ' + OA.Tabell + ' add ' + OA.Tekst + ';'));
+      Exit;
+    end;
+    if (OA.Typ <> OB.Typ) or (OA.Sortering <> OB.Sortering) then
+    begin
+      S := Pre + ' type ' + OA.Typ;
+      if OA.Sortering <> '' then
+        S := S + ' collate ' + OA.Sortering;
+      if Kortere(OA.Typ, OB.Typ) then
+        Legg(fsManuelt, '-- ' + OA.Navn + ' er kortere i A (' + OA.Typ + ') enn i B (' + OB.Typ + '). ' +
+          'Firebird lar ikke et tekstfelt bli kortere.' + LineEnding +
+          '-- Lag et nytt felt, kopier innholdet (det som er for langt, må kortes), slett det gamle ' +
+          'og gi det nye feltet det gamle navnet.')
+      else
+        Legg(fsFelt, S + ';');
+    end;
+    if OA.Standard <> OB.Standard then
+    begin
+      if OA.Standard = '' then
+        Legg(fsFelt, Pre + ' drop default;')
+      else
+        Legg(fsFelt, Pre + ' set ' + OA.Standard + ';');
+    end;
+    if OA.IkkeNull and not OB.IkkeNull then
+    begin
+      Legg(fsFelt, '-- Obs: feiler hvis ' + OA.Navn + ' er tomt (null) i noen rader.');
+      Legg(fsFelt, Pre + ' set not null;');
+    end
+    else if OB.IkkeNull and not OA.IkkeNull then
+      Legg(fsFelt, Pre + ' drop not null;');
+    if OA.Ident <> OB.Ident then
+      Legg(fsManuelt, '-- ' + OA.Navn + ': identitet (generated … as identity) er ulik.');
+  end;
+
+  procedure EndreDomene(OA, OB: TSkjemaObjekt);
+  var
+    Pre: string;
+  begin
+    Pre := 'alter domain ' + OA.Navn;
+    if OA.Typ <> OB.Typ then
+    begin
+      if Kortere(OA.Typ, OB.Typ) then
+        Legg(fsManuelt, '-- Domenet ' + OA.Navn + ' er kortere i A (' + OA.Typ + ') enn i B (' + OB.Typ +
+          '). Firebird lar ikke en teksttype bli kortere.')
+      else
+        Legg(fsGrunn, Pre + ' type ' + OA.Typ + ';');
+    end;
+    if OA.Standard <> OB.Standard then
+    begin
+      if OA.Standard = '' then
+        Legg(fsGrunn, Pre + ' drop default;')
+      else
+        Legg(fsGrunn, Pre + ' set ' + OA.Standard + ';');
+    end;
+    if OA.IkkeNull and not OB.IkkeNull then
+    begin
+      Legg(fsGrunn, '-- Obs: feiler hvis et felt med domenet ' + OA.Navn + ' er tomt (null) i noen rader.');
+      Legg(fsGrunn, Pre + ' set not null;');
+    end
+    else if OB.IkkeNull and not OA.IkkeNull then
+      Legg(fsGrunn, Pre + ' drop not null;');
+    if Normal(OA.Sjekk) <> Normal(OB.Sjekk) then
+    begin
+      if OB.Sjekk <> '' then
+        Legg(fsGrunn, Pre + ' drop constraint;');
+      if OA.Sjekk <> '' then
+        Legg(fsGrunn, Pre + ' add ' + OA.Sjekk + ';');
+    end;
+    if OA.Sortering <> OB.Sortering then
+      Legg(fsManuelt, '-- Domenet ' + OA.Navn + ' har ulik sortering (collate); det kan ikke endres med alter domain.');
+  end;
+
+  procedure Endre(OA, OB: TSkjemaObjekt);
+  var
+    J: Integer;
+  begin
+    if not Forste('endre ' + OA.Nokkel) then
+      Exit;
+    case OA.Art of
+      oaTabell:
+        Legg(fsManuelt, '-- ' + OA.Navn + ' er en annen slags tabell i A (' + Normal(OA.Norm) + ') enn i B (' +
+          Normal(OB.Norm) + ').');
+      oaFelt:
+        EndreFelt(OA, OB);
+      oaNokkel, oaSjekk:
+        begin
+          if (OA.Art = oaNokkel) and (OA.Typ = 'FK') then
+            DropB(OB, fsDropFk)
+          else
+          begin
+            if (OA.Art = oaNokkel) then
+              FkTil(OA.Tabell);
+            DropB(OB, fsDropAndre);
+          end;
+          Ny(OA);
+        end;
+      oaIndeks:
+        if Normal(OA.Grunn) = Normal(OB.Grunn) then
+        begin
+          if OA.Inaktiv then
+            Legg(fsIndeks, 'alter index ' + OB.DbNavn + ' inactive;')
+          else
+            Legg(fsIndeks, 'alter index ' + OB.DbNavn + ' active;');
+        end
+        else
+        begin
+          DropB(OB, fsDropAndre);
+          Ny(OA);
+        end;
+      oaView, oaProsedyre, oaTrigger:
+        begin
+          { create or alter: ingen tom utgave trengs, den finnes allerede i B. }
+          case OA.Art of
+            oaView: Psql(fsView, OA.Tekst);
+            oaProsedyre: Psql(fsPros, OA.Tekst);
+          else
+            Psql(fsTrigger, OA.Tekst);
+          end;
+        end;
+      oaFunksjon:
+        if OA.Udf or OB.Udf then
+          Legg(fsManuelt, '-- ' + OA.Navn + ' er en ekstern funksjon (UDF) i den ene databasen og PSQL i den ' +
+            'andre. Prosedyrer og triggere som bruker den, må endres samtidig. A har:' + LineEnding +
+            Kommentert(OA.Tekst))
+        else
+          Psql(fsFunk, OA.Tekst);
+      oaPakke:
+        begin
+          J := Pos('recreate package body', OA.Tekst);
+          if J > 0 then
+          begin
+            Psql(fsPakkehode, Copy(OA.Tekst, 1, J - 1));
+            Psql(fsPakkekropp, Copy(OA.Tekst, J, MaxInt));
+          end
+          else
+            Psql(fsPakkehode, OA.Tekst);
+        end;
+      oaGenerator:
+        begin
+          if OA.Okning <> OB.Okning then
+            Legg(fsGrunn, 'alter sequence ' + OA.Navn + ' increment by ' + IntToStr(OA.Okning) + ';');
+          if OA.Startverdi <> OB.Startverdi then
+            Legg(fsManuelt, '-- ' + OA.Navn + ': startverdien er ulik. Den endres ikke, siden restart ' +
+              'ville satt generatoren tilbake.');
+        end;
+      oaUnntak:
+        Legg(fsGrunn, StringReplace(OA.Tekst, 'create exception', 'create or alter exception', []));
+      oaDomene:
+        EndreDomene(OA, OB);
+    end;
+  end;
+
+begin
+  Antall := 0;
+  Gjort := TStringList.Create;
+  Gjort.Sorted := True;
+  Ut := TStringList.Create;
+  for Fase := Low(TFase) to High(TFase) do
+    Faser[Fase] := TStringList.Create;
+  try
+    for I := 0 to Valgte.Count - 1 do
+    begin
+      F := TFunn(Valgte[I]);
+      case F.Hva of
+        fkBareA: Ny(F.A);
+        fkUlik: Endre(F.A, F.B);
+        fkBareB: if Forste('drop ' + F.B.Nokkel) then
+                   Legg(fsBareB, Kommentert(DropTekst(F.B)));
+      end;
+    end;
+    Ut.Add('/* Skript som gjør B lik A, laget av Fbverktoy ' + FormatDateTime('d.m.yyyy hh:nn', Now) + '.');
+    Ut.Add('   A (fasit):  ' + NavnA);
+    Ut.Add('   B (endres): ' + NavnB);
+    Ut.Add('');
+    Ut.Add('   Kjør det mens du er koblet til B, og ta sikkerhetskopi av B først.');
+    Ut.Add('   Det som bare finnes i B, slettes ikke: drop-setningene står som kommentarer.');
+    Ut.Add('   Setninger som kan feile på grunn av data i B, har en merknad (-- Obs). */');
+    Term := False;
+    for Fase := Low(TFase) to High(TFase) do
+      if Faser[Fase].Count > 0 then
+      begin
+        if (Fase in PsqlFaser) and not Term then
+        begin
+          Ut.Add('');
+          Ut.Add('set term ^ ;');
+          Term := True;
+        end
+        else if not (Fase in PsqlFaser) and Term then
+        begin
+          Ut.Add('');
+          Ut.Add('set term ; ^');
+          Term := False;
+        end;
+        Ut.Add('');
+        Ut.Add('/* ' + FaseTittel[Fase] + ' */');
+        for I := 0 to Faser[Fase].Count - 1 do
+        begin
+          if Fase in PsqlFaser then
+            Ut.Add('');
+          Ut.Add(Faser[Fase][I]);
+          if (Fase <> fsBareB) and (Fase <> fsManuelt) and (Copy(Faser[Fase][I], 1, 2) <> '--') then
+            Inc(Antall);
+        end;
+      end;
+    if Term then
+    begin
+      Ut.Add('');
+      Ut.Add('set term ; ^');
+    end;
+    Result := TrimRight(Ut.Text);
+  finally
+    for Fase := Low(TFase) to High(TFase) do
+      Faser[Fase].Free;
+    Ut.Free;
+    Gjort.Free;
+  end;
+end;
+
 { ---------------------------------------------------------------- visning }
 
 constructor TSammenligningVisning.Create(AOwner: TComponent);
@@ -1248,6 +1792,16 @@ begin
   FKnapp.SetBounds(X + 544, 5, 110, 26);
   FKnapp.Caption := 'Sammenlign';
   FKnapp.OnClick := @KnappClick;
+  FSkriptKnapp := TButton.Create(Self);
+  FSkriptKnapp.Parent := FTopp;
+  FSkriptKnapp.SetBounds(X + 662, 5, 180, 26);
+  FSkriptKnapp.Caption := 'Skript: gjør B lik A';
+  FSkriptKnapp.Hint := 'Lager et SQL-skript som endrer B så strukturen blir lik A. ' +
+    'Det legges i SQL-vinduet og kjøres ikke.' + LineEnding +
+    'Høyreklikk i listen for skript for bare en del.';
+  FSkriptKnapp.ShowHint := True;
+  FSkriptKnapp.Enabled := False;
+  FSkriptKnapp.OnClick := @SkriptAltClick;
   if L = nil then;
 
   FListe := TTreeView.Create(Self);
@@ -1257,6 +1811,10 @@ begin
   FListe.ReadOnly := True;
   FListe.HideSelection := False;
   FListe.OnChange := @ListeValgt;
+  FListeMeny := TPopupMenu.Create(Self);
+  FListeMeny.Items.Add(NewItem('Skript for det valgte: gjør B lik A', 0, False, True, @SkriptValgtClick, 0, ''));
+  FListeMeny.Items.Add(NewItem('Skript for alt: gjør B lik A', 0, False, True, @SkriptAltClick, 0, ''));
+  FListe.PopupMenu := FListeMeny;
 
   Deler := TSplitter.Create(Self);
   Deler.Parent := Self;
@@ -1338,6 +1896,69 @@ begin
   finally
     FSynker := False;
   end;
+end;
+
+procedure TSammenligningVisning.SamleFunn(Node: TTreeNode; L: TList);
+var
+  N: TTreeNode;
+begin
+  if Node.Data <> nil then
+    L.Add(Node.Data);
+  N := Node.GetFirstChild;
+  while N <> nil do
+  begin
+    SamleFunn(N, L);
+    N := N.GetNextSibling;
+  end;
+end;
+
+procedure TSammenligningVisning.Skript(Node: TTreeNode);
+var
+  L: TList;
+  I, Antall: Integer;
+  Tekst: string;
+begin
+  if FFunn.Count = 0 then
+  begin
+    Melde('Ingen forskjeller å lage skript for');
+    Exit;
+  end;
+  L := TList.Create;
+  try
+    if Node = nil then
+      for I := 0 to FFunn.Count - 1 do
+        L.Add(FFunn[I])
+    else
+      SamleFunn(Node, L);
+    if L.Count = 0 then
+    begin
+      Melde('Det valgte har ingen forskjeller');
+      Exit;
+    end;
+    Tekst := LagSkript(FSkjemaA, FSkjemaB, L, FNavnA, FNavnB, Antall);
+  finally
+    L.Free;
+  end;
+  if Assigned(OnSkript) then
+    OnSkript(Tekst, FNavnB, Antall);
+end;
+
+procedure TSammenligningVisning.LagSkriptFor(Node: TTreeNode);
+begin
+  Skript(Node);
+end;
+
+procedure TSammenligningVisning.SkriptAltClick(Sender: TObject);
+begin
+  Skript(nil);
+end;
+
+procedure TSammenligningVisning.SkriptValgtClick(Sender: TObject);
+begin
+  if FListe.Selected = nil then
+    Melde('Velg noe i listen først')
+  else
+    Skript(FListe.Selected);
 end;
 
 procedure TSammenligningVisning.HoyreResize(Sender: TObject);
@@ -1439,6 +2060,7 @@ begin
   FNavnB := FKomboB.Text;
   FListe.Items.Clear;
   FFunn.Clear;
+  FSkriptKnapp.Enabled := False;
   EdA.Clear;
   EdB.Clear;
   FreeAndNil(FSkjemaA);
@@ -1473,6 +2095,7 @@ begin
     end;
     SammenlignSkjema(FSkjemaA, FSkjemaB, FFunn, Like);
     FyllListe(Like, GetTickCount64 - Start);
+    FSkriptKnapp.Enabled := FFunn.Count > 0;
   finally
     Screen.Cursor := crDefault;
   end;

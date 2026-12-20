@@ -330,6 +330,7 @@ type
     procedure DiagramEndret(Sender: TObject);
     function SammenlignKoble(Indeks: Integer; MaalDb: TIBDatabase): Boolean;
     procedure SammenlignClick(Sender: TObject);
+    procedure SammenlignSkript(const Tekst, NavnB: string; Antall: Integer);
     procedure FyllSammenlign;
     procedure DiagramLesInn(Sender: TObject);
     procedure DiagramFkSql(const Fra, FraFelt, Til, TilFelt: string);
@@ -1638,6 +1639,7 @@ begin
   SammenlignVis.Align := alClient;
   SammenlignVis.OnKoble := SammenlignKoble;
   SammenlignVis.OnMelding := SettStatus;
+  SammenlignVis.OnSkript := SammenlignSkript;
 
   SqlFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(SqlFarge);
@@ -9576,6 +9578,23 @@ begin
   if T.Tegnsett <> '' then
     MaalDb.Params.Add('lc_ctype=' + T.Tegnsett);
   Result := True;
+end;
+
+procedure THovedForm.SammenlignSkript(const Tekst, NavnB: string; Antall: Integer);
+var
+  Hvor: string;
+begin
+  { Skriptet merkes, så F9 kjører bare det, ikke resten av SQL-vinduet. }
+  if Pos('¤', Tekst) = 0 then
+    SettInnForslag('¤' + Tekst + '¤')
+  else
+    SettInnForslag(Tekst);
+  if (Aktiv <> nil) and (Aktiv.Navn = NavnB) and DB.Connected then
+    Hvor := 'Du er koblet til ' + NavnB + ', så F9 kjører det der.'
+  else
+    Hvor := 'Koble til ' + NavnB + ' før du kjører det (F9 kjører det merkede).';
+  SettStatus(Format('Skriptet (%d setninger) er lagt nederst i SQL-vinduet og merket. Ingenting er kjørt. %s',
+    [Antall, Hvor]));
 end;
 
 procedure THovedForm.SammenlignClick(Sender: TObject);

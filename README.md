@@ -62,6 +62,12 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
   Mellomrom og tomme linjer teller ikke, og navn Firebird har laget selv
   (INTEG_…, RDB$…) gir ikke forskjeller. Databasene leses bare, ingenting
   endres.
+  - «Skript: gjør B lik A» lager SQL i riktig rekkefølge: nøkler som må
+    vike fjernes først, så domener, tabeller, felter, nøkler, indekser, views,
+    funksjoner, pakker, prosedyrer og triggere (nye prosedyrer og funksjoner
+    først som tomme utgaver, så de kan kalle hverandre). Høyreklikk i listen
+    for skript for bare en del. Det som bare finnes i B, slettes ikke: det står
+    som kommentarer. Skriptet legges merket i SQL-vinduet og kjøres ikke.
 - Dobbeltklikk på et felt i resultatet viser innholdet som bilde (PNG, JPEG,
   GIF, BMP, TIFF, ICO, også Delphi-bilder med eget hode), tekst (UTF-8 eller
   Windows-1252, med linjebryting) eller hex for binærdata.
