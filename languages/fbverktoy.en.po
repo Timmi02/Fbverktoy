@@ -1,6 +1,111 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: diagram.sdgutsnitttittel
+#, object-pascal-format
+msgid "Utsnitt: %s og naboene"
+msgstr "Excerpt: %s and its neighbours"
+
+#: diagram.sdgzoom
+#, object-pascal-format
+msgid "Zoom %s %%"
+msgstr "Zoom %s %%"
+
+#: diagram.sdgbokseneerplassertautomatiskpanytt
+msgid "Boksene er plassert automatisk på nytt"
+msgstr "The boxes have been arranged automatically again"
+
+#: diagram.sdgutsnittognaboerflytterdubokser
+#, object-pascal-format
+msgid "Utsnitt: %s og %s naboer. Flytter du bokser her, lagres det ikke. Høyreklikk → Vis hele databasen for å gå tilbake."
+msgstr "Excerpt: %s and %s neighbours. Moving boxes here is not saved. Right-click → Show the whole database to go back."
+
+#: diagram.sdgheledatabasen
+msgid "Hele databasen"
+msgstr "The whole database"
+
+#: diagram.sdgklikkpatabellensompekerpa
+#, object-pascal-format
+msgid "Klikk på tabellen som %s.%s peker på. Klikk utenfor en tabell for å avbryte."
+msgstr "Click the table that %s.%s points to. Click outside a table to cancel."
+
+#: diagram.sdggodkjentdentegnesnamedhel
+#, object-pascal-format
+msgid "Godkjent: %s.%s → %s. Den tegnes nå med hel strek."
+msgstr "Approved: %s.%s → %s. It is now drawn with a solid line."
+
+#: diagram.sdgfjernet
+#, object-pascal-format
+msgid "Fjernet: %s.%s → %s"
+msgstr "Removed: %s.%s → %s"
+
+#: diagram.sdgdefjernederelasjoneneertilbake
+msgid "De fjernede relasjonene er tilbake"
+msgstr "The removed relations are back"
+
+#: diagram.sdgrelasjonenerlagttil
+#, object-pascal-format
+msgid "Relasjonen %s.%s → %s er lagt til"
+msgstr "The relation %s.%s → %s has been added"
+
+#: diagram.sdgavbruttingenrelasjonlagttil
+msgid "Avbrutt, ingen relasjon lagt til"
+msgstr "Cancelled, no relation added"
+
+#: diagram.sdgfeltrelasjonerdraforaflytte
+#, object-pascal-format
+msgid "%s: %s felt, %s relasjoner. Dra for å flytte, klikk utenfor for å oppheve."
+msgstr "%s: %s fields, %s relations. Drag to move, click outside to deselect."
+
+#: diagram.sdgfbverktoy
+#, object-pascal-format
+msgid "Fbverktoy - %s"
+msgstr "Fbverktoy - %s"
+
+#: diagram.sdglagrediagrammetsombilde
+msgid "Lagre diagrammet som bilde"
+msgstr "Save the diagram as an image"
+
+#: diagram.sdgpngbildepngpng
+msgid "PNG-bilde (*.png)|*.png"
+msgstr "PNG image (*.png)|*.png"
+
+#: diagram.sdglagrediagrammetsomsvg
+msgid "Lagre diagrammet som SVG"
+msgstr "Save the diagram as SVG"
+
+#: diagram.sdgsvgtegningsvgsvg
+msgid "SVG-tegning (*.svg)|*.svg"
+msgstr "SVG drawing (*.svg)|*.svg"
+
+#: diagram.sdglagrediagrammetsomdxflibrecadautoc
+msgid "Lagre diagrammet som DXF (LibreCAD, AutoCAD)"
+msgstr "Save the diagram as DXF (LibreCAD, AutoCAD)"
+
+#: diagram.sdgdxftegningdxfdxf
+msgid "DXF-tegning (*.dxf)|*.dxf"
+msgstr "DXF drawing (*.dxf)|*.dxf"
+
+#: diagram.sdglagret
+#, object-pascal-format
+msgid "Lagret %s"
+msgstr "Saved %s"
+
+#: diagram.sdgkunneikkelagre
+#, object-pascal-format
+msgid "Kunne ikke lagre: %s"
+msgstr "Could not save: %s"
+
+#: diagram.sdgskrevetutpaettarkteksten
+#, object-pascal-format
+msgid "Skrevet ut på ett ark. Teksten ble %s pt; er det for smått, velg A3 i skriverens egenskaper eller skriv ut et utsnitt."
+msgstr "Printed on one sheet. The text came out at %s pt; if that is too small, choose A3 in the printer properties or print an excerpt."
+
+#: diagram.sdgutskriftenfeilet
+#, object-pascal-format
+msgid "Utskriften feilet: %s"
+msgstr "Printing failed: %s"
+
 #: diagram.sdmvisbare
 #, object-pascal-format
 msgid "Vis bare %s og naboene"
@@ -1845,6 +1950,464 @@ msgstr "Norsk"
 #: om.ssprakengelsk
 msgid "English"
 msgstr "English"
+
+#: profil.sprkildefeil
+#, object-pascal-format
+msgid "Kildekoden kunne ikke leses: %s"
+msgstr "The source code could not be read: %s"
+
+#: profil.sprprofilav
+#, object-pascal-format
+msgid "Profil av: %s"
+msgstr "Profile of: %s"
+
+#: profil.sprkjortpa
+#, object-pascal-format
+msgid "Kjørt på %d ms"
+msgstr "Ran in %d ms"
+
+#: profil.sprenrad
+msgid ", 1 rad hentet"
+msgstr ", 1 row fetched"
+
+#: profil.sprrader
+#, object-pascal-format
+msgid ", %d rader hentet"
+msgstr ", %d rows fetched"
+
+#: profil.sprforklaring
+msgid ". Tiden per linje er med det linjen kaller. Mørkest: de dyreste linjene."
+msgstr ". The time per line includes what the line calls. Darkest: the most expensive lines."
+
+#: profil.sprfeil
+#, object-pascal-format
+msgid "Feil: %s"
+msgstr "Error: %s"
+
+#: profil.sprartpakke
+msgid "Pakke"
+msgstr "Package"
+
+#: profil.sprartprosedyre
+msgid "Prosedyre"
+msgstr "Procedure"
+
+#: profil.sprartfunksjon
+msgid "Funksjon"
+msgstr "Function"
+
+#: profil.sprarttrigger
+msgid "Trigger"
+msgstr "Trigger"
+
+#: profil.sprartsetning
+msgid "Setning"
+msgstr "Statement"
+
+#: profil.sprkjorensetningmedprofilerctrl
+msgid "Kjør en setning med profiler (Ctrl+F9 i SQL-vinduet), så vises målingene her: hvor mange ganger hver linje i prosedyrer, funksjoner og triggere ble kjørt, og hvor lang tid den tok."
+msgstr "Run a statement with the profiler (Ctrl+F9 in the SQL window), and the measurements are shown here: how many times each line in procedures, functions and triggers was run, and how long it took."
+
+#: profil.sprhva
+msgid "Hva"
+msgstr "What"
+
+#: profil.sprnavn
+msgid "Navn"
+msgstr "Name"
+
+#: profil.sprtidms
+msgid "Tid (ms)"
+msgstr "Time (ms)"
+
+#: profil.sprlinje
+msgid "Linje"
+msgstr "Line"
+
+#: profil.sprsporringogtilgangsvei
+msgid "Spørring og tilgangsvei"
+msgstr "Query and access path"
+
+#: profil.sprapnet
+msgid "Åpnet"
+msgstr "Opened"
+
+#: profil.sprhentet
+msgid "Hentet"
+msgstr "Fetched"
+
+#: sammenlign.ssaprimaernokkel
+#, object-pascal-format
+msgid "%s: primærnøkkel (%s)"
+msgstr "%s: primary key (%s)"
+
+#: sammenlign.ssaunik
+#, object-pascal-format
+msgid "%s: unik (%s)"
+msgstr "%s: unique (%s)"
+
+#: sammenlign.ssafremmednokkel
+#, object-pascal-format
+msgid "%s: fremmednøkkel (%s) → %s"
+msgstr "%s: foreign key (%s) → %s"
+
+#: sammenlign.ssaulikeiog
+#, object-pascal-format
+msgid "Ulike i %s og %s"
+msgstr "Different in %s and %s"
+
+#: sammenlign.ssabareia
+#, object-pascal-format
+msgid "Bare i %s (A)"
+msgstr "Only in %s (A)"
+
+#: sammenlign.ssabareib
+#, object-pascal-format
+msgid "Bare i %s (B)"
+msgstr "Only in %s (B)"
+
+#: sammenlign.sskobsnotnullutenstandardverdifeiler
+#, object-pascal-format
+msgid "-- Obs: NOT NULL uten standardverdi feiler hvis %s har rader."
+msgstr "-- Note: NOT NULL without a default value fails if %s has rows."
+
+#: sammenlign.sskerberegnetibaredenene
+#, object-pascal-format
+msgid ""
+"-- %s er beregnet i bare den ene databasen. Det må slettes og legges til på nytt, og innholdet går tapt:\n"
+"%s"
+msgstr ""
+"-- %s is computed in only one of the databases. It must be dropped and added again, and its contents are lost:\n"
+"%s"
+
+#: sammenlign.sskerkortereiaenni
+#, object-pascal-format
+msgid ""
+"-- %s er kortere i A (%s) enn i B (%s). Firebird lar ikke et tekstfelt bli kortere.\n"
+"-- Lag et nytt felt, kopier innholdet (det som er for langt, må kortes), slett det gamle og gi det nye feltet det gamle navnet."
+msgstr ""
+"-- %s is shorter in A (%s) than in B (%s). Firebird does not let a text field become shorter.\n"
+"-- Create a new field, copy the contents (what is too long must be shortened), drop the old one and give the new field the old name."
+
+#: sammenlign.sskobsfeilerhvisertomtnull
+#, object-pascal-format
+msgid "-- Obs: feiler hvis %s er tomt (null) i noen rader."
+msgstr "-- Note: fails if %s is empty (null) in any rows."
+
+#: sammenlign.sskidentitetgeneratedasidentityerulik
+#, object-pascal-format
+msgid "-- %s: identitet (generated … as identity) er ulik."
+msgstr "-- %s: identity (generated … as identity) differs."
+
+#: sammenlign.sskdomeneterkortereiaenn
+#, object-pascal-format
+msgid "-- Domenet %s er kortere i A (%s) enn i B (%s). Firebird lar ikke en teksttype bli kortere."
+msgstr "-- The domain %s is shorter in A (%s) than in B (%s). Firebird does not let a text type become shorter."
+
+#: sammenlign.sskobsfeilerhvisetfeltmed
+#, object-pascal-format
+msgid "-- Obs: feiler hvis et felt med domenet %s er tomt (null) i noen rader."
+msgstr "-- Note: fails if a field with the domain %s is empty (null) in any rows."
+
+#: sammenlign.sskdomenetharuliksorteringcollatedet
+#, object-pascal-format
+msgid "-- Domenet %s har ulik sortering (collate); det kan ikke endres med alter domain."
+msgstr "-- The domain %s has a different collation (collate); it cannot be changed with alter domain."
+
+#: sammenlign.sskerenannenslagstabelli
+#, object-pascal-format
+msgid "-- %s er en annen slags tabell i A (%s) enn i B (%s)."
+msgstr "-- %s is a different kind of table in A (%s) than in B (%s)."
+
+#: sammenlign.sskereneksternfunksjonudfi
+#, object-pascal-format
+msgid ""
+"-- %s er en ekstern funksjon (UDF) i den ene databasen og PSQL i den andre. Prosedyrer og triggere som bruker den, må endres samtidig. A har:\n"
+"%s"
+msgstr ""
+"-- %s is an external function (UDF) in one database and PSQL in the other. Procedures and triggers that use it must be changed at the same time. A has:\n"
+"%s"
+
+#: sammenlign.sskstartverdienerulikdenendresikke
+#, object-pascal-format
+msgid "-- %s: startverdien er ulik. Den endres ikke, siden restart ville satt generatoren tilbake."
+msgstr "-- %s: the start value differs. It is not changed, since restart would set the generator back."
+
+#: sammenlign.sskskriptsomgjorblika
+#, object-pascal-format
+msgid "/* Skript som gjør B lik A, laget av Fbverktoy %s."
+msgstr "/* Script that makes B like A, made by Fbverktoy %s."
+
+#: sammenlign.sskafasit
+#, object-pascal-format
+msgid "   A (fasit):  %s"
+msgstr "   A (reference): %s"
+
+#: sammenlign.sskbendres
+#, object-pascal-format
+msgid "   B (endres): %s"
+msgstr "   B (changed):   %s"
+
+#: sammenlign.sskkjordetmensduerkoblet
+msgid "   Kjør det mens du er koblet til B, og ta sikkerhetskopi av B først."
+msgstr "   Run it while connected to B, and take a backup of B first."
+
+#: sammenlign.sskdetsombarefinnesib
+msgid "   Det som bare finnes i B, slettes ikke: drop-setningene står som kommentarer."
+msgstr "   What exists only in B is not dropped: the drop statements are comments."
+
+#: sammenlign.ssksetningersomkanfeilepagrunn
+msgid "   Setninger som kan feile på grunn av data i B, har en merknad (-- Obs). */"
+msgstr "   Statements that may fail because of data in B have a note (-- Note). */"
+
+#: sammenlign.ssanokler
+#, object-pascal-format
+msgid "Nøkler: %s"
+msgstr "Keys: %s"
+
+#: sammenlign.ssasjekker
+#, object-pascal-format
+msgid "Sjekker: %s"
+msgstr "Checks: %s"
+
+#: sammenlign.ssaindekser
+#, object-pascal-format
+msgid "Indekser: %s"
+msgstr "Indexes: %s"
+
+#: sammenlign.ssaprosedyrer
+#, object-pascal-format
+msgid "Prosedyrer: %s"
+msgstr "Procedures: %s"
+
+#: sammenlign.ssafunksjoner
+#, object-pascal-format
+msgid "Funksjoner: %s"
+msgstr "Functions: %s"
+
+#: sammenlign.ssapakker
+#, object-pascal-format
+msgid "Pakker: %s"
+msgstr "Packages: %s"
+
+#: sammenlign.ssatriggere
+#, object-pascal-format
+msgid "Triggere: %s"
+msgstr "Triggers: %s"
+
+#: sammenlign.ssageneratorer
+#, object-pascal-format
+msgid "Generatorer: %s"
+msgstr "Generators: %s"
+
+#: sammenlign.ssaunntak
+#, object-pascal-format
+msgid "Unntak: %s"
+msgstr "Exceptions: %s"
+
+#: sammenlign.ssadomener
+#, object-pascal-format
+msgid "Domener: %s"
+msgstr "Domains: %s"
+
+#: sammenlign.ssabyttaogb
+msgid "Bytt A og B"
+msgstr "Swap A and B"
+
+#: sammenlign.ssasammenlign
+msgid "Sammenlign"
+msgstr "Compare"
+
+#: sammenlign.ssaskriptgjorblika
+msgid "Skript: gjør B lik A"
+msgstr "Script: make B like A"
+
+#: sammenlign.ssalageretsqlskriptsomendrer
+msgid ""
+"Lager et SQL-skript som endrer B så strukturen blir lik A. Det legges i SQL-vinduet og kjøres ikke.\n"
+"Høyreklikk i listen for skript for bare en del."
+msgstr ""
+"Makes an SQL script that changes B so the structure becomes like A. It is put in the SQL window and not run.\n"
+"Right-click in the list for a script for only a part."
+
+#: sammenlign.ssaingenforskjelleralageskriptfor
+msgid "Ingen forskjeller å lage skript for"
+msgstr "No differences to make a script for"
+
+#: sammenlign.ssadetvalgteharingenforskjeller
+msgid "Det valgte har ingen forskjeller"
+msgstr "The selection has no differences"
+
+#: sammenlign.ssavelgnoeilistenforst
+msgid "Velg noe i listen først"
+msgstr "Select something in the list first"
+
+#: sammenlign.ssavelgtodatabaseraogb
+msgid "Velg to databaser, A og B"
+msgstr "Choose two databases, A and B"
+
+#: sammenlign.ssaaogbersammetilkobling
+msgid "A og B er samme tilkobling"
+msgstr "A and B are the same connection"
+
+#: sammenlign.ssaleser
+#, object-pascal-format
+msgid "Leser %s …"
+msgstr "Reading %s …"
+
+#: sammenlign.ssaavbrutt
+msgid "Avbrutt"
+msgstr "Cancelled"
+
+#: sammenlign.ssakunneikkelese
+#, object-pascal-format
+msgid "Kunne ikke lese: %s"
+msgstr "Could not read: %s"
+
+#: sammenlign.ssafeil
+#, object-pascal-format
+msgid "Feil: %s"
+msgstr "Error: %s"
+
+#: sammenlign.ssaingenforskjelleristrukturenlikeobj
+#, object-pascal-format
+msgid "Ingen forskjeller i strukturen (%s like objekter)"
+msgstr "No differences in the structure (%s equal objects)"
+
+#: sammenlign.ssaikkelesti
+#, object-pascal-format
+msgid "Ikke lest i %s: %s"
+msgstr "Not read in %s: %s"
+
+#: sammenlign.ssamotulikebareiabare
+#, object-pascal-format
+msgid "%s mot %s: %d ulike, %d bare i A, %d bare i B, %d like. Lest og sammenlignet på %.1f s."
+msgstr "%s against %s: %d different, %d only in A, %d only in B, %d equal. Read and compared in %.1f s."
+
+#: sammenlign.ssafinnesikkei
+#, object-pascal-format
+msgid "-- finnes ikke i %s"
+msgstr "-- does not exist in %s"
+
+#: sammenlign.sarttabell
+msgid "Tabeller"
+msgstr "Tables"
+
+#: sammenlign.sartfelt
+msgid "Felter"
+msgstr "Fields"
+
+#: sammenlign.sartnokkel
+msgid "Nøkler"
+msgstr "Keys"
+
+#: sammenlign.sartsjekk
+msgid "Sjekker"
+msgstr "Checks"
+
+#: sammenlign.sartindeks
+msgid "Indekser"
+msgstr "Indexes"
+
+#: sammenlign.sartview
+msgid "Views"
+msgstr "Views"
+
+#: sammenlign.sartprosedyre
+msgid "Prosedyrer"
+msgstr "Procedures"
+
+#: sammenlign.sartfunksjon
+msgid "Funksjoner"
+msgstr "Functions"
+
+#: sammenlign.sartpakke
+msgid "Pakker"
+msgstr "Packages"
+
+#: sammenlign.sarttrigger
+msgid "Triggere"
+msgstr "Triggers"
+
+#: sammenlign.sartgenerator
+msgid "Generatorer"
+msgstr "Generators"
+
+#: sammenlign.sartunntak
+msgid "Unntak"
+msgstr "Exceptions"
+
+#: sammenlign.sartdomene
+msgid "Domener"
+msgstr "Domains"
+
+#: sammenlign.sfasebareb
+msgid "Finnes bare i B. Slettes ikke av seg selv: fjern -- foran det du vil slette."
+msgstr "Exists only in B. Not dropped automatically: remove -- in front of what you want to drop."
+
+#: sammenlign.sfasedropfk
+msgid "Fremmednøkler som endres eller må vike: fjernes først"
+msgstr "Foreign keys that change or must give way: dropped first"
+
+#: sammenlign.sfasedropandre
+msgid "Nøkler, sjekker og indekser som endres: fjernes først"
+msgstr "Keys, checks and indexes that change: dropped first"
+
+#: sammenlign.sfasegrunn
+msgid "Domener, unntak, generatorer og eksterne funksjoner"
+msgstr "Domains, exceptions, generators and external functions"
+
+#: sammenlign.sfasetabell
+msgid "Nye tabeller"
+msgstr "New tables"
+
+#: sammenlign.sfasefelt
+msgid "Felter: nye og endrede"
+msgstr "Fields: new and changed"
+
+#: sammenlign.sfasenokkel
+msgid "Primærnøkler, unike nøkler og sjekker"
+msgstr "Primary keys, unique keys and checks"
+
+#: sammenlign.sfasefk
+msgid "Fremmednøkler"
+msgstr "Foreign keys"
+
+#: sammenlign.sfaseindeks
+msgid "Indekser"
+msgstr "Indexes"
+
+#: sammenlign.sfasestubb
+msgid "Tomme utgaver av nye prosedyrer og funksjoner, så alt de kaller finnes"
+msgstr "Empty versions of new procedures and functions, so everything they call exists"
+
+#: sammenlign.sfaseview
+msgid "Views"
+msgstr "Views"
+
+#: sammenlign.sfasefunk
+msgid "Funksjoner"
+msgstr "Functions"
+
+#: sammenlign.sfasepakkehode
+msgid "Pakker"
+msgstr "Packages"
+
+#: sammenlign.sfasepros
+msgid "Prosedyrer"
+msgstr "Procedures"
+
+#: sammenlign.sfasepakkekropp
+msgid "Pakkekropper"
+msgstr "Package bodies"
+
+#: sammenlign.sfasetrigger
+msgid "Triggere"
+msgstr "Triggers"
+
+#: sammenlign.sfasemanuelt
+msgid "Må gjøres for hånd"
+msgstr "Must be done by hand"
 
 #: sammenlign.ssmskriptfordetvalgtegjorblika
 msgid "Skript for det valgte: gjør B lik A"

@@ -232,6 +232,30 @@ type
 implementation
 
 resourcestring
+  sDGUtsnittTittel = 'Utsnitt: %s og naboene';
+  { -- meldinger og dialoger -- }
+  sDGZoom = 'Zoom %s %%';
+  sDGBokseneErPlassertAutomatiskPaNytt = 'Boksene er plassert automatisk på nytt';
+  sDGUtsnittOgNaboerFlytterDuBokser = 'Utsnitt: %s og %s naboer. Flytter du bokser her, lagres det ikke. Høyreklikk → Vis hele databasen for å gå tilbake.';
+  sDGHeleDatabasen = 'Hele databasen';
+  sDGKlikkPaTabellenSomPekerPa = 'Klikk på tabellen som %s.%s peker på. Klikk utenfor en tabell for å avbryte.';
+  sDGGodkjentDenTegnesNaMedHel = 'Godkjent: %s.%s → %s. Den tegnes nå med hel strek.';
+  sDGFjernet = 'Fjernet: %s.%s → %s';
+  sDGDeFjernedeRelasjoneneErTilbake = 'De fjernede relasjonene er tilbake';
+  sDGRelasjonenErLagtTil = 'Relasjonen %s.%s → %s er lagt til';
+  sDGAvbruttIngenRelasjonLagtTil = 'Avbrutt, ingen relasjon lagt til';
+  sDGFeltRelasjonerDraForAFlytte = '%s: %s felt, %s relasjoner. Dra for å flytte, klikk utenfor for å oppheve.';
+  sDGFbverktoy = 'Fbverktoy - %s';
+  sDGLagreDiagrammetSomBilde = 'Lagre diagrammet som bilde';
+  sDGPNGBildePngPng = 'PNG-bilde (*.png)|*.png';
+  sDGLagreDiagrammetSomSVG = 'Lagre diagrammet som SVG';
+  sDGSVGTegningSvgSvg = 'SVG-tegning (*.svg)|*.svg';
+  sDGLagreDiagrammetSomDXFLibreCADAutoC = 'Lagre diagrammet som DXF (LibreCAD, AutoCAD)';
+  sDGDXFTegningDxfDxf = 'DXF-tegning (*.dxf)|*.dxf';
+  sDGLagret = 'Lagret %s';
+  sDGKunneIkkeLagre = 'Kunne ikke lagre: %s';
+  sDGSkrevetUtPaEttArkTeksten = 'Skrevet ut på ett ark. Teksten ble %s pt; er det for smått, velg A3 i skriverens egenskaper eller skriv ut et utsnitt.';
+  sDGUtskriftenFeilet = 'Utskriften feilet: %s';
   { -- menyer og faner -- }
   sDMVisBare = 'Vis bare %s og naboene';
   sDMLeggTilRelasjon = 'Legg til relasjon fra %s …';
@@ -1379,7 +1403,7 @@ begin
   SettZoom(Z);
   HorzScrollBar.Position := Round(MX * FZoom) - P.X;
   VertScrollBar.Position := Round(MY * FZoom) - P.Y;
-  Melde('Zoom ' + IntToStr(Round(FZoom * 100)) + ' %');
+  Melde(Format(sDGZoom, [IntToStr(Round(FZoom * 100))]));
 end;
 
 procedure TDiagramVisning.TilpassVindu;
@@ -1392,7 +1416,7 @@ begin
   SettZoom(Min(Min((ClientWidth - 4) / B, (ClientHeight - 4) / H), 1));
   HorzScrollBar.Position := 0;
   VertScrollBar.Position := 0;
-  Melde('Zoom ' + IntToStr(Round(FZoom * 100)) + ' %');
+  Melde(Format(sDGZoom, [IntToStr(Round(FZoom * 100))]));
 end;
 
 procedure TDiagramVisning.TilpassClick(Sender: TObject);
@@ -1410,7 +1434,7 @@ begin
   Diagram.Plasser;
   Tilpass;
   Endret;
-  Melde('Boksene er plassert automatisk på nytt');
+  Melde(sDGBokseneErPlassertAutomatiskPaNytt);
 end;
 
 procedure TDiagramVisning.Endret;
@@ -1432,15 +1456,14 @@ begin
   for I := 0 to Diagram.Tabeller.Count - 1 do
     if Diagram.Tabell(I).Synlig then
       Inc(N);
-  Melde('Utsnitt: ' + Navn + ' og ' + IntToStr(N - 1) + ' naboer. Flytter du bokser her, ' +
-    'lagres det ikke. Høyreklikk → Vis hele databasen for å gå tilbake.');
+  Melde(Format(sDGUtsnittOgNaboerFlytterDuBokser, [Navn, IntToStr(N - 1)]));
 end;
 
 procedure TDiagramVisning.VisHele;
 begin
   Diagram.VisHele;
   TilpassVindu;
-  Melde('Hele databasen');
+  Melde(sDGHeleDatabasen);
 end;
 
 procedure TDiagramVisning.UtsnittClick(Sender: TObject);
@@ -1461,8 +1484,7 @@ begin
   FKobleTab := FMenyTab;
   FKobleFelt := FMenyFelt;
   FBoks.Cursor := crCross;
-  Melde('Klikk på tabellen som ' + FKobleTab.Navn + '.' + FKobleFelt +
-    ' peker på. Klikk utenfor en tabell for å avbryte.');
+  Melde(Format(sDGKlikkPaTabellenSomPekerPa, [FKobleTab.Navn, FKobleFelt]));
 end;
 
 procedure TDiagramVisning.GodkjennClick(Sender: TObject);
@@ -1473,8 +1495,7 @@ begin
   FMenyRel.Bekreftet := True;
   if Diagram.Godkjent.IndexOf(FMenyRel.Nokkel) < 0 then
     Diagram.Godkjent.Add(FMenyRel.Nokkel);
-  Melde('Godkjent: ' + FMenyRel.Fra.Navn + '.' + FMenyRel.FraFelt + ' → ' + FMenyRel.Til.Navn +
-    '. Den tegnes nå med hel strek.');
+  Melde(Format(sDGGodkjentDenTegnesNaMedHel, [FMenyRel.Fra.Navn, FMenyRel.FraFelt, FMenyRel.Til.Navn]));
   FBoks.Invalidate;
   Endret;
 end;
@@ -1496,7 +1517,7 @@ begin
     Diagram.Godkjent.Delete(I);
   if (not FMenyRel.Manuell) and (Diagram.Fjernet.IndexOf(K) < 0) then
     Diagram.Fjernet.Add(K);
-  Melde('Fjernet: ' + FMenyRel.Fra.Navn + '.' + FMenyRel.FraFelt + ' → ' + FMenyRel.Til.Navn);
+  Melde(Format(sDGFjernet, [FMenyRel.Fra.Navn, FMenyRel.FraFelt, FMenyRel.Til.Navn]));
   Diagram.Relasjoner.Remove(FMenyRel);
   FMenyRel := nil;
   Diagram.MerkFK;
@@ -1518,7 +1539,7 @@ begin
   Endret;
   if Assigned(OnLesInn) then
     OnLesInn(Self);
-  Melde('De fjernede relasjonene er tilbake');
+  Melde(sDGDeFjernedeRelasjoneneErTilbake);
 end;
 
 procedure TDiagramVisning.ByggMeny(X, Y: Integer);
@@ -1765,11 +1786,11 @@ begin
         Diagram.Fjernet.Delete(I);
       Diagram.LeggTilRel(FKobleTab, FKobleFelt, FDra);
       Diagram.MerkFK;
-      Melde('Relasjonen ' + FKobleTab.Navn + '.' + FKobleFelt + ' → ' + FDra.Navn + ' er lagt til');
+      Melde(Format(sDGRelasjonenErLagtTil, [FKobleTab.Navn, FKobleFelt, FDra.Navn]));
       Endret;
     end
     else
-      Melde('Avbrutt, ingen relasjon lagt til');
+      Melde(sDGAvbruttIngenRelasjonLagtTil);
     FKobleTab := nil;
     FDra := nil;
     FBoks.Cursor := crDefault;
@@ -1786,8 +1807,7 @@ begin
       for I := 0 to Diagram.Relasjoner.Count - 1 do
         if (Diagram.Rel(I).Fra = FValgt) or (Diagram.Rel(I).Til = FValgt) then
           Inc(N);
-      Melde(FValgt.Navn + ': ' + IntToStr(FValgt.Felter.Count) + ' felt, ' + IntToStr(N) +
-        ' relasjoner. Dra for å flytte, klikk utenfor for å oppheve.');
+      Melde(Format(sDGFeltRelasjonerDraForAFlytte, [FValgt.Navn, IntToStr(FValgt.Felter.Count), IntToStr(N)]));
     end
     else
       FValgt := nil;
@@ -2373,7 +2393,7 @@ begin
   Diagram.Grenser(B, H);
   ForrigeValgt := FValgt;
   FValgt := nil;
-  Printer.Title := 'Fbverktoy - ' + Tittel;
+  Printer.Title := Format(sDGFbverktoy, [Tittel]);
   Printer.BeginDoc;
   try
     C := Printer.Canvas;
@@ -2409,7 +2429,7 @@ var
 begin
   SjekkPekere;
   if Diagram.Utsnitt <> '' then
-    F.Tekst(Marg, 12, 'Utsnitt: ' + Diagram.Utsnitt + ' og naboene', True, $808080, False, 'TITTEL');
+    F.Tekst(Marg, 12, Format(sDGUtsnittTittel, [Diagram.Utsnitt]), True, $808080, False, 'TITTEL');
   { Strekene til den valgte boksen tegnes sist, så de ligger øverst. }
   for I := 0 to Diagram.Relasjoner.Count - 1 do
     if Diagram.Vises(Diagram.Rel(I)) and
@@ -2436,20 +2456,20 @@ begin
     case Hva of
       1:
         begin
-          Dialog.Title := 'Lagre diagrammet som bilde';
-          Dialog.Filter := 'PNG-bilde (*.png)|*.png';
+          Dialog.Title := sDGLagreDiagrammetSomBilde;
+          Dialog.Filter := sDGPNGBildePngPng;
           Dialog.DefaultExt := 'png';
         end;
       2:
         begin
-          Dialog.Title := 'Lagre diagrammet som SVG';
-          Dialog.Filter := 'SVG-tegning (*.svg)|*.svg';
+          Dialog.Title := sDGLagreDiagrammetSomSVG;
+          Dialog.Filter := sDGSVGTegningSvgSvg;
           Dialog.DefaultExt := 'svg';
         end;
     else
       begin
-        Dialog.Title := 'Lagre diagrammet som DXF (LibreCAD, AutoCAD)';
-        Dialog.Filter := 'DXF-tegning (*.dxf)|*.dxf';
+        Dialog.Title := sDGLagreDiagrammetSomDXFLibreCADAutoC;
+        Dialog.Filter := sDGDXFTegningDxfDxf;
         Dialog.DefaultExt := 'dxf';
       end;
     end;
@@ -2468,10 +2488,10 @@ begin
       else
         LagreDxf(Dialog.FileName);
       end;
-      Melde('Lagret ' + Dialog.FileName);
+      Melde(Format(sDGLagret, [Dialog.FileName]));
     except
       on E: Exception do
-        Melde('Kunne ikke lagre: ' + E.Message);
+        Melde(Format(sDGKunneIkkeLagre, [E.Message]));
     end;
   finally
     Dialog.Free;
@@ -2502,11 +2522,10 @@ begin
   end;
   try
     Pt := SkrivUtNa(Grunnnavn);
-    Melde('Skrevet ut på ett ark. Teksten ble ' + Pt + ' pt; er det for smått, velg A3 i ' +
-      'skriverens egenskaper eller skriv ut et utsnitt.');
+    Melde(Format(sDGSkrevetUtPaEttArkTeksten, [Pt]));
   except
     on E: Exception do
-      Melde('Utskriften feilet: ' + E.Message);
+      Melde(Format(sDGUtskriftenFeilet, [E.Message]));
   end;
 end;
 

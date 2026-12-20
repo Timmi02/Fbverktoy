@@ -1,6 +1,111 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: diagram.sdgutsnitttittel
+#, object-pascal-format
+msgid "Utsnitt: %s og naboene"
+msgstr ""
+
+#: diagram.sdgzoom
+#, object-pascal-format
+msgid "Zoom %s %%"
+msgstr ""
+
+#: diagram.sdgbokseneerplassertautomatiskpanytt
+msgid "Boksene er plassert automatisk på nytt"
+msgstr ""
+
+#: diagram.sdgutsnittognaboerflytterdubokser
+#, object-pascal-format
+msgid "Utsnitt: %s og %s naboer. Flytter du bokser her, lagres det ikke. Høyreklikk → Vis hele databasen for å gå tilbake."
+msgstr ""
+
+#: diagram.sdgheledatabasen
+msgid "Hele databasen"
+msgstr ""
+
+#: diagram.sdgklikkpatabellensompekerpa
+#, object-pascal-format
+msgid "Klikk på tabellen som %s.%s peker på. Klikk utenfor en tabell for å avbryte."
+msgstr ""
+
+#: diagram.sdggodkjentdentegnesnamedhel
+#, object-pascal-format
+msgid "Godkjent: %s.%s → %s. Den tegnes nå med hel strek."
+msgstr ""
+
+#: diagram.sdgfjernet
+#, object-pascal-format
+msgid "Fjernet: %s.%s → %s"
+msgstr ""
+
+#: diagram.sdgdefjernederelasjoneneertilbake
+msgid "De fjernede relasjonene er tilbake"
+msgstr ""
+
+#: diagram.sdgrelasjonenerlagttil
+#, object-pascal-format
+msgid "Relasjonen %s.%s → %s er lagt til"
+msgstr ""
+
+#: diagram.sdgavbruttingenrelasjonlagttil
+msgid "Avbrutt, ingen relasjon lagt til"
+msgstr ""
+
+#: diagram.sdgfeltrelasjonerdraforaflytte
+#, object-pascal-format
+msgid "%s: %s felt, %s relasjoner. Dra for å flytte, klikk utenfor for å oppheve."
+msgstr ""
+
+#: diagram.sdgfbverktoy
+#, object-pascal-format
+msgid "Fbverktoy - %s"
+msgstr ""
+
+#: diagram.sdglagrediagrammetsombilde
+msgid "Lagre diagrammet som bilde"
+msgstr ""
+
+#: diagram.sdgpngbildepngpng
+msgid "PNG-bilde (*.png)|*.png"
+msgstr ""
+
+#: diagram.sdglagrediagrammetsomsvg
+msgid "Lagre diagrammet som SVG"
+msgstr ""
+
+#: diagram.sdgsvgtegningsvgsvg
+msgid "SVG-tegning (*.svg)|*.svg"
+msgstr ""
+
+#: diagram.sdglagrediagrammetsomdxflibrecadautoc
+msgid "Lagre diagrammet som DXF (LibreCAD, AutoCAD)"
+msgstr ""
+
+#: diagram.sdgdxftegningdxfdxf
+msgid "DXF-tegning (*.dxf)|*.dxf"
+msgstr ""
+
+#: diagram.sdglagret
+#, object-pascal-format
+msgid "Lagret %s"
+msgstr ""
+
+#: diagram.sdgkunneikkelagre
+#, object-pascal-format
+msgid "Kunne ikke lagre: %s"
+msgstr ""
+
+#: diagram.sdgskrevetutpaettarkteksten
+#, object-pascal-format
+msgid "Skrevet ut på ett ark. Teksten ble %s pt; er det for smått, velg A3 i skriverens egenskaper eller skriv ut et utsnitt."
+msgstr ""
+
+#: diagram.sdgutskriftenfeilet
+#, object-pascal-format
+msgid "Utskriften feilet: %s"
+msgstr ""
+
 #: diagram.sdmvisbare
 #, object-pascal-format
 msgid "Vis bare %s og naboene"
@@ -1768,6 +1873,456 @@ msgstr ""
 
 #: om.ssprakengelsk
 msgid "English"
+msgstr ""
+
+#: profil.sprkildefeil
+#, object-pascal-format
+msgid "Kildekoden kunne ikke leses: %s"
+msgstr ""
+
+#: profil.sprprofilav
+#, object-pascal-format
+msgid "Profil av: %s"
+msgstr ""
+
+#: profil.sprkjortpa
+#, object-pascal-format
+msgid "Kjørt på %d ms"
+msgstr ""
+
+#: profil.sprenrad
+msgid ", 1 rad hentet"
+msgstr ""
+
+#: profil.sprrader
+#, object-pascal-format
+msgid ", %d rader hentet"
+msgstr ""
+
+#: profil.sprforklaring
+msgid ". Tiden per linje er med det linjen kaller. Mørkest: de dyreste linjene."
+msgstr ""
+
+#: profil.sprfeil
+#, object-pascal-format
+msgid "Feil: %s"
+msgstr ""
+
+#: profil.sprartpakke
+msgid "Pakke"
+msgstr ""
+
+#: profil.sprartprosedyre
+msgid "Prosedyre"
+msgstr ""
+
+#: profil.sprartfunksjon
+msgid "Funksjon"
+msgstr ""
+
+#: profil.sprarttrigger
+msgid "Trigger"
+msgstr ""
+
+#: profil.sprartsetning
+msgid "Setning"
+msgstr ""
+
+#: profil.sprkjorensetningmedprofilerctrl
+msgid "Kjør en setning med profiler (Ctrl+F9 i SQL-vinduet), så vises målingene her: hvor mange ganger hver linje i prosedyrer, funksjoner og triggere ble kjørt, og hvor lang tid den tok."
+msgstr ""
+
+#: profil.sprhva
+msgid "Hva"
+msgstr ""
+
+#: profil.sprnavn
+msgid "Navn"
+msgstr ""
+
+#: profil.sprtidms
+msgid "Tid (ms)"
+msgstr ""
+
+#: profil.sprlinje
+msgid "Linje"
+msgstr ""
+
+#: profil.sprsporringogtilgangsvei
+msgid "Spørring og tilgangsvei"
+msgstr ""
+
+#: profil.sprapnet
+msgid "Åpnet"
+msgstr ""
+
+#: profil.sprhentet
+msgid "Hentet"
+msgstr ""
+
+#: sammenlign.ssaprimaernokkel
+#, object-pascal-format
+msgid "%s: primærnøkkel (%s)"
+msgstr ""
+
+#: sammenlign.ssaunik
+#, object-pascal-format
+msgid "%s: unik (%s)"
+msgstr ""
+
+#: sammenlign.ssafremmednokkel
+#, object-pascal-format
+msgid "%s: fremmednøkkel (%s) → %s"
+msgstr ""
+
+#: sammenlign.ssaulikeiog
+#, object-pascal-format
+msgid "Ulike i %s og %s"
+msgstr ""
+
+#: sammenlign.ssabareia
+#, object-pascal-format
+msgid "Bare i %s (A)"
+msgstr ""
+
+#: sammenlign.ssabareib
+#, object-pascal-format
+msgid "Bare i %s (B)"
+msgstr ""
+
+#: sammenlign.sskobsnotnullutenstandardverdifeiler
+#, object-pascal-format
+msgid "-- Obs: NOT NULL uten standardverdi feiler hvis %s har rader."
+msgstr ""
+
+#: sammenlign.sskerberegnetibaredenene
+#, object-pascal-format
+msgid ""
+"-- %s er beregnet i bare den ene databasen. Det må slettes og legges til på nytt, og innholdet går tapt:\n"
+"%s"
+msgstr ""
+
+#: sammenlign.sskerkortereiaenni
+#, object-pascal-format
+msgid ""
+"-- %s er kortere i A (%s) enn i B (%s). Firebird lar ikke et tekstfelt bli kortere.\n"
+"-- Lag et nytt felt, kopier innholdet (det som er for langt, må kortes), slett det gamle og gi det nye feltet det gamle navnet."
+msgstr ""
+
+#: sammenlign.sskobsfeilerhvisertomtnull
+#, object-pascal-format
+msgid "-- Obs: feiler hvis %s er tomt (null) i noen rader."
+msgstr ""
+
+#: sammenlign.sskidentitetgeneratedasidentityerulik
+#, object-pascal-format
+msgid "-- %s: identitet (generated … as identity) er ulik."
+msgstr ""
+
+#: sammenlign.sskdomeneterkortereiaenn
+#, object-pascal-format
+msgid "-- Domenet %s er kortere i A (%s) enn i B (%s). Firebird lar ikke en teksttype bli kortere."
+msgstr ""
+
+#: sammenlign.sskobsfeilerhvisetfeltmed
+#, object-pascal-format
+msgid "-- Obs: feiler hvis et felt med domenet %s er tomt (null) i noen rader."
+msgstr ""
+
+#: sammenlign.sskdomenetharuliksorteringcollatedet
+#, object-pascal-format
+msgid "-- Domenet %s har ulik sortering (collate); det kan ikke endres med alter domain."
+msgstr ""
+
+#: sammenlign.sskerenannenslagstabelli
+#, object-pascal-format
+msgid "-- %s er en annen slags tabell i A (%s) enn i B (%s)."
+msgstr ""
+
+#: sammenlign.sskereneksternfunksjonudfi
+#, object-pascal-format
+msgid ""
+"-- %s er en ekstern funksjon (UDF) i den ene databasen og PSQL i den andre. Prosedyrer og triggere som bruker den, må endres samtidig. A har:\n"
+"%s"
+msgstr ""
+
+#: sammenlign.sskstartverdienerulikdenendresikke
+#, object-pascal-format
+msgid "-- %s: startverdien er ulik. Den endres ikke, siden restart ville satt generatoren tilbake."
+msgstr ""
+
+#: sammenlign.sskskriptsomgjorblika
+#, object-pascal-format
+msgid "/* Skript som gjør B lik A, laget av Fbverktoy %s."
+msgstr ""
+
+#: sammenlign.sskafasit
+#, object-pascal-format
+msgid "   A (fasit):  %s"
+msgstr ""
+
+#: sammenlign.sskbendres
+#, object-pascal-format
+msgid "   B (endres): %s"
+msgstr ""
+
+#: sammenlign.sskkjordetmensduerkoblet
+msgid "   Kjør det mens du er koblet til B, og ta sikkerhetskopi av B først."
+msgstr ""
+
+#: sammenlign.sskdetsombarefinnesib
+msgid "   Det som bare finnes i B, slettes ikke: drop-setningene står som kommentarer."
+msgstr ""
+
+#: sammenlign.ssksetningersomkanfeilepagrunn
+msgid "   Setninger som kan feile på grunn av data i B, har en merknad (-- Obs). */"
+msgstr ""
+
+#: sammenlign.ssanokler
+#, object-pascal-format
+msgid "Nøkler: %s"
+msgstr ""
+
+#: sammenlign.ssasjekker
+#, object-pascal-format
+msgid "Sjekker: %s"
+msgstr ""
+
+#: sammenlign.ssaindekser
+#, object-pascal-format
+msgid "Indekser: %s"
+msgstr ""
+
+#: sammenlign.ssaprosedyrer
+#, object-pascal-format
+msgid "Prosedyrer: %s"
+msgstr ""
+
+#: sammenlign.ssafunksjoner
+#, object-pascal-format
+msgid "Funksjoner: %s"
+msgstr ""
+
+#: sammenlign.ssapakker
+#, object-pascal-format
+msgid "Pakker: %s"
+msgstr ""
+
+#: sammenlign.ssatriggere
+#, object-pascal-format
+msgid "Triggere: %s"
+msgstr ""
+
+#: sammenlign.ssageneratorer
+#, object-pascal-format
+msgid "Generatorer: %s"
+msgstr ""
+
+#: sammenlign.ssaunntak
+#, object-pascal-format
+msgid "Unntak: %s"
+msgstr ""
+
+#: sammenlign.ssadomener
+#, object-pascal-format
+msgid "Domener: %s"
+msgstr ""
+
+#: sammenlign.ssabyttaogb
+msgid "Bytt A og B"
+msgstr ""
+
+#: sammenlign.ssasammenlign
+msgid "Sammenlign"
+msgstr ""
+
+#: sammenlign.ssaskriptgjorblika
+msgid "Skript: gjør B lik A"
+msgstr ""
+
+#: sammenlign.ssalageretsqlskriptsomendrer
+msgid ""
+"Lager et SQL-skript som endrer B så strukturen blir lik A. Det legges i SQL-vinduet og kjøres ikke.\n"
+"Høyreklikk i listen for skript for bare en del."
+msgstr ""
+
+#: sammenlign.ssaingenforskjelleralageskriptfor
+msgid "Ingen forskjeller å lage skript for"
+msgstr ""
+
+#: sammenlign.ssadetvalgteharingenforskjeller
+msgid "Det valgte har ingen forskjeller"
+msgstr ""
+
+#: sammenlign.ssavelgnoeilistenforst
+msgid "Velg noe i listen først"
+msgstr ""
+
+#: sammenlign.ssavelgtodatabaseraogb
+msgid "Velg to databaser, A og B"
+msgstr ""
+
+#: sammenlign.ssaaogbersammetilkobling
+msgid "A og B er samme tilkobling"
+msgstr ""
+
+#: sammenlign.ssaleser
+#, object-pascal-format
+msgid "Leser %s …"
+msgstr ""
+
+#: sammenlign.ssaavbrutt
+msgid "Avbrutt"
+msgstr ""
+
+#: sammenlign.ssakunneikkelese
+#, object-pascal-format
+msgid "Kunne ikke lese: %s"
+msgstr ""
+
+#: sammenlign.ssafeil
+#, object-pascal-format
+msgid "Feil: %s"
+msgstr ""
+
+#: sammenlign.ssaingenforskjelleristrukturenlikeobj
+#, object-pascal-format
+msgid "Ingen forskjeller i strukturen (%s like objekter)"
+msgstr ""
+
+#: sammenlign.ssaikkelesti
+#, object-pascal-format
+msgid "Ikke lest i %s: %s"
+msgstr ""
+
+#: sammenlign.ssamotulikebareiabare
+#, object-pascal-format
+msgid "%s mot %s: %d ulike, %d bare i A, %d bare i B, %d like. Lest og sammenlignet på %.1f s."
+msgstr ""
+
+#: sammenlign.ssafinnesikkei
+#, object-pascal-format
+msgid "-- finnes ikke i %s"
+msgstr ""
+
+#: sammenlign.sarttabell
+msgid "Tabeller"
+msgstr ""
+
+#: sammenlign.sartfelt
+msgid "Felter"
+msgstr ""
+
+#: sammenlign.sartnokkel
+msgid "Nøkler"
+msgstr ""
+
+#: sammenlign.sartsjekk
+msgid "Sjekker"
+msgstr ""
+
+#: sammenlign.sartindeks
+msgid "Indekser"
+msgstr ""
+
+#: sammenlign.sartview
+msgid "Views"
+msgstr ""
+
+#: sammenlign.sartprosedyre
+msgid "Prosedyrer"
+msgstr ""
+
+#: sammenlign.sartfunksjon
+msgid "Funksjoner"
+msgstr ""
+
+#: sammenlign.sartpakke
+msgid "Pakker"
+msgstr ""
+
+#: sammenlign.sarttrigger
+msgid "Triggere"
+msgstr ""
+
+#: sammenlign.sartgenerator
+msgid "Generatorer"
+msgstr ""
+
+#: sammenlign.sartunntak
+msgid "Unntak"
+msgstr ""
+
+#: sammenlign.sartdomene
+msgid "Domener"
+msgstr ""
+
+#: sammenlign.sfasebareb
+msgid "Finnes bare i B. Slettes ikke av seg selv: fjern -- foran det du vil slette."
+msgstr ""
+
+#: sammenlign.sfasedropfk
+msgid "Fremmednøkler som endres eller må vike: fjernes først"
+msgstr ""
+
+#: sammenlign.sfasedropandre
+msgid "Nøkler, sjekker og indekser som endres: fjernes først"
+msgstr ""
+
+#: sammenlign.sfasegrunn
+msgid "Domener, unntak, generatorer og eksterne funksjoner"
+msgstr ""
+
+#: sammenlign.sfasetabell
+msgid "Nye tabeller"
+msgstr ""
+
+#: sammenlign.sfasefelt
+msgid "Felter: nye og endrede"
+msgstr ""
+
+#: sammenlign.sfasenokkel
+msgid "Primærnøkler, unike nøkler og sjekker"
+msgstr ""
+
+#: sammenlign.sfasefk
+msgid "Fremmednøkler"
+msgstr ""
+
+#: sammenlign.sfaseindeks
+msgid "Indekser"
+msgstr ""
+
+#: sammenlign.sfasestubb
+msgid "Tomme utgaver av nye prosedyrer og funksjoner, så alt de kaller finnes"
+msgstr ""
+
+#: sammenlign.sfaseview
+msgid "Views"
+msgstr ""
+
+#: sammenlign.sfasefunk
+msgid "Funksjoner"
+msgstr ""
+
+#: sammenlign.sfasepakkehode
+msgid "Pakker"
+msgstr ""
+
+#: sammenlign.sfasepros
+msgid "Prosedyrer"
+msgstr ""
+
+#: sammenlign.sfasepakkekropp
+msgid "Pakkekropper"
+msgstr ""
+
+#: sammenlign.sfasetrigger
+msgid "Triggere"
+msgstr ""
+
+#: sammenlign.sfasemanuelt
+msgid "Må gjøres for hånd"
 msgstr ""
 
 #: sammenlign.ssmskriptfordetvalgtegjorblika

@@ -79,6 +79,47 @@ function Ms(Ns: Int64): string;
 
 implementation
 
+resourcestring
+  sPRKildeFeil = 'Kildekoden kunne ikke leses: %s';
+  sPRProfilAv = 'Profil av: %s';
+  sPRKjortPa = 'Kjørt på %d ms';
+  sPREnRad = ', 1 rad hentet';
+  sPRRader = ', %d rader hentet';
+  sPRForklaring = '. Tiden per linje er med det linjen kaller. Mørkest: de dyreste linjene.';
+  sPRFeil = 'Feil: %s';
+  { Hva slags rutine; Art i koden er norsk og brukes som nøkkel. }
+  sPRArtPakke = 'Pakke';
+  sPRArtProsedyre = 'Prosedyre';
+  sPRArtFunksjon = 'Funksjon';
+  sPRArtTrigger = 'Trigger';
+  sPRArtSetning = 'Setning';
+
+  { -- meldinger og dialoger -- }
+  sPRKjorEnSetningMedProfilerCtrl = 'Kjør en setning med profiler (Ctrl+F9 i SQL-vinduet), så vises målingene her: hvor mange ganger hver linje i prosedyrer, funksjoner og triggere ble kjørt, og hvor lang tid den tok.';
+  sPRHva = 'Hva';
+  sPRNavn = 'Navn';
+  sPRTidMs = 'Tid (ms)';
+  sPRLinje = 'Linje';
+  sPRSporringOgTilgangsvei = 'Spørring og tilgangsvei';
+  sPRApnet = 'Åpnet';
+  sPRHentet = 'Hentet';
+
+function ArtVis(const Art: string): string;
+begin
+  if Art = 'Pakke' then
+    Result := sPRArtPakke
+  else if Art = 'Prosedyre' then
+    Result := sPRArtProsedyre
+  else if Art = 'Funksjon' then
+    Result := sPRArtFunksjon
+  else if Art = 'Trigger' then
+    Result := sPRArtTrigger
+  else if Art = 'Setning' then
+    Result := sPRArtSetning
+  else
+    Result := Art;
+end;
+
 function Ms(Ns: Int64): string;
 begin
   { Nanosekunder som millisekunder med tre desimaler. }
@@ -224,8 +265,7 @@ begin
   FTopp.Align := alTop;
   FTopp.BorderSpacing.Around := 6;
   FTopp.WordWrap := True;
-  FTopp.Caption := 'Kjør en setning med profiler (Ctrl+F9 i SQL-vinduet), så vises målingene her: ' +
-    'hvor mange ganger hver linje i prosedyrer, funksjoner og triggere ble kjørt, og hvor lang tid den tok.';
+  FTopp.Caption := sPRKjorEnSetningMedProfilerCtrl;
 
   Venstre := TPanel.Create(Self);
   Venstre.Parent := Self;
@@ -239,9 +279,9 @@ begin
   FRutiner.ReadOnly := True;
   FRutiner.RowSelect := True;
   FRutiner.HideSelection := False;
-  Kolonne(FRutiner, 'Hva', 80, False);
-  Kolonne(FRutiner, 'Navn', 180, False);
-  Kolonne(FRutiner, 'Tid (ms)', 90, True);
+  Kolonne(FRutiner, sPRHva, 80, False);
+  Kolonne(FRutiner, sPRNavn, 180, False);
+  Kolonne(FRutiner, sPRTidMs, 90, True);
   FRutiner.OnSelectItem := @RutineValgt;
 
   Deler := TSplitter.Create(Self);
@@ -262,11 +302,11 @@ begin
   FSporringer.ReadOnly := True;
   FSporringer.RowSelect := True;
   FSporringer.HideSelection := False;
-  Kolonne(FSporringer, 'Linje', 55, True);
-  Kolonne(FSporringer, 'Spørring og tilgangsvei', 420, False);
-  Kolonne(FSporringer, 'Åpnet', 70, True);
-  Kolonne(FSporringer, 'Hentet', 80, True);
-  Kolonne(FSporringer, 'Tid (ms)', 90, True);
+  Kolonne(FSporringer, sPRLinje, 55, True);
+  Kolonne(FSporringer, sPRSporringOgTilgangsvei, 420, False);
+  Kolonne(FSporringer, sPRApnet, 70, True);
+  Kolonne(FSporringer, sPRHentet, 80, True);
+  Kolonne(FSporringer, sPRTidMs, 90, True);
   FSporringer.OnSelectItem := @SporringValgt;
   Deler := TSplitter.Create(Self);
   Deler.Parent := Hoyre;
@@ -489,7 +529,7 @@ begin
         Kilde := R.Kilde;
     except
       on E: Exception do
-        Kilde := '/* Kildekoden kunne ikke leses: ' + E.Message + ' */';
+        Kilde := '/* ' + Format(sPRKildeFeil, [E.Message]) + ' */';
     end;
     R.Kilde := StringReplace(Kilde, #13, '', [rfReplaceAll]);
     if R.Art = 'Setning' then
@@ -504,7 +544,7 @@ begin
     begin
       R := TProfRutine(FListe[I]);
       Ting := FRutiner.Items.Add;
-      Ting.Caption := R.Art;
+      Ting.Caption := ArtVis(R.Art);
       Ting.SubItems.Add(R.Navn);
       Ting.SubItems.Add(Ms(R.Sum));
       Ting.Data := R;
@@ -515,14 +555,14 @@ begin
   Tekst := Trim(StringReplace(StringReplace(Sql, #13, ' ', [rfReplaceAll]), #10, ' ', [rfReplaceAll]));
   if Length(Tekst) > 90 then
     Tekst := Copy(Tekst, 1, 87) + '…';
-  Tekst := 'Profil av: ' + Tekst + LineEnding + Format('Kjørt på %d ms', [Tid]);
+  Tekst := Format(sPRProfilAv, [Tekst]) + LineEnding + Format(sPRKjortPa, [Tid]);
   if Rader = 1 then
-    Tekst := Tekst + ', 1 rad hentet'
+    Tekst := Tekst + sPREnRad
   else if Rader > 1 then
-    Tekst := Tekst + Format(', %d rader hentet', [Rader]);
-  Tekst := Tekst + '. Tiden per linje er med det linjen kaller. Mørkest: de dyreste linjene.';
+    Tekst := Tekst + Format(sPRRader, [Rader]);
+  Tekst := Tekst + sPRForklaring;
   if Feil <> '' then
-    Tekst := Tekst + LineEnding + 'Feil: ' + Feil;
+    Tekst := Tekst + LineEnding + Format(sPRFeil, [Feil]);
   FTopp.Caption := Tekst;
   J := 0;
   if FRutiner.Items.Count > 0 then

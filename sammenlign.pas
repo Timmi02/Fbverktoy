@@ -151,21 +151,123 @@ procedure MerkUlikeLinjer(const TA, TB: string; out MA, MB: TBoolListe);
 function LagSkript(A, B: TSkjema; Valgte: TList; const NavnA, NavnB: string;
   out Antall: Integer): string;
 
-const
-  ArtNavn: array[TObjArt] of string = ('Tabeller', 'Felter', 'Nøkler', 'Sjekker', 'Indekser',
-    'Views', 'Prosedyrer', 'Funksjoner', 'Pakker', 'Triggere', 'Generatorer', 'Unntak', 'Domener');
-
 { Firebirds flerlinjede feilmelding på én linje. }
 function EnLinjeFeil(const S: string): string;
 
 implementation
 
 resourcestring
+  { -- meldinger og dialoger -- }
+  sSAPrimaernokkel = '%s: primærnøkkel (%s)';
+  sSAUnik = '%s: unik (%s)';
+  sSAFremmednokkel = '%s: fremmednøkkel (%s) → %s';
+  sSAUlikeIOg = 'Ulike i %s og %s';
+  sSABareIA = 'Bare i %s (A)';
+  sSABareIB = 'Bare i %s (B)';
+  sSKObsNOTNULLUtenStandardverdiFeiler = '-- Obs: NOT NULL uten standardverdi feiler hvis %s har rader.';
+  sSKErBeregnetIBareDenEne = '-- %s er beregnet i bare den ene databasen. Det må slettes og legges til på nytt, og innholdet går tapt:' + LineEnding + '%s';
+  sSKErKortereIAEnnI = '-- %s er kortere i A (%s) enn i B (%s). Firebird lar ikke et tekstfelt bli kortere.' + LineEnding + '-- Lag et nytt felt, kopier innholdet (det som er for langt, må kortes), slett det gamle og gi det nye feltet det gamle navnet.';
+  sSKObsFeilerHvisErTomtNull = '-- Obs: feiler hvis %s er tomt (null) i noen rader.';
+  sSKIdentitetGeneratedAsIdentityErUlik = '-- %s: identitet (generated … as identity) er ulik.';
+  sSKDomenetErKortereIAEnn = '-- Domenet %s er kortere i A (%s) enn i B (%s). Firebird lar ikke en teksttype bli kortere.';
+  sSKObsFeilerHvisEtFeltMed = '-- Obs: feiler hvis et felt med domenet %s er tomt (null) i noen rader.';
+  sSKDomenetHarUlikSorteringCollateDet = '-- Domenet %s har ulik sortering (collate); det kan ikke endres med alter domain.';
+  sSKErEnAnnenSlagsTabellI = '-- %s er en annen slags tabell i A (%s) enn i B (%s).';
+  sSKErEnEksternFunksjonUDFI = '-- %s er en ekstern funksjon (UDF) i den ene databasen og PSQL i den andre. Prosedyrer og triggere som bruker den, må endres samtidig. A har:' + LineEnding + '%s';
+  sSKStartverdienErUlikDenEndresIkke = '-- %s: startverdien er ulik. Den endres ikke, siden restart ville satt generatoren tilbake.';
+  sSKSkriptSomGjorBLikA = '/* Skript som gjør B lik A, laget av Fbverktoy %s.';
+  sSKAFasit = '   A (fasit):  %s';
+  sSKBEndres = '   B (endres): %s';
+  sSKKjorDetMensDuErKoblet = '   Kjør det mens du er koblet til B, og ta sikkerhetskopi av B først.';
+  sSKDetSomBareFinnesIB = '   Det som bare finnes i B, slettes ikke: drop-setningene står som kommentarer.';
+  sSKSetningerSomKanFeilePaGrunn = '   Setninger som kan feile på grunn av data i B, har en merknad (-- Obs). */';
+  sSANokler = 'Nøkler: %s';
+  sSASjekker = 'Sjekker: %s';
+  sSAIndekser = 'Indekser: %s';
+  sSAProsedyrer = 'Prosedyrer: %s';
+  sSAFunksjoner = 'Funksjoner: %s';
+  sSAPakker = 'Pakker: %s';
+  sSATriggere = 'Triggere: %s';
+  sSAGeneratorer = 'Generatorer: %s';
+  sSAUnntak = 'Unntak: %s';
+  sSADomener = 'Domener: %s';
+  sSAByttAOgB = 'Bytt A og B';
+  sSASammenlign = 'Sammenlign';
+  sSASkriptGjorBLikA = 'Skript: gjør B lik A';
+  sSALagerEtSQLSkriptSomEndrer = 'Lager et SQL-skript som endrer B så strukturen blir lik A. Det legges i SQL-vinduet og kjøres ikke.' + LineEnding + 'Høyreklikk i listen for skript for bare en del.';
+  sSAIngenForskjellerALageSkriptFor = 'Ingen forskjeller å lage skript for';
+  sSADetValgteHarIngenForskjeller = 'Det valgte har ingen forskjeller';
+  sSAVelgNoeIListenForst = 'Velg noe i listen først';
+  sSAVelgToDatabaserAOgB = 'Velg to databaser, A og B';
+  sSAAOgBErSammeTilkobling = 'A og B er samme tilkobling';
+  sSALeser = 'Leser %s …';
+  sSAAvbrutt = 'Avbrutt';
+  sSAKunneIkkeLese = 'Kunne ikke lese: %s';
+  sSAFeil = 'Feil: %s';
+  sSAIngenForskjellerIStrukturenLikeObj = 'Ingen forskjeller i strukturen (%s like objekter)';
+  sSAIkkeLestI = 'Ikke lest i %s: %s';
+  sSAMotUlikeBareIABare = '%s mot %s: %d ulike, %d bare i A, %d bare i B, %d like. Lest og sammenlignet på %.1f s.';
+  sSAFinnesIkkeI = '-- finnes ikke i %s';
+  { Objekttyper i listen }
+  sArtTabell = 'Tabeller';
+  sArtFelt = 'Felter';
+  sArtNokkel = 'Nøkler';
+  sArtSjekk = 'Sjekker';
+  sArtIndeks = 'Indekser';
+  sArtView = 'Views';
+  sArtProsedyre = 'Prosedyrer';
+  sArtFunksjon = 'Funksjoner';
+  sArtPakke = 'Pakker';
+  sArtTrigger = 'Triggere';
+  sArtGenerator = 'Generatorer';
+  sArtUnntak = 'Unntak';
+  sArtDomene = 'Domener';
+  { Overskrifter i skriptet }
+  sFaseBareB = 'Finnes bare i B. Slettes ikke av seg selv: fjern -- foran det du vil slette.';
+  sFaseDropFk = 'Fremmednøkler som endres eller må vike: fjernes først';
+  sFaseDropAndre = 'Nøkler, sjekker og indekser som endres: fjernes først';
+  sFaseGrunn = 'Domener, unntak, generatorer og eksterne funksjoner';
+  sFaseTabell = 'Nye tabeller';
+  sFaseFelt = 'Felter: nye og endrede';
+  sFaseNokkel = 'Primærnøkler, unike nøkler og sjekker';
+  sFaseFk = 'Fremmednøkler';
+  sFaseIndeks = 'Indekser';
+  sFaseStubb = 'Tomme utgaver av nye prosedyrer og funksjoner, så alt de kaller finnes';
+  sFaseView = 'Views';
+  sFaseFunk = 'Funksjoner';
+  sFasePakkehode = 'Pakker';
+  sFasePros = 'Prosedyrer';
+  sFasePakkekropp = 'Pakkekropper';
+  sFaseTrigger = 'Triggere';
+  sFaseManuelt = 'Må gjøres for hånd';
   { -- menyer og faner -- }
   sSMSkriptForDetValgteGjorBLikA = 'Skript for det valgte: gjør B lik A';
   sSMSkriptForAltGjorBLikA = 'Skript for alt: gjør B lik A';
 
 { ---------------------------------------------------------------- hjelpere }
+
+
+function ArtNavn(V: TObjArt): string;
+begin
+  case V of
+    oaTabell: Result := sArtTabell;
+    oaFelt: Result := sArtFelt;
+    oaNokkel: Result := sArtNokkel;
+    oaSjekk: Result := sArtSjekk;
+    oaIndeks: Result := sArtIndeks;
+    oaView: Result := sArtView;
+    oaProsedyre: Result := sArtProsedyre;
+    oaFunksjon: Result := sArtFunksjon;
+    oaPakke: Result := sArtPakke;
+    oaTrigger: Result := sArtTrigger;
+    oaGenerator: Result := sArtGenerator;
+    oaUnntak: Result := sArtUnntak;
+    oaDomene: Result := sArtDomene;
+  else
+    Result := '';
+  end;
+end;
+
 
 function Normal(const S: string): string;
 var
@@ -590,13 +692,13 @@ begin
       begin
         Tekst := Tekst + 'primary key (' + Felter + ')';
         Nok := 'PK:' + Tab;
-        Vis := Tab + ': primærnøkkel (' + Felter + ')';
+        Vis := Format(sSAPrimaernokkel, [Tab, Felter]);
       end
       else if Art = 'UNIQUE' then
       begin
         Tekst := Tekst + 'unique (' + Felter + ')';
         Nok := 'UQ:' + Tab + '(' + Felter + ')';
-        Vis := Tab + ': unik (' + Felter + ')';
+        Vis := Format(sSAUnik, [Tab, Felter]);
       end
       else
       begin
@@ -610,7 +712,7 @@ begin
         if (Regel <> '') and (Regel <> 'RESTRICT') then
           Tekst := Tekst + ' on delete ' + LowerCase(Regel);
         Nok := 'FK:' + Tab + '(' + Felter + ')>' + Til;
-        Vis := Tab + ': fremmednøkkel (' + Felter + ') → ' + Til;
+        Vis := Format(sSAFremmednokkel, [Tab, Felter, Til]);
       end;
       O := Legg(oaNokkel, Vis, Nok, Tab, Tekst + ';');
       O.DbNavn := Navn;
@@ -1116,16 +1218,16 @@ begin
       hvis Firebird er for gammel til å ha det. }
     LesTabeller(Def);
     LesFelter(Def, ViewFelt);
-    try LesNokler(Def); except on E: Exception do Feil.Add('Nøkler: ' + EnLinjeFeil(E.Message)); end;
-    try LesSjekker(Def); except on E: Exception do Feil.Add('Sjekker: ' + EnLinjeFeil(E.Message)); end;
-    try LesIndekser(Def); except on E: Exception do Feil.Add('Indekser: ' + EnLinjeFeil(E.Message)); end;
-    try LesProsedyrer; except on E: Exception do Feil.Add('Prosedyrer: ' + EnLinjeFeil(E.Message)); end;
-    try LesFunksjoner; except on E: Exception do Feil.Add('Funksjoner: ' + EnLinjeFeil(E.Message)); end;
-    try LesPakker; except on E: Exception do Feil.Add('Pakker: ' + EnLinjeFeil(E.Message)); end;
-    try LesTriggere; except on E: Exception do Feil.Add('Triggere: ' + EnLinjeFeil(E.Message)); end;
-    try LesGeneratorer; except on E: Exception do Feil.Add('Generatorer: ' + EnLinjeFeil(E.Message)); end;
-    try LesUnntak; except on E: Exception do Feil.Add('Unntak: ' + EnLinjeFeil(E.Message)); end;
-    try LesDomener; except on E: Exception do Feil.Add('Domener: ' + EnLinjeFeil(E.Message)); end;
+    try LesNokler(Def); except on E: Exception do Feil.Add(Format(sSANokler, [EnLinjeFeil(E.Message)])); end;
+    try LesSjekker(Def); except on E: Exception do Feil.Add(Format(sSASjekker, [EnLinjeFeil(E.Message)])); end;
+    try LesIndekser(Def); except on E: Exception do Feil.Add(Format(sSAIndekser, [EnLinjeFeil(E.Message)])); end;
+    try LesProsedyrer; except on E: Exception do Feil.Add(Format(sSAProsedyrer, [EnLinjeFeil(E.Message)])); end;
+    try LesFunksjoner; except on E: Exception do Feil.Add(Format(sSAFunksjoner, [EnLinjeFeil(E.Message)])); end;
+    try LesPakker; except on E: Exception do Feil.Add(Format(sSAPakker, [EnLinjeFeil(E.Message)])); end;
+    try LesTriggere; except on E: Exception do Feil.Add(Format(sSATriggere, [EnLinjeFeil(E.Message)])); end;
+    try LesGeneratorer; except on E: Exception do Feil.Add(Format(sSAGeneratorer, [EnLinjeFeil(E.Message)])); end;
+    try LesUnntak; except on E: Exception do Feil.Add(Format(sSAUnntak, [EnLinjeFeil(E.Message)])); end;
+    try LesDomener; except on E: Exception do Feil.Add(Format(sSADomener, [EnLinjeFeil(E.Message)])); end;
     { Teksten til tabeller og views: hele definisjonen, til visning. }
     for I := 0 to Antall - 1 do
     begin
@@ -1297,26 +1399,32 @@ type
   TFase = (fsBareB, fsDropFk, fsDropAndre, fsGrunn, fsTabell, fsFelt, fsNokkel, fsFk, fsIndeks,
     fsStubb, fsView, fsFunk, fsPakkehode, fsPros, fsPakkekropp, fsTrigger, fsManuelt);
 
-const
-  FaseTittel: array[TFase] of string = (
-    'Finnes bare i B. Slettes ikke av seg selv: fjern -- foran det du vil slette.',
-    'Fremmednøkler som endres eller må vike: fjernes først',
-    'Nøkler, sjekker og indekser som endres: fjernes først',
-    'Domener, unntak, generatorer og eksterne funksjoner',
-    'Nye tabeller',
-    'Felter: nye og endrede',
-    'Primærnøkler, unike nøkler og sjekker',
-    'Fremmednøkler',
-    'Indekser',
-    'Tomme utgaver av nye prosedyrer og funksjoner, så alt de kaller finnes',
-    'Views',
-    'Funksjoner',
-    'Pakker',
-    'Prosedyrer',
-    'Pakkekropper',
-    'Triggere',
-    'Må gjøres for hånd');
+function FaseTittel(V: TFase): string;
+begin
+  case V of
+    fsBareB: Result := sFaseBareB;
+    fsDropFk: Result := sFaseDropFk;
+    fsDropAndre: Result := sFaseDropAndre;
+    fsGrunn: Result := sFaseGrunn;
+    fsTabell: Result := sFaseTabell;
+    fsFelt: Result := sFaseFelt;
+    fsNokkel: Result := sFaseNokkel;
+    fsFk: Result := sFaseFk;
+    fsIndeks: Result := sFaseIndeks;
+    fsStubb: Result := sFaseStubb;
+    fsView: Result := sFaseView;
+    fsFunk: Result := sFaseFunk;
+    fsPakkehode: Result := sFasePakkehode;
+    fsPros: Result := sFasePros;
+    fsPakkekropp: Result := sFasePakkekropp;
+    fsTrigger: Result := sFaseTrigger;
+    fsManuelt: Result := sFaseManuelt;
+  else
+    Result := '';
+  end;
+end;
 
+const
   { Fasene som er PSQL og skrives med ^ som skilletegn. }
   PsqlFaser = [fsStubb, fsView, fsFunk, fsPakkehode, fsPros, fsPakkekropp, fsTrigger];
 
@@ -1469,7 +1577,7 @@ var
       oaFelt:
         begin
           if O.IkkeNull and (O.Standard = '') and not O.Beregnet then
-            Legg(fsFelt, '-- Obs: NOT NULL uten standardverdi feiler hvis ' + O.Tabell + ' har rader.');
+            Legg(fsFelt, Format(sSKObsNOTNULLUtenStandardverdiFeiler, [O.Tabell]));
           Legg(fsFelt, 'alter table ' + O.Tabell + ' add ' + O.Tekst + ';');
         end;
       oaNokkel:
@@ -1526,9 +1634,7 @@ var
       if OA.Beregnet and OB.Beregnet then
         Legg(fsFelt, Pre + ' ' + OA.Typ + ';')
       else
-        Legg(fsManuelt, '-- ' + OA.Navn + ' er beregnet i bare den ene databasen. Det må slettes og ' +
-          'legges til på nytt, og innholdet går tapt:' + LineEnding +
-          Kommentert(DropTekst(OB) + LineEnding + 'alter table ' + OA.Tabell + ' add ' + OA.Tekst + ';'));
+        Legg(fsManuelt, Format(sSKErBeregnetIBareDenEne, [OA.Navn, Kommentert(DropTekst(OB) + LineEnding + 'alter table ' + OA.Tabell + ' add ' + OA.Tekst + ';')]));
       Exit;
     end;
     if (OA.Typ <> OB.Typ) or (OA.Sortering <> OB.Sortering) then
@@ -1537,10 +1643,7 @@ var
       if OA.Sortering <> '' then
         S := S + ' collate ' + OA.Sortering;
       if Kortere(OA.Typ, OB.Typ) then
-        Legg(fsManuelt, '-- ' + OA.Navn + ' er kortere i A (' + OA.Typ + ') enn i B (' + OB.Typ + '). ' +
-          'Firebird lar ikke et tekstfelt bli kortere.' + LineEnding +
-          '-- Lag et nytt felt, kopier innholdet (det som er for langt, må kortes), slett det gamle ' +
-          'og gi det nye feltet det gamle navnet.')
+        Legg(fsManuelt, Format(sSKErKortereIAEnnI, [OA.Navn, OA.Typ, OB.Typ]))
       else
         Legg(fsFelt, S + ';');
     end;
@@ -1553,13 +1656,13 @@ var
     end;
     if OA.IkkeNull and not OB.IkkeNull then
     begin
-      Legg(fsFelt, '-- Obs: feiler hvis ' + OA.Navn + ' er tomt (null) i noen rader.');
+      Legg(fsFelt, Format(sSKObsFeilerHvisErTomtNull, [OA.Navn]));
       Legg(fsFelt, Pre + ' set not null;');
     end
     else if OB.IkkeNull and not OA.IkkeNull then
       Legg(fsFelt, Pre + ' drop not null;');
     if OA.Ident <> OB.Ident then
-      Legg(fsManuelt, '-- ' + OA.Navn + ': identitet (generated … as identity) er ulik.');
+      Legg(fsManuelt, Format(sSKIdentitetGeneratedAsIdentityErUlik, [OA.Navn]));
   end;
 
   procedure EndreDomene(OA, OB: TSkjemaObjekt);
@@ -1570,8 +1673,7 @@ var
     if OA.Typ <> OB.Typ then
     begin
       if Kortere(OA.Typ, OB.Typ) then
-        Legg(fsManuelt, '-- Domenet ' + OA.Navn + ' er kortere i A (' + OA.Typ + ') enn i B (' + OB.Typ +
-          '). Firebird lar ikke en teksttype bli kortere.')
+        Legg(fsManuelt, Format(sSKDomenetErKortereIAEnn, [OA.Navn, OA.Typ, OB.Typ]))
       else
         Legg(fsGrunn, Pre + ' type ' + OA.Typ + ';');
     end;
@@ -1584,7 +1686,7 @@ var
     end;
     if OA.IkkeNull and not OB.IkkeNull then
     begin
-      Legg(fsGrunn, '-- Obs: feiler hvis et felt med domenet ' + OA.Navn + ' er tomt (null) i noen rader.');
+      Legg(fsGrunn, Format(sSKObsFeilerHvisEtFeltMed, [OA.Navn]));
       Legg(fsGrunn, Pre + ' set not null;');
     end
     else if OB.IkkeNull and not OA.IkkeNull then
@@ -1597,7 +1699,7 @@ var
         Legg(fsGrunn, Pre + ' add ' + OA.Sjekk + ';');
     end;
     if OA.Sortering <> OB.Sortering then
-      Legg(fsManuelt, '-- Domenet ' + OA.Navn + ' har ulik sortering (collate); det kan ikke endres med alter domain.');
+      Legg(fsManuelt, Format(sSKDomenetHarUlikSorteringCollateDet, [OA.Navn]));
   end;
 
   procedure Endre(OA, OB: TSkjemaObjekt);
@@ -1608,8 +1710,7 @@ var
       Exit;
     case OA.Art of
       oaTabell:
-        Legg(fsManuelt, '-- ' + OA.Navn + ' er en annen slags tabell i A (' + Normal(OA.Norm) + ') enn i B (' +
-          Normal(OB.Norm) + ').');
+        Legg(fsManuelt, Format(sSKErEnAnnenSlagsTabellI, [OA.Navn, Normal(OA.Norm), Normal(OB.Norm)]));
       oaFelt:
         EndreFelt(OA, OB);
       oaNokkel, oaSjekk:
@@ -1649,9 +1750,7 @@ var
         end;
       oaFunksjon:
         if OA.Udf or OB.Udf then
-          Legg(fsManuelt, '-- ' + OA.Navn + ' er en ekstern funksjon (UDF) i den ene databasen og PSQL i den ' +
-            'andre. Prosedyrer og triggere som bruker den, må endres samtidig. A har:' + LineEnding +
-            Kommentert(OA.Tekst))
+          Legg(fsManuelt, Format(sSKErEnEksternFunksjonUDFI, [OA.Navn, Kommentert(OA.Tekst)]))
         else
           Psql(fsFunk, OA.Tekst);
       oaPakke:
@@ -1670,8 +1769,7 @@ var
           if OA.Okning <> OB.Okning then
             Legg(fsGrunn, 'alter sequence ' + OA.Navn + ' increment by ' + IntToStr(OA.Okning) + ';');
           if OA.Startverdi <> OB.Startverdi then
-            Legg(fsManuelt, '-- ' + OA.Navn + ': startverdien er ulik. Den endres ikke, siden restart ' +
-              'ville satt generatoren tilbake.');
+            Legg(fsManuelt, Format(sSKStartverdienErUlikDenEndresIkke, [OA.Navn]));
         end;
       oaUnntak:
         Legg(fsGrunn, StringReplace(OA.Tekst, 'create exception', 'create or alter exception', []));
@@ -1698,13 +1796,13 @@ begin
                    Legg(fsBareB, Kommentert(DropTekst(F.B)));
       end;
     end;
-    Ut.Add('/* Skript som gjør B lik A, laget av Fbverktoy ' + FormatDateTime('d.m.yyyy hh:nn', Now) + '.');
-    Ut.Add('   A (fasit):  ' + NavnA);
-    Ut.Add('   B (endres): ' + NavnB);
+    Ut.Add(Format(sSKSkriptSomGjorBLikA, [FormatDateTime('d.m.yyyy hh:nn', Now)]));
+    Ut.Add(Format(sSKAFasit, [NavnA]));
+    Ut.Add(Format(sSKBEndres, [NavnB]));
     Ut.Add('');
-    Ut.Add('   Kjør det mens du er koblet til B, og ta sikkerhetskopi av B først.');
-    Ut.Add('   Det som bare finnes i B, slettes ikke: drop-setningene står som kommentarer.');
-    Ut.Add('   Setninger som kan feile på grunn av data i B, har en merknad (-- Obs). */');
+    Ut.Add(sSKKjorDetMensDuErKoblet);
+    Ut.Add(sSKDetSomBareFinnesIB);
+    Ut.Add(sSKSetningerSomKanFeilePaGrunn);
     Term := False;
     for Fase := Low(TFase) to High(TFase) do
       if Faser[Fase].Count > 0 then
@@ -1722,7 +1820,7 @@ begin
           Term := False;
         end;
         Ut.Add('');
-        Ut.Add('/* ' + FaseTittel[Fase] + ' */');
+        Ut.Add('/* ' + FaseTittel(Fase) + ' */');
         for I := 0 to Faser[Fase].Count - 1 do
         begin
           if Fase in PsqlFaser then
@@ -1790,7 +1888,7 @@ begin
   FBytt.Parent := FTopp;
   FBytt.SetBounds(X + 248, 5, 34, 26);
   FBytt.Caption := '⇄';
-  FBytt.Hint := 'Bytt A og B';
+  FBytt.Hint := sSAByttAOgB;
   FBytt.ShowHint := True;
   FBytt.OnClick := @ByttClick;
   L := Etikett('B:', X + 292);
@@ -1798,15 +1896,13 @@ begin
   FKnapp := TButton.Create(Self);
   FKnapp.Parent := FTopp;
   FKnapp.SetBounds(X + 544, 5, 110, 26);
-  FKnapp.Caption := 'Sammenlign';
+  FKnapp.Caption := sSASammenlign;
   FKnapp.OnClick := @KnappClick;
   FSkriptKnapp := TButton.Create(Self);
   FSkriptKnapp.Parent := FTopp;
   FSkriptKnapp.SetBounds(X + 662, 5, 180, 26);
-  FSkriptKnapp.Caption := 'Skript: gjør B lik A';
-  FSkriptKnapp.Hint := 'Lager et SQL-skript som endrer B så strukturen blir lik A. ' +
-    'Det legges i SQL-vinduet og kjøres ikke.' + LineEnding +
-    'Høyreklikk i listen for skript for bare en del.';
+  FSkriptKnapp.Caption := sSASkriptGjorBLikA;
+  FSkriptKnapp.Hint := sSALagerEtSQLSkriptSomEndrer;
   FSkriptKnapp.ShowHint := True;
   FSkriptKnapp.Enabled := False;
   FSkriptKnapp.OnClick := @SkriptAltClick;
@@ -1928,7 +2024,7 @@ var
 begin
   if FFunn.Count = 0 then
   begin
-    Melde('Ingen forskjeller å lage skript for');
+    Melde(sSAIngenForskjellerALageSkriptFor);
     Exit;
   end;
   L := TList.Create;
@@ -1940,7 +2036,7 @@ begin
       SamleFunn(Node, L);
     if L.Count = 0 then
     begin
-      Melde('Det valgte har ingen forskjeller');
+      Melde(sSADetValgteHarIngenForskjeller);
       Exit;
     end;
     Tekst := LagSkript(FSkjemaA, FSkjemaB, L, FNavnA, FNavnB, Antall);
@@ -1964,7 +2060,7 @@ end;
 procedure TSammenligningVisning.SkriptValgtClick(Sender: TObject);
 begin
   if FListe.Selected = nil then
-    Melde('Velg noe i listen først')
+    Melde(sSAVelgNoeIListenForst)
   else
     Skript(FListe.Selected);
 end;
@@ -2056,12 +2152,12 @@ var
 begin
   if (FKomboA.ItemIndex < 0) or (FKomboB.ItemIndex < 0) then
   begin
-    Melde('Velg to databaser, A og B');
+    Melde(sSAVelgToDatabaserAOgB);
     Exit;
   end;
   if FKomboA.ItemIndex = FKomboB.ItemIndex then
   begin
-    Melde('A og B er samme tilkobling');
+    Melde(sSAAOgBErSammeTilkobling);
     Exit;
   end;
   FNavnA := FKomboA.Text;
@@ -2079,25 +2175,25 @@ begin
   Screen.Cursor := crHourGlass;
   try
     try
-      Melde('Leser ' + FNavnA + ' …');
+      Melde(Format(sSALeser, [FNavnA]));
       Application.ProcessMessages;
       if not LesSkjema(FKomboA.ItemIndex, FSkjemaA) then
       begin
-        Melde('Avbrutt');
+        Melde(sSAAvbrutt);
         Exit;
       end;
-      Melde('Leser ' + FNavnB + ' …');
+      Melde(Format(sSALeser, [FNavnB]));
       Application.ProcessMessages;
       if not LesSkjema(FKomboB.ItemIndex, FSkjemaB) then
       begin
-        Melde('Avbrutt');
+        Melde(sSAAvbrutt);
         Exit;
       end;
     except
       on E: Exception do
       begin
-        Melde('Kunne ikke lese: ' + StringReplace(Trim(E.Message), LineEnding, ' ', [rfReplaceAll]));
-        FListe.Items.Add(nil, 'Feil: ' + StringReplace(Trim(E.Message), LineEnding, ' ', [rfReplaceAll]));
+        Melde(Format(sSAKunneIkkeLese, [StringReplace(Trim(E.Message), LineEnding, ' ', [rfReplaceAll])]));
+        FListe.Items.Add(nil, Format(sSAFeil, [StringReplace(Trim(E.Message), LineEnding, ' ', [rfReplaceAll])]));
         Exit;
       end;
     end;
@@ -2123,10 +2219,10 @@ var
   function Tittel(H: TForskjell): string;
   begin
     case H of
-      fkUlik: Result := 'Ulike i ' + FNavnA + ' og ' + FNavnB;
-      fkBareA: Result := 'Bare i ' + FNavnA + ' (A)';
+      fkUlik: Result := Format(sSAUlikeIOg, [FNavnA, FNavnB]);
+      fkBareA: Result := Format(sSABareIA, [FNavnA]);
     else
-      Result := 'Bare i ' + FNavnB + ' (B)';
+      Result := Format(sSABareIB, [FNavnB]);
     end;
   end;
 
@@ -2152,7 +2248,7 @@ begin
       while (I < FFunn.Count) and (TFunn(FFunn[I]).Hva = Hva) and
             (TFunn(FFunn[I]).Objekt.Art = Art) do
         Inc(I);
-      Gruppe := FListe.Items.AddChild(Topp[Hva], ArtNavn[Art] + ' (' + IntToStr(I - Startindeks) + ')');
+      Gruppe := FListe.Items.AddChild(Topp[Hva], ArtNavn(Art) + ' (' + IntToStr(I - Startindeks) + ')');
       for J := Startindeks to I - 1 do
       begin
         F := TFunn(FFunn[J]);
@@ -2168,11 +2264,11 @@ begin
       if Topp[Hva] <> nil then
         Topp[Hva].Text := Topp[Hva].Text + ' (' + IntToStr(Antall[Hva]) + ')';
     if FFunn.Count = 0 then
-      FListe.Items.Add(nil, 'Ingen forskjeller i strukturen (' + IntToStr(Like) + ' like objekter)');
+      FListe.Items.Add(nil, Format(sSAIngenForskjellerIStrukturenLikeObj, [IntToStr(Like)]));
     for I := 0 to FSkjemaA.Feil.Count - 1 do
-      FListe.Items.Add(nil, 'Ikke lest i ' + FNavnA + ': ' + FSkjemaA.Feil[I]);
+      FListe.Items.Add(nil, Format(sSAIkkeLestI, [FNavnA, FSkjemaA.Feil[I]]));
     for I := 0 to FSkjemaB.Feil.Count - 1 do
-      FListe.Items.Add(nil, 'Ikke lest i ' + FNavnB + ': ' + FSkjemaB.Feil[I]);
+      FListe.Items.Add(nil, Format(sSAIkkeLestI, [FNavnB, FSkjemaB.Feil[I]]));
     if FFunn.Count <= 300 then
       FListe.FullExpand
     else
@@ -2184,7 +2280,7 @@ begin
   end;
   if FListe.Items.Count > 0 then
     FListe.TopItem := FListe.Items[0];
-  Melde(Format('%s mot %s: %d ulike, %d bare i A, %d bare i B, %d like. Lest og sammenlignet på %.1f s.',
+  Melde(Format(sSAMotUlikeBareIABare,
     [FNavnA, FNavnB, Antall[fkUlik], Antall[fkBareA], Antall[fkBareB], Like, Tid / 1000]));
 end;
 
@@ -2204,11 +2300,11 @@ begin
   if F.A <> nil then
     EdA.Text := F.A.Tekst
   else
-    EdA.Text := '-- finnes ikke i ' + FNavnA;
+    EdA.Text := Format(sSAFinnesIkkeI, [FNavnA]);
   if F.B <> nil then
     EdB.Text := F.B.Tekst
   else
-    EdB.Text := '-- finnes ikke i ' + FNavnB;
+    EdB.Text := Format(sSAFinnesIkkeI, [FNavnB]);
   if F.Hva = fkUlik then
     MerkUlikeLinjer(F.A.Tekst, F.B.Tekst, FMerkA, FMerkB);
   EdA.Invalidate;
