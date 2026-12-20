@@ -1,0 +1,294 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Hjelp til Fbverktoy</title>
+</head>
+<body bgcolor="#FFFFFF">
+
+<a name="innhold"></a>
+<h1>Hjelp til Fbverktoy</h1>
+<p>Fbverktoy er et verktøy for Firebird-databaser: tre med databaser og objekter, SQL-vindu,
+ER-diagram, sammenligning av to databaser, profilering av PSQL og vedlikehold.
+Trykk <b>F1</b> hvor som helst for å komme til delen om det du holder på med.</p>
+
+<table border="0" cellpadding="2">
+<tr><td valign="top" width="50%">
+<a href="#kom-i-gang">Kom i gang</a><br>
+<a href="#treet">Treet</a><br>
+<a href="#forslag">SQL-forslag</a><br>
+<a href="#sql">SQL-vinduet</a><br>
+<a href="#skript">Skript</a><br>
+<a href="#resultat">Resultatet</a><br>
+<a href="#redigere">Redigere data</a><br>
+<a href="#plan">Plan og statistikk</a>
+</td><td valign="top">
+<a href="#metadata">Metadata</a><br>
+<a href="#logg">Logg</a><br>
+<a href="#diagram">Diagram</a><br>
+<a href="#sammenlign">Sammenlign</a><br>
+<a href="#profil">Profil</a><br>
+<a href="#system">System: vedlikehold og overvåking</a><br>
+<a href="#taster">Hurtigtaster</a><br>
+<a href="#sprak">Språk og filer</a>
+</td></tr>
+</table>
+
+<hr>
+<a name="kom-i-gang"></a>
+<h2>Kom i gang</h2>
+<p>Tilkoblingene ligger i treet til venstre, gruppert per maskin. Første gang er treet tomt:
+høyreklikk på <b>Servere</b> og velg <b>Ny database …</b>. Fyll inn navn, maskin, sti,
+bruker og passord.</p>
+<ul>
+<li><b>Lokal</b> som maskin åpner filen direkte med innebygd Firebird. Da kan ikke andre
+programmer ha den samme filen åpen samtidig.</li>
+<li>Andre maskiner skrives med vertsnavn eller IP, og stien er stien på den maskinen.</li>
+<li>Dobbeltklikk på databasen for å koble til. Høyreklikk gir <b>Koble fra</b>,
+<b>Endre …</b> og <b>Slett</b>.</li>
+</ul>
+<p>Tilkoblingene lagres i <code>fbverktoy.ini</code> ved siden av programmet, med passordene.
+Filen kan bare leses av deg.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="treet"></a>
+<h2>Treet</h2>
+<p>Under en tilkoblet database ligger gruppene Domener, Tabeller, Views, Prosedyrer,
+Funksjoner, Eksterne funksjoner, Pakker, Generatorer, Unntak, Triggere, Indekser og Roller,
+og til slutt <a href="#system">System</a>.</p>
+<ul>
+<li>Klikk på et objekt for å se definisjonen i fanen <a href="#metadata">Metadata</a>.</li>
+<li>Tabeller, views og domener kan foldes ut til felter, primærnøkkel, unike nøkler,
+fremmednøkler, sjekker, triggere og indekser. Ikonet foran feltet viser typen
+(C tekst, E heltall, N desimaltall, D dato …), og merket viser primærnøkkel (blå),
+unik (grønn) og fremmednøkkel (gul).</li>
+<li><b>Avhengigheter</b> viser <b>Brukes av</b> (hvem som bruker objektet) og <b>Bruker</b> (hva det bruker), med feltene i parentes. Dobbeltklikk hopper til objektet.</li>
+<li>Høyreklikk på en tabell eller et view gir <b>Vis data</b>, <b>Vis i diagram</b> og
+<a href="#forslag">SQL-forslag</a>.</li>
+<li>Høyreklikk på databasen gir <b>ER-diagram</b>, <b>Sammenlign med …</b>,
+<b>Sikkerhetskopi …</b> og <b>Oppdater</b>.</li>
+</ul>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="forslag"></a>
+<h2>SQL-forslag</h2>
+<p>Høyreklikk på et objekt i treet og velg <b>SQL-forslag</b>. Forslaget legges i
+SQL-vinduet og kjøres ikke før du gjør det selv. Det som bør endres, er merket, så du kan
+skrive over det med en gang.</p>
+<ul>
+<li>Tabeller: select og insert med alle felter, legg til felt, ny indeks, ny fremmednøkkel,
+ny sjekk, primærnøkkel, ny trigger og slett tabellen.</li>
+<li>Felter: endre type, gi nytt navn, påkrevd eller ikke, standardverdi, posisjon og slett.</li>
+<li>Indekser og triggere: aktiv/inaktiv, ny statistikk og slett.</li>
+<li>Prosedyrer, funksjoner, views, triggere og pakker: <b>Endre</b> henter koden som
+<code>create or alter</code>.</li>
+<li>Generatorer: sett ny verdi, med høyeste verdi i tabellene som bruker generatoren.</li>
+<li>Høyreklikk på gruppene (Tabeller, Views, Prosedyrer …) gir maler for nye objekter:
+tabell, view, prosedyre, funksjon, generator, unntak, trigger og domene.</li>
+</ul>
+<p>Er objektet i bruk av andre, står det i en kommentar over forslaget.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="sql"></a>
+<h2>SQL-vinduet</h2>
+<p>Skriv SQL øverst i fanen SQL. Resultatet kommer i rutenettet under.</p>
+<ul>
+<li><b>F9</b> kjører alt, eller det som er merket. Er det flere setninger, kjøres det som et
+<a href="#skript">skript</a>.</li>
+<li><b>Ctrl+Enter</b> kjører bare setningen markøren står i.</li>
+<li><b>Shift+F9</b> viser <a href="#plan">planen</a> uten å kjøre.</li>
+<li><b>Ctrl+F9</b> kjører setningen med <a href="#profil">profileren</a>.</li>
+<li><b>Ctrl+Mellomrom</b> foreslår tabeller, felter, alias og nøkkelord. Etter
+<code>alias.</code> kommer forslagene av seg selv.</li>
+<li><b>Ctrl+/</b> (eller Ctrl+Shift+7) slår <code>--</code> av og på for linjene.
+<b>Shift+Alt+A</b> lager blokkommentar.</li>
+<li><b>Commit</b> og <b>Rollback</b> i verktøylinjen avslutter transaksjonen. Programmet spør
+før det lukkes eller kobles fra med endringer som ikke er lagret.</li>
+</ul>
+<p>DDL (create, alter, drop, grant …) lagres med en gang, som AUTODDL i isql. Ulagrede
+endringer i data røres ikke.</p>
+<p><b>Boken</b> i verktøylinjen har eksempler. De generelle ligger i
+<code>eksempler.sql</code>, og spørringer for hver database i <code>sql/&lt;navn&gt;.sql</code> eller i filen du har valgt i tilkoblingen. Du kan lagre SQL-en du har skrevet, i boken.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="skript"></a>
+<h2>Skript</h2>
+<p>Flere setninger skilt med <code>;</code> kjøres én og én. <code>SET TERM</code> og PSQL med
+<code>begin … end</code> virker som i isql.</p>
+<ul>
+<li>Fanen <a href="#logg">Logg</a> viser hver setning med resultat og tid.</li>
+<li>Ved feil spør programmet om du vil stoppe, fortsette eller fortsette ved alle feil.
+Setningen med feil blir merket i SQL-vinduet.</li>
+<li><b>Esc</b> avbryter et skript som kjører.</li>
+<li>isql-kommandoer som <code>SHOW</code> og <code>CONNECT</code> hoppes over.
+<code>COMMIT</code> og <code>ROLLBACK</code> i skriptet virker.</li>
+</ul>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="resultat"></a>
+<h2>Resultatet</h2>
+<p>Rutenettet under SQL-vinduet viser resultatet. Statuslinjen viser antall rader, tid,
+fetches, reads og om tabellen leses i sin helhet.</p>
+<ul>
+<li><b>Ctrl+C</b> kopierer cellen, <b>Ctrl+Shift+C</b> kopierer alt med kolonnenavn, klart
+for regneark.</li>
+<li>Høyreklikk gir også <b>Kopier raden</b>, <b>Lagre som CSV …</b> (norsk med semikolon og
+desimalkomma, eller standard) og INSERT-setninger.</li>
+<li>Dobbeltklikk på et felt viser innholdet som bilde, tekst eller hex,
+og du kan lagre det eller åpne det i et annet program.</li>
+</ul>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="redigere"></a>
+<h2>Redigere data</h2>
+<p>Når resultatet kommer fra én tabell (også <b>Vis data</b> i treet), kan du endre det
+direkte i rutenettet. Statuslinjen viser <b>kan redigeres</b>.</p>
+<ul>
+<li>Skriv i en celle for å endre den. Endrede celler er gule til du har gjort Commit.</li>
+<li><b>Insert</b> lager en ny rad, <b>Ctrl+Delete</b> sletter raden.</li>
+<li><b>Commit</b> viser først hva som er endret, om nøkkelfelt er endret, og hva det gjør
+med andre tabeller (on update/on delete cascade).</li>
+</ul>
+<p>Raden finnes med primærnøkkelen, eller med <code>RDB$DB_KEY</code> når tabellen ikke har
+primærnøkkel.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="plan"></a>
+<h2>Plan og statistikk</h2>
+<p>Fanen Plan viser hva den siste setningen kostet: tid, rader, fetches (sider lest fra
+hurtigminnet), reads (sider lest fra disken), writes og minne, og hvor mange rader som ble
+lest med og uten indeks i hver tabell. Under står planen fra Firebird.</p>
+<p>Tabeller som leses i sin helhet, er merket med <b>◄</b>. Da mangler det ofte en indeks.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="metadata"></a>
+<h2>Metadata</h2>
+<p>Fanen Metadata viser SQL-definisjonen til objektet som er valgt i treet: tabellen med
+felter, nøkler, indekser og triggere, eller koden til views, prosedyrer, funksjoner,
+triggere og pakker. Teksten kan kopieres og skrives ut.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="logg"></a>
+<h2>Logg</h2>
+<p>Fanen Logg viser hvordan det siste <a href="#skript">skriptet</a> gikk: linjenummer, hver
+setning med OK eller feilmeldingen, og tiden for hele skriptet.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="diagram"></a>
+<h2>Diagram</h2>
+<p>Fanen Diagram (eller <b>ER-diagram</b> på databasen i treet) tegner tabellene som bokser
+med felter, og relasjonene som streker med kråkefot.</p>
+<ul>
+<li>Heltrukne streker er ekte fremmednøkler. Mangler de, gjettes relasjoner ut fra feltnavn
+og type og tegnes stiplet (1:1 i grønt).</li>
+<li>Dra boksene dit du vil. Plasseringen huskes per database. <b>Ctrl+musehjul</b> zoomer.</li>
+<li>Klikk på en tabell for å fremheve relasjonene. Høyreklikk på den gir
+<b>Vis bare … og naboene</b>, og <b>Vis hele databasen</b> går tilbake. <b>Vis i diagram</b> i treet gjør det samme.</li>
+<li>Høyreklikk på en strek: godkjenn eller fjern en gjettet relasjon, eller få SQL for en
+ekte fremmednøkkel. Høyreklikk på et felt for å legge til en relasjon selv.</li>
+<li>Lagre som PNG, SVG eller DXF (LibreCAD, AutoCAD), eller skriv ut på ett ark.</li>
+</ul>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="sammenlign"></a>
+<h2>Sammenlign</h2>
+<p>Fanen Sammenlign (eller <b>Sammenlign med …</b> på databasen i treet) sammenligner
+strukturen i to databaser, A og B. Databasene leses bare, ingenting endres.</p>
+<ul>
+<li>Velg A og B og trykk <b>Sammenlign</b>. Listen viser det som er ulikt, og det som bare
+finnes i den ene.</li>
+<li>Klikk på et objekt for å se definisjonene side om side, med de endrede linjene merket.</li>
+<li>Mellomrom, tomme linjer og navn Firebird har laget selv (INTEG_…, RDB$…), teller ikke.</li>
+<li><b>Skript: gjør B lik A</b> lager SQL som endrer B, i riktig rekkefølge. Skriptet legges i
+SQL-vinduet og kjøres ikke. Det som bare finnes i B, slettes ikke: drop-setningene står som
+kommentarer. Høyreklikk i listen for skript for bare en del.</li>
+<li>Det Firebird ikke kan endre direkte, som kortere tekstfelt, står under
+<b>Må gjøres for hånd</b>.</li>
+</ul>
+<p>Ta sikkerhetskopi av B før du kjører skriptet.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="profil"></a>
+<h2>Profil</h2>
+<p><b>Ctrl+F9</b> kjører setningen ved markøren med profileren i Firebird 5, og fanen Profil
+viser hvor tiden går.</p>
+<ul>
+<li>Til venstre: prosedyrer, funksjoner, triggere og pakker sortert etter tid.</li>
+<li>Til høyre: kildekoden til den valgte, med antall og tid per linje. De dyreste linjene
+er mørkest. Tiden for en linje tar med det linjen kaller.</li>
+<li>Under koden: spørringene inni, med tilgangsvei, antall rader og tid.</li>
+</ul>
+<p>Det setningen endrer, rulles tilbake. Første gang lager Firebird tabellene
+<code>PLG$PROF_…</code> i databasen; programmet spør først. Målingene slettes etterpå.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="system"></a>
+<h2>System: vedlikehold og overvåking</h2>
+<p>Under hver database ligger <b>System</b>.</p>
+<ul>
+<li><b>Statistikk</b> kjører <code>gstat</code>. Klikk på valgene under for å slå dem av og
+på, og dobbeltklikk på Statistikk for å kjøre.</li>
+<li><b>Validering</b> kjører <code>gfix</code> på samme måte: valider, reparer, sweep og
+mer. <b>Reparer</b> endrer databasen.</li>
+<li><b>Backup og restore</b> bruker <code>gbak</code>: ta sikkerhetskopi, erstatt databasen
+med en kopi, eller gjenopprett til en ny database.</li>
+<li><b>Brukere</b>: høyreklikk for ny bruker, endre eller slett.</li>
+<li><b>Overvåking</b> viser transaksjonstellerne, hvem som er koblet til med program og
+adresse, åpne transaksjoner og spørringer som kjører. Høyreklikk for å koble fra en
+tilkobling eller avbryte en spørring. Dobbeltklikk tar et nytt øyeblikksbilde.</li>
+</ul>
+<p>Stor avstand mellom neste og eldste aktive transaksjon betyr at en gammel transaksjon er
+åpen. Da kan ikke gamle postversjoner ryddes bort.</p>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="taster"></a>
+<h2>Hurtigtaster</h2>
+<table border="1" cellpadding="3" cellspacing="0">
+<tr><td><b>F1</b></td><td>Hjelp</td></tr>
+<tr><td><b>F9</b></td><td>Kjør SQL eller skript</td></tr>
+<tr><td><b>Ctrl+Enter</b></td><td>Kjør setningen ved markøren</td></tr>
+<tr><td><b>Shift+F9</b></td><td>Vis plan uten å kjøre</td></tr>
+<tr><td><b>Ctrl+F9</b></td><td>Kjør med profiler</td></tr>
+<tr><td><b>Esc</b></td><td>Avbryt skriptet</td></tr>
+<tr><td><b>Ctrl+Mellomrom</b></td><td>Autofullføring</td></tr>
+<tr><td><b>Ctrl+/</b> eller <b>Ctrl+Shift+7</b></td><td>Kommenter av/på</td></tr>
+<tr><td><b>Ctrl+K Ctrl+C</b> / <b>Ctrl+K Ctrl+U</b></td><td>Kommenter / fjern kommentar</td></tr>
+<tr><td><b>Shift+Alt+A</b></td><td>Blokkommentar</td></tr>
+<tr><td><b>Ctrl+O</b>, <b>Ctrl+S</b>, <b>Ctrl+P</b></td><td>Åpne, lagre og skriv ut</td></tr>
+<tr><td><b>Ctrl+C</b> i rutenettet</td><td>Kopier cellen</td></tr>
+<tr><td><b>Ctrl+Shift+C</b></td><td>Kopier alt, for regneark</td></tr>
+<tr><td><b>Insert</b> / <b>Ctrl+Delete</b></td><td>Ny rad / slett raden</td></tr>
+<tr><td><b>Ctrl+musehjul</b></td><td>Zoom i diagrammet</td></tr>
+</table>
+<p><a href="#innhold">Til innholdet</a></p>
+
+<hr>
+<a name="sprak"></a>
+<h2>Språk og filer</h2>
+<p>Velg norsk eller engelsk i Om-vinduet (dobbeltklikk på logoen) eller ved å høyreklikke
+logoen. Valget gjelder fra neste oppstart.</p>
+<p>Filene ved siden av programmet:</p>
+<ul>
+<li><code>fbverktoy.ini</code>: tilkoblingene, med passord.</li>
+<li><code>innstillinger.ini</code>: språkvalget.</li>
+<li><code>eksempler.sql</code> og mappen <code>sql</code>: eksemplene, spørringene og
+plasseringen i diagrammene.</li>
+<li>Mappen <code>languages</code>: oversettelsene.</li>
+</ul>
+<p><a href="#innhold">Til innholdet</a></p>
+
+</body>
+</html>

@@ -40,6 +40,9 @@
       <Item>
         <PackageName Value="LCL"/>
       </Item>
+      <Item>
+        <PackageName Value="TurboPowerIPro"/>
+      </Item>
     </RequiredPackages>
     <Units>
       <Unit>
@@ -57,6 +60,11 @@
       <Unit>
         <Filename Value="sprak.pas"/>
         <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="hjelp.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="hjelp"/>
       </Unit>
       <Unit>
         <Filename Value="om.pas"/>

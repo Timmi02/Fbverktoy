@@ -86,13 +86,15 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
     aktive transaksjonen, tilkoblinger med program og adresse, åpne
     transaksjoner og spørringer som kjører. Koble fra en tilkobling eller
     avbryt en spørring. Dobbeltklikk tar et nytt øyeblikksbilde.
+- Hjelp på norsk og engelsk: F1 eller spørsmålstegnet til høyre i
+  verktøylinjen. F1 åpner hjelpen ved delen om fanen eller ruten du står i.
 - Dobbeltklikk på logoen til høyre i verktøylinjen viser Om-vinduet med
   versjon, Firebird-klient og serverversjonen til databasen du er koblet til.
 
 ## Bygge
 
 Krever Lazarus 4 og IBX-pakken (`ibnongui.lpk`), og Firebird-klientbiblioteket
-for å kjøre. `gbak`, `gstat` og `gfix` hentes fra `/opt/firebird/bin` eller
+for å kjøre. Hjelpevinduet bruker TurboPowerIPro, som følger med Lazarus. `gbak`, `gstat` og `gfix` hentes fra `/opt/firebird/bin` eller
 fra `PATH`.
 
     lazbuild fbverktoy.lpi
@@ -115,6 +117,17 @@ Nye tekster får tom oversettelse, og endrede tekster merkes fuzzy, så de ikke
 brukes før oversettelsen er sett over. Et nytt språk er en kopi av
 `fbverktoy.pot` med navnet `fbverktoy.<språk>.po`; valget i programmet har
 foreløpig bare norsk og engelsk.
+
+## Hjelp
+
+Hjelpeteksten ligger i `hjelp/hjelp_nb.html` og `hjelp/hjelp_en.html` og er
+bakt inn i programmet gjennom `hjelp.lrs`. Etter endringer i tekstene:
+
+    lazres hjelp.lrs hjelp/hjelp_nb.html hjelp/hjelp_en.html
+
+F1 hopper til ankrene `treet`, `system`, `resultat`, `sql`, `metadata`,
+`plan`, `logg`, `diagram`, `sammenlign` og `profil`, så de må finnes i begge
+filene.
 
 ## Tilkoblinger
 

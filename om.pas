@@ -33,6 +33,7 @@ const
   ProgramVersjon = '1.0';
   Byggedato = {$I %DATE%};
   Nettsted = 'https://github.com/Timmi02/Fbverktoy';
+  Firmaside = 'https://timland.no';
 
 { Logoen som bilde; Liten er versjonen for verktøylinjen. }
 function LagLogo(Liten: Boolean): TPortableNetworkGraphic;
@@ -51,12 +52,18 @@ implementation
 type
   TLenke = class
     procedure Klikk(Sender: TObject);
+    procedure FirmaKlikk(Sender: TObject);
     procedure SprakEndret(Sender: TObject);
   end;
 
 procedure TLenke.Klikk(Sender: TObject);
 begin
   OpenURL(Nettsted);
+end;
+
+procedure TLenke.FirmaKlikk(Sender: TObject);
+begin
+  OpenURL(Firmaside);
 end;
 
 procedure TLenke.SprakEndret(Sender: TObject);
@@ -129,6 +136,7 @@ var
   SprakTekst: TLabel;
   Velger: TComboBox;
   V: TSprakValg;
+  Firma: TLabel;
 
   function Etikett(const S: string; Storrelse: Integer; Fet: Boolean): TLabel;
   begin
@@ -162,6 +170,21 @@ begin
     Bilde.Parent := F;
     Bilde.SetBounds(20, 20, Logo.Width, Logo.Height);
     Bilde.Picture.Assign(Logo);
+    Bilde.Cursor := crHandPoint;
+    Bilde.Hint := Firmaside;
+    Bilde.ShowHint := True;
+    Bilde.OnClick := @Lenke.FirmaKlikk;
+    { Firmasiden sentrert under logoen. }
+    Firma := TLabel.Create(F);
+    Firma.Parent := F;
+    Firma.AutoSize := False;
+    Firma.Alignment := taCenter;
+    Firma.SetBounds(20, 20 + Logo.Height + 6, Logo.Width, 20);
+    Firma.Caption := 'timland.no';
+    Firma.Font.Color := clBlue;
+    Firma.Font.Style := [fsUnderline];
+    Firma.Cursor := crHandPoint;
+    Firma.OnClick := @Lenke.FirmaKlikk;
 
     Tekst := TPanel.Create(F);
     Tekst.Parent := F;

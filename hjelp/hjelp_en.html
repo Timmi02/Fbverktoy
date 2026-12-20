@@ -1,0 +1,301 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Fbverktoy help</title>
+</head>
+<body bgcolor="#FFFFFF">
+
+<a name="innhold"></a>
+<h1>Fbverktoy help</h1>
+<p>Fbverktoy is a tool for Firebird databases: a tree of databases and objects, an SQL window,
+ER diagrams, comparison of two databases, PSQL profiling and maintenance.
+Press <b>F1</b> anywhere to get to the part about what you are doing.</p>
+
+<table border="0" cellpadding="2">
+<tr><td valign="top" width="50%">
+<a href="#kom-i-gang">Getting started</a><br>
+<a href="#treet">The tree</a><br>
+<a href="#forslag">SQL suggestions</a><br>
+<a href="#sql">The SQL window</a><br>
+<a href="#skript">Scripts</a><br>
+<a href="#resultat">The result</a><br>
+<a href="#redigere">Editing data</a><br>
+<a href="#plan">Plan and statistics</a>
+</td><td valign="top">
+<a href="#metadata">Metadata</a><br>
+<a href="#logg">Log</a><br>
+<a href="#diagram">Diagram</a><br>
+<a href="#sammenlign">Compare</a><br>
+<a href="#profil">Profile</a><br>
+<a href="#system">System: maintenance and monitoring</a><br>
+<a href="#taster">Keyboard shortcuts</a><br>
+<a href="#sprak">Language and files</a>
+</td></tr>
+</table>
+
+<hr>
+<a name="kom-i-gang"></a>
+<h2>Getting started</h2>
+<p>The connections are in the tree on the left, grouped by machine. The first time, the tree
+is empty: right-click <b>Servers</b> and choose <b>New database …</b>. Fill in the name,
+host, path, user and password.</p>
+<ul>
+<li><b>Local</b> as the host opens the file directly with embedded Firebird. Other programs
+cannot have the same file open at the same time.</li>
+<li>Other machines are given by host name or IP, and the path is the path on that
+machine.</li>
+<li>Double-click the database to connect. Right-click gives <b>Disconnect</b>,
+<b>Edit …</b> and <b>Delete</b>.</li>
+</ul>
+<p>The connections are saved in <code>fbverktoy.ini</code> next to the program, with the
+passwords. Only you can read the file.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="treet"></a>
+<h2>The tree</h2>
+<p>Under a connected database are the groups Domains, Tables, Views, Procedures, Functions,
+External functions, Packages, Generators, Exceptions, Triggers, Indexes and Roles, and last
+<a href="#system">System</a>.</p>
+<ul>
+<li>Click an object to see its definition in the <a href="#metadata">Metadata</a> tab.</li>
+<li>Tables, views and domains can be expanded to fields, primary key, unique keys, foreign
+keys, checks, triggers and indexes. The icon in front of a field shows the type
+(C text, E integer, N decimal, D date …), and the mark shows primary key (blue), unique
+(green) and foreign key (yellow).</li>
+<li><b>Dependencies</b> shows <b>Used by</b> (who uses the object) and <b>Uses</b> (what it
+uses), with the fields in parentheses. Double-click jumps to the object.</li>
+<li>Right-click a table or view for <b>Show data</b>, <b>Show in diagram</b> and
+<a href="#forslag">SQL suggestions</a>.</li>
+<li>Right-click the database for <b>ER diagram</b>, <b>Compare with …</b>,
+<b>Backup …</b> and <b>Refresh</b>.</li>
+</ul>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="forslag"></a>
+<h2>SQL suggestions</h2>
+<p>Right-click an object in the tree and choose <b>SQL suggestions</b>. The suggestion is put
+in the SQL window and is not run until you do it yourself. What you should change is
+selected, so you can type over it right away.</p>
+<ul>
+<li>Tables: select and insert with all fields, add field, new index, new foreign key,
+new check, primary key, new trigger and drop the table.</li>
+<li>Fields: change type, rename, required or not, default value, position and drop.</li>
+<li>Indexes and triggers: active/inactive, new statistics and drop.</li>
+<li>Procedures, functions, views, triggers and packages: <b>Alter</b> fetches the code as
+<code>create or alter</code>.</li>
+<li>Generators: set a new value, with the highest value in the tables that use the
+generator.</li>
+<li>Right-click the groups (Tables, Views, Procedures …) for templates for new objects:
+table, view, procedure, function, generator, exception, trigger and domain.</li>
+</ul>
+<p>If other objects use the object, a comment above the suggestion says so.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="sql"></a>
+<h2>The SQL window</h2>
+<p>Write SQL at the top of the SQL tab. The result appears in the grid below.</p>
+<ul>
+<li><b>F9</b> runs everything, or the selection. With several statements, it runs as a
+<a href="#skript">script</a>.</li>
+<li><b>Ctrl+Enter</b> runs only the statement the cursor is in.</li>
+<li><b>Shift+F9</b> shows the <a href="#plan">plan</a> without running.</li>
+<li><b>Ctrl+F9</b> runs the statement with the <a href="#profil">profiler</a>.</li>
+<li><b>Ctrl+Space</b> suggests tables, fields, aliases and keywords. After
+<code>alias.</code> the suggestions appear by themselves.</li>
+<li><b>Ctrl+/</b> (or Ctrl+Shift+7) turns <code>--</code> on and off for the lines.
+<b>Shift+Alt+A</b> makes a block comment.</li>
+<li><b>Commit</b> and <b>Rollback</b> in the toolbar end the transaction. The program asks
+before closing or disconnecting with changes that are not saved.</li>
+</ul>
+<p>DDL (create, alter, drop, grant …) is saved at once, like AUTODDL in isql. Unsaved data
+changes are left alone.</p>
+<p>The <b>book</b> in the toolbar has examples. The general ones are in
+<code>eksempler.sql</code>, and queries for each database in <code>sql/&lt;name&gt;.sql</code> or in the file chosen in the connection. You can save the SQL you have written in the
+book.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="skript"></a>
+<h2>Scripts</h2>
+<p>Several statements separated by <code>;</code> are run one at a time. <code>SET TERM</code> and PSQL with <code>begin … end</code> work as in isql.</p>
+<ul>
+<li>The <a href="#logg">Log</a> tab shows each statement with its result and time.</li>
+<li>On an error, the program asks whether to stop, continue, or continue on all errors.
+The statement with the error is selected in the SQL window.</li>
+<li><b>Esc</b> cancels a running script.</li>
+<li>isql commands such as <code>SHOW</code> and <code>CONNECT</code> are skipped.
+<code>COMMIT</code> and <code>ROLLBACK</code> in the script work.</li>
+</ul>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="resultat"></a>
+<h2>The result</h2>
+<p>The grid below the SQL window shows the result. The status bar shows the number of rows,
+time, fetches, reads and whether a table is read in full.</p>
+<ul>
+<li><b>Ctrl+C</b> copies the cell, <b>Ctrl+Shift+C</b> copies everything with column names,
+ready for a spreadsheet.</li>
+<li>Right-click also gives <b>Copy the row</b>, <b>Save as CSV …</b> (Norwegian with
+semicolon and decimal comma, or standard) and INSERT statements.</li>
+<li>Double-click a field to see its contents as an image, text or hex, and save it or open
+it in another program.</li>
+</ul>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="redigere"></a>
+<h2>Editing data</h2>
+<p>When the result comes from one table (also <b>Show data</b> in the tree), you can change
+it directly in the grid. The status bar shows <b>editable</b>.</p>
+<ul>
+<li>Type in a cell to change it. Changed cells are yellow until you Commit.</li>
+<li><b>Insert</b> adds a new row, <b>Ctrl+Delete</b> deletes the row.</li>
+<li><b>Commit</b> first shows what has changed, whether key fields have changed, and what it
+does to other tables (on update/on delete cascade).</li>
+</ul>
+<p>The row is found by its primary key, or by <code>RDB$DB_KEY</code> when the table has no
+primary key.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="plan"></a>
+<h2>Plan and statistics</h2>
+<p>The Plan tab shows what the last statement cost: time, rows, fetches (pages read from the
+cache), reads (pages read from disk), writes and memory, and how many rows were read with
+and without an index in each table. Below is the plan from Firebird.</p>
+<p>Tables that are read in full are marked with <b>◄</b>. An index is often missing.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="metadata"></a>
+<h2>Metadata</h2>
+<p>The Metadata tab shows the SQL definition of the object selected in the tree: the table
+with fields, keys, indexes and triggers, or the code of views, procedures, functions,
+triggers and packages. The text can be copied and printed.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="logg"></a>
+<h2>Log</h2>
+<p>The Log tab shows how the last <a href="#skript">script</a> went: line number, each
+statement with OK or the error message, and the time for the whole script.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="diagram"></a>
+<h2>Diagram</h2>
+<p>The Diagram tab (or <b>ER diagram</b> on the database in the tree) draws the tables as
+boxes with fields, and the relations as lines with crow's feet.</p>
+<ul>
+<li>Solid lines are real foreign keys. Where they are missing, relations are guessed from
+field names and types and drawn dashed (1:1 in green).</li>
+<li>Drag the boxes where you want them. The placement is remembered per database.
+<b>Ctrl+mouse wheel</b> zooms.</li>
+<li>Click a table to highlight its relations. Right-clicking it gives
+<b>Show only … and its neighbours</b>, and <b>Show the whole database</b> goes back.
+<b>Show in diagram</b> in the tree does the same.</li>
+<li>Right-click a line: approve or remove a guessed relation, or get SQL for a real foreign
+key. Right-click a field to add a relation yourself.</li>
+<li>Save as PNG, SVG or DXF (LibreCAD, AutoCAD), or print on one sheet.</li>
+</ul>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="sammenlign"></a>
+<h2>Compare</h2>
+<p>The Compare tab (or <b>Compare with …</b> on the database in the tree) compares the
+structure of two databases, A and B. The databases are only read; nothing is changed.</p>
+<ul>
+<li>Choose A and B and press <b>Compare</b>. The list shows what differs, and what exists
+in only one of them.</li>
+<li>Click an object to see the definitions side by side, with the changed lines
+marked.</li>
+<li>Spaces, blank lines and names Firebird made itself (INTEG_…, RDB$…) do not count.</li>
+<li><b>Script: make B like A</b> makes SQL that changes B, in the right order. The script is
+put in the SQL window and not run. What exists only in B is not dropped: the drop statements
+are comments. Right-click in the list for a script for only a part.</li>
+<li>What Firebird cannot change directly, such as a shorter text field, is listed under
+<b>Must be done by hand</b>.</li>
+</ul>
+<p>Take a backup of B before you run the script.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="profil"></a>
+<h2>Profile</h2>
+<p><b>Ctrl+F9</b> runs the statement at the cursor with the profiler in Firebird 5, and the
+Profile tab shows where the time goes.</p>
+<ul>
+<li>Left: procedures, functions, triggers and packages sorted by time.</li>
+<li>Right: the source code of the selected one, with count and time per line. The most
+expensive lines are darkest. The time for a line includes what the line calls.</li>
+<li>Below the code: the queries inside, with access path, rows and time.</li>
+</ul>
+<p>What the statement changes is rolled back. The first time, Firebird creates the
+<code>PLG$PROF_…</code> tables in the database; the program asks first. The measurements are
+deleted afterwards.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="system"></a>
+<h2>System: maintenance and monitoring</h2>
+<p>Under each database is <b>System</b>.</p>
+<ul>
+<li><b>Statistics</b> runs <code>gstat</code>. Click the options below it to turn them on and
+off, and double-click Statistics to run.</li>
+<li><b>Validation</b> runs <code>gfix</code> the same way: validate, mend, sweep and more.
+<b>Mend</b> changes the database.</li>
+<li><b>Backup and restore</b> uses <code>gbak</code>: take a backup, replace the database
+with a backup, or restore to a new database.</li>
+<li><b>Users</b>: right-click for a new user, edit or delete.</li>
+<li><b>Monitoring</b> shows the transaction counters, who is connected with program and
+address, open transactions and queries that are running. Right-click to disconnect a
+connection or cancel a query. Double-click takes a new snapshot.</li>
+</ul>
+<p>A large gap between the next and the oldest active transaction means an old transaction
+is open. Old record versions cannot be cleaned up while it is.</p>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="taster"></a>
+<h2>Keyboard shortcuts</h2>
+<table border="1" cellpadding="3" cellspacing="0">
+<tr><td><b>F1</b></td><td>Help</td></tr>
+<tr><td><b>F9</b></td><td>Run SQL or script</td></tr>
+<tr><td><b>Ctrl+Enter</b></td><td>Run the statement at the cursor</td></tr>
+<tr><td><b>Shift+F9</b></td><td>Show plan without running</td></tr>
+<tr><td><b>Ctrl+F9</b></td><td>Run with profiler</td></tr>
+<tr><td><b>Esc</b></td><td>Cancel the script</td></tr>
+<tr><td><b>Ctrl+Space</b></td><td>Autocomplete</td></tr>
+<tr><td><b>Ctrl+/</b> or <b>Ctrl+Shift+7</b></td><td>Toggle comment</td></tr>
+<tr><td><b>Ctrl+K Ctrl+C</b> / <b>Ctrl+K Ctrl+U</b></td><td>Comment / uncomment</td></tr>
+<tr><td><b>Shift+Alt+A</b></td><td>Block comment</td></tr>
+<tr><td><b>Ctrl+O</b>, <b>Ctrl+S</b>, <b>Ctrl+P</b></td><td>Open, save and print</td></tr>
+<tr><td><b>Ctrl+C</b> in the grid</td><td>Copy the cell</td></tr>
+<tr><td><b>Ctrl+Shift+C</b></td><td>Copy everything, for a spreadsheet</td></tr>
+<tr><td><b>Insert</b> / <b>Ctrl+Delete</b></td><td>New row / delete the row</td></tr>
+<tr><td><b>Ctrl+mouse wheel</b></td><td>Zoom in the diagram</td></tr>
+</table>
+<p><a href="#innhold">Back to the contents</a></p>
+
+<hr>
+<a name="sprak"></a>
+<h2>Language and files</h2>
+<p>Choose Norwegian or English in the About window (double-click the logo) or by
+right-clicking the logo. The choice applies from the next start.</p>
+<p>The files next to the program:</p>
+<ul>
+<li><code>fbverktoy.ini</code>: the connections, with passwords.</li>
+<li><code>innstillinger.ini</code>: the language choice.</li>
+<li><code>eksempler.sql</code> and the <code>sql</code> folder: the examples, the queries
+and the placement in the diagrams.</li>
+<li>The <code>languages</code> folder: the translations.</li>
+</ul>
+<p><a href="#innhold">Back to the contents</a></p>
+
+</body>
+</html>

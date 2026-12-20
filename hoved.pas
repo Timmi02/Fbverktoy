@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil, om, sprak;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil, om, sprak, hjelp;
 
 type
   TTilkobling = class
@@ -118,6 +118,7 @@ type
     { Skript kjører, og Esc er trykket for å avbryte det. }
     Kjorer, AvbrytSkript: Boolean;
     KnappEksempler: TSpeedButton;
+    KnappHjelp: TSpeedButton;
     EksempelMeny, SqlMeny: TPopupMenu;
     SisteEksempel: string;
     VenterPaK: Boolean;
@@ -193,6 +194,8 @@ type
     procedure TreMeny(Sender: TObject; MousePos: TPoint; var Handled: Boolean);
     procedure OppdaterClick(Sender: TObject);
     procedure VisDataClick(Sender: TObject);
+    procedure HjelpClick(Sender: TObject);
+    function HjelpEmne: string;
     procedure TreKlikk(Sender: TObject);
     procedure RutenettDblClick(Sender: TObject);
     procedure VisFelt(F: TField);
@@ -1008,6 +1011,7 @@ resourcestring
   sKnappRollback = 'Rollback';
   sKnappEksempler = 'SQL-eksempler';
   sLogoTips = 'Om Fbverktoy (dobbeltklikk). Høyreklikk for språk.';
+  sKnappHjelp = 'Hjelp   (F1)';
   sMenyOm = 'Om Fbverktoy …';
   sMenySprak = 'Språk';
 
@@ -1799,6 +1803,8 @@ const
   ikBrukere = ikSystem + 4;
   ikBruker = ikSystem + 5;
   ikSikkerhet = ikSystem + 6;
+  { Hjelp i verktøylinjen, til venstre for logoen. }
+  ikHjelp = ikSystem + 7;
 
 function TypeBokstav(FeltType, Skala: Integer): Char;
 begin
@@ -2032,6 +2038,46 @@ begin
   Tilkoblinger.Free;
 end;
 
+procedure THovedForm.HjelpClick(Sender: TObject);
+begin
+  VisHjelp(HjelpEmne);
+end;
+
+function THovedForm.HjelpEmne: string;
+var
+  N: TTreeNode;
+begin
+  { Ankeret i hjelpeteksten for det man står i: treet, rutenettet eller fanen. }
+  if Tre.Focused then
+  begin
+    Result := 'treet';
+    N := Tre.Selected;
+    while N <> nil do
+    begin
+      if (N.Data <> nil) and (TNodeInfo(N.Data).Ikon = ikSystem) then
+        Exit('system');
+      N := N.Parent;
+    end;
+    Exit;
+  end;
+  if Rutenett.Focused then
+    Exit('resultat');
+  if Sider.ActivePage = SideMeta then
+    Result := 'metadata'
+  else if Sider.ActivePage = SidePlan then
+    Result := 'plan'
+  else if Sider.ActivePage = SideLogg then
+    Result := 'logg'
+  else if Sider.ActivePage = SideDiagram then
+    Result := 'diagram'
+  else if Sider.ActivePage = SideSammenlign then
+    Result := 'sammenlign'
+  else if Sider.ActivePage = SideProfil then
+    Result := 'profil'
+  else
+    Result := 'sql';
+end;
+
 procedure THovedForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   { Ctrl+K Ctrl+C og Ctrl+K Ctrl+U som i Visual Studio. }
@@ -2048,7 +2094,12 @@ begin
       Exit;
     end;
   end;
-  if Kjorer and (Key = VK_ESCAPE) then
+  if (Key = VK_F1) and (Shift = []) then
+  begin
+    VisHjelp(HjelpEmne);
+    Key := 0;
+  end
+  else if Kjorer and (Key = VK_ESCAPE) then
   begin
     AvbrytSkript := True;
     Key := 0;
@@ -2223,6 +2274,11 @@ begin
   LogoBilde.Hint := sLogoTips;
   LogoBilde.ShowHint := True;
   LogoBilde.OnDblClick := LogoDblClick;
+  KnappHjelp := VerktoyKnapp(ikHjelp, 0, sKnappHjelp, HjelpClick);
+  KnappHjelp.Align := alRight;
+  KnappHjelp.Width := 30;
+  KnappHjelp.Left := LogoBilde.Left - 30;
+  KnappHjelp.BorderSpacing.Right := 2;
   LogoBilde.PopupMenu := TPopupMenu.Create(Self);
   LogoBilde.PopupMenu.OnPopup := LogoMenyApnes;
   M := TMenuItem.Create(Self);
@@ -5195,6 +5251,14 @@ begin
     'aaaaaabaabaaaaaa'],
     [TColor($000000), TColor($848484), TColor($C6C6C6)]);
 
+
+  { ikHjelp: hvitt spørsmålstegn i en blå sirkel }
+  Ny;
+  C.Brush.Color := Blaa;
+  Penn(Marine);
+  C.Ellipse(K(1), K(1), K(15), K(15));
+  Tekst('?', 12, clWhite, False);
+  Ferdig;
 
   { De bleke variantene ligger etter alle ikonene: ikon + IkonAntall. }
   IkonAntall := Bilder.Count;

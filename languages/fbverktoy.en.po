@@ -186,6 +186,22 @@ msgstr "Save as DXF for LibreCAD …"
 msgid "Skriv ut …"
 msgstr "Print …"
 
+#: hjelp.shjelptittel
+msgid "Hjelp til Fbverktoy"
+msgstr "Fbverktoy help"
+
+#: hjelp.shjelpinnhold
+msgid "Innhold"
+msgstr "Contents"
+
+#: hjelp.shjelplukk
+msgid "Lukk"
+msgstr "Close"
+
+#: hjelp.shjelpmangler
+msgid "Hjelpeteksten mangler i programmet."
+msgstr "The help text is missing from the program."
+
 #: hoved.sqobjekt
 msgid "objekt"
 msgstr "object"
@@ -3056,6 +3072,10 @@ msgstr "SQL examples"
 #: hoved.slogotips
 msgid "Om Fbverktoy (dobbeltklikk). Høyreklikk for språk."
 msgstr "About Fbverktoy (double-click). Right-click for language."
+
+#: hoved.sknapphjelp
+msgid "Hjelp   (F1)"
+msgstr "Help   (F1)"
 
 #: hoved.smenyom
 msgid "Om Fbverktoy …"

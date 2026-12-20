@@ -186,6 +186,22 @@ msgstr ""
 msgid "Skriv ut …"
 msgstr ""
 
+#: hjelp.shjelptittel
+msgid "Hjelp til Fbverktoy"
+msgstr ""
+
+#: hjelp.shjelpinnhold
+msgid "Innhold"
+msgstr ""
+
+#: hjelp.shjelplukk
+msgid "Lukk"
+msgstr ""
+
+#: hjelp.shjelpmangler
+msgid "Hjelpeteksten mangler i programmet."
+msgstr ""
+
 #: hoved.sqobjekt
 msgid "objekt"
 msgstr ""
@@ -2937,6 +2953,10 @@ msgstr ""
 
 #: hoved.slogotips
 msgid "Om Fbverktoy (dobbeltklikk). Høyreklikk for språk."
+msgstr ""
+
+#: hoved.sknapphjelp
+msgid "Hjelp   (F1)"
 msgstr ""
 
 #: hoved.smenyom
