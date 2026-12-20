@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign;
 
 type
   TTilkobling = class
@@ -54,13 +54,6 @@ type
     Verdi: Int64;
     { SQL-definisjonen som vises i metadatavinduet for en detalj under en tabell. }
     Definisjon: string;
-  end;
-
-  { Datatypen til et felt eller domene, lest fra rdb$fields. }
-  TTypeInfo = record
-    Typ, Undertype, Skala, Lengde, Presisjon: Integer;
-    Tegnsett, Sortering, Standard, Sjekk, Beregnet: string;
-    IkkeNull: Boolean;
   end;
 
   { THovedForm }
@@ -106,6 +99,8 @@ type
     Deler: TSplitter;
     Sider: TPageControl;
     SideSQL, SideMeta, SidePlan, SideLogg: TTabSheet;
+    SideSammenlign: TTabSheet;
+    SammenlignVis: TSammenligningVisning;
     SideDiagram: TTabSheet;
     DiagramVis: TDiagramVisning;
     DiagramFor: TTilkobling;
@@ -333,6 +328,9 @@ type
     procedure DiagramClick(Sender: TObject);
     function DiagramFil(T: TTilkobling): string;
     procedure DiagramEndret(Sender: TObject);
+    function SammenlignKoble(Indeks: Integer; MaalDb: TIBDatabase): Boolean;
+    procedure SammenlignClick(Sender: TObject);
+    procedure FyllSammenlign;
     procedure DiagramLesInn(Sender: TObject);
     procedure DiagramFkSql(const Fra, FraFelt, Til, TilFelt: string);
     procedure VisIDiagramClick(Sender: TObject);
@@ -1255,62 +1253,6 @@ begin
     Result := Trim(Copy(Result, Length(Nokkelord) + 1, MaxInt));
 end;
 
-function TypeTekst(const T: TTypeInfo): string;
-  function Tall(const Navn: string; StdPresisjon: Integer): string;
-  var
-    P: Integer;
-  begin
-    if (T.Undertype in [1, 2]) or (T.Skala < 0) then
-    begin
-      P := T.Presisjon;
-      if P = 0 then
-        P := StdPresisjon;
-      if T.Undertype = 2 then
-        Result := 'DECIMAL'
-      else
-        Result := 'NUMERIC';
-      Result := Result + '(' + IntToStr(P) + ', ' + IntToStr(-T.Skala) + ')';
-    end
-    else
-      Result := Navn;
-  end;
-begin
-  case T.Typ of
-    7: Result := Tall('SMALLINT', 4);
-    8: Result := Tall('INTEGER', 9);
-    16: Result := Tall('BIGINT', 18);
-    26: Result := Tall('INT128', 38);
-    9: Result := 'QUAD';
-    10: Result := 'FLOAT';
-    11, 27: Result := Tall('DOUBLE PRECISION', 15);
-    12: Result := 'DATE';
-    13: Result := 'TIME';
-    28: Result := 'TIME WITH TIME ZONE';
-    35: Result := 'TIMESTAMP';
-    29: Result := 'TIMESTAMP WITH TIME ZONE';
-    14: Result := 'CHAR(' + IntToStr(T.Lengde) + ')';
-    37: Result := 'VARCHAR(' + IntToStr(T.Lengde) + ')';
-    40: Result := 'CSTRING(' + IntToStr(T.Lengde) + ')';
-    23: Result := 'BOOLEAN';
-    24: Result := 'DECFLOAT(16)';
-    25: Result := 'DECFLOAT(34)';
-    261:
-      case T.Undertype of
-        0: Result := 'BLOB SUB_TYPE BINARY';
-        1: Result := 'BLOB SUB_TYPE TEXT';
-      else
-        Result := 'BLOB SUB_TYPE ' + IntToStr(T.Undertype);
-      end;
-  else
-    Result := 'ukjent type ' + IntToStr(T.Typ);
-  end;
-end;
-
-function HarTegnsett(const T: TTypeInfo): Boolean;
-begin
-  Result := (T.Typ in [14, 37, 40]) or ((T.Typ = 261) and (T.Undertype = 1));
-end;
-
 procedure DelSti(const Sti: string; out Vert, Fil: string);
 var
   P: Integer;
@@ -1688,6 +1630,14 @@ begin
   DiagramVis.OnEndret := DiagramEndret;
   DiagramVis.OnLesInn := DiagramLesInn;
   DiagramVis.OnFkSql := DiagramFkSql;
+  SideSammenlign := TTabSheet.Create(Self);
+  SideSammenlign.PageControl := Sider;
+  SideSammenlign.Caption := 'Sammenlign';
+  SammenlignVis := TSammenligningVisning.Create(Self);
+  SammenlignVis.Parent := SideSammenlign;
+  SammenlignVis.Align := alClient;
+  SammenlignVis.OnKoble := SammenlignKoble;
+  SammenlignVis.OnMelding := SettStatus;
 
   SqlFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(SqlFarge);
@@ -1748,6 +1698,10 @@ begin
   MetaTekst.ReadOnly := True;
   KlareEditor(MetaTekst);
   MetaTekst.Highlighter := MetaFarge;
+  KlareEditor(SammenlignVis.EdA);
+  KlareEditor(SammenlignVis.EdB);
+  SammenlignVis.EdA.Highlighter := MetaFarge;
+  SammenlignVis.EdB.Highlighter := MetaFarge;
   MetaTekst.OnStatusChange := MetaEndret;
   MetaLinjal.Font.Assign(MetaTekst.Font);
   MetaLinjal.Height := MetaTekst.LineHeight + 4;
@@ -2986,11 +2940,10 @@ begin
           Punkt('Koble til', KobleTilClick);
         Punkt('Endre …', EndreClick);
         Punkt('Slett', SlettClick);
+        Punkt('-', nil);
         if Inne then
-        begin
-          Punkt('-', nil);
           Punkt('ER-diagram', DiagramClick);
-        end;
+        Punkt('Sammenlign med …', SammenlignClick);
         Punkt('-', nil);
         Punkt('Sikkerhetskopi …', SikkerhetskopiClick);
         Punkt('Erstatt med sikkerhetskopi …', ErstattClick);
@@ -4882,36 +4835,6 @@ begin
   finally
     Linjer.Free;
   end;
-end;
-
-const
-  { Kolonnene som LesType trenger, fra rdb$fields f med tegnsett og sortering. }
-  TypeFelter =
-    'f.rdb$field_type typ, coalesce(f.rdb$field_sub_type, 0) undertype, ' +
-    'coalesce(f.rdb$field_scale, 0) skala, ' +
-    'coalesce(f.rdb$character_length, f.rdb$field_length, 0) lengde, ' +
-    'coalesce(f.rdb$field_precision, 0) presisjon, ' +
-    'trim(cs.rdb$character_set_name) tegnsett, trim(co.rdb$collation_name) sortering, ' +
-    'f.rdb$default_source standard, f.rdb$validation_source sjekk, ' +
-    'f.rdb$computed_source beregnet, coalesce(f.rdb$null_flag, 0) ikkenull ';
-  TypeKobling =
-    'left join rdb$character_sets cs on cs.rdb$character_set_id = f.rdb$character_set_id ' +
-    'left join rdb$collations co on co.rdb$character_set_id = f.rdb$character_set_id ' +
-    'and co.rdb$collation_id = f.rdb$collation_id ';
-
-function LesType(Q: TIBSQL): TTypeInfo;
-begin
-  Result.Typ := Q.FieldByName('TYP').AsInteger;
-  Result.Undertype := Q.FieldByName('UNDERTYPE').AsInteger;
-  Result.Skala := Q.FieldByName('SKALA').AsInteger;
-  Result.Lengde := Q.FieldByName('LENGDE').AsInteger;
-  Result.Presisjon := Q.FieldByName('PRESISJON').AsInteger;
-  Result.Tegnsett := Trim(Q.FieldByName('TEGNSETT').AsString);
-  Result.Sortering := Trim(Q.FieldByName('SORTERING').AsString);
-  Result.Standard := Trim(Q.FieldByName('STANDARD').AsString);
-  Result.Sjekk := Trim(Q.FieldByName('SJEKK').AsString);
-  Result.Beregnet := Trim(Q.FieldByName('BEREGNET').AsString);
-  Result.IkkeNull := Q.FieldByName('IKKENULL').AsInteger = 1;
 end;
 
 procedure THovedForm.LeggTypeDetaljer(Forelder: TTreeNode; const T: TTypeInfo);
@@ -9614,6 +9537,57 @@ begin
   end;
 end;
 
+procedure THovedForm.FyllSammenlign;
+var
+  L: TStringList;
+  I: Integer;
+begin
+  L := TStringList.Create;
+  try
+    for I := 0 to Tilkoblinger.Count - 1 do
+      L.Add(TTilkobling(Tilkoblinger[I]).Navn);
+    SammenlignVis.SettTilkoblinger(L);
+  finally
+    L.Free;
+  end;
+  if (SammenlignVis.KomboA.ItemIndex < 0) and (Aktiv <> nil) then
+    SammenlignVis.VelgA(Aktiv.Navn);
+end;
+
+function THovedForm.SammenlignKoble(Indeks: Integer; MaalDb: TIBDatabase): Boolean;
+var
+  T: TTilkobling;
+begin
+  { Sammenligningen kobler til selv, uten å røre tilkoblingen i treet. }
+  Result := False;
+  if (Indeks < 0) or (Indeks >= Tilkoblinger.Count) then
+    Exit;
+  T := TTilkobling(Tilkoblinger[Indeks]);
+  if T.Passord = '' then
+  begin
+    if not RedigerTilkobling(T, 'Passord for ' + T.Navn) then
+      Exit;
+    SkrivTilkoblinger;
+  end;
+  MaalDb.DatabaseName := T.Sti;
+  MaalDb.Params.Clear;
+  MaalDb.Params.Add('user_name=' + T.Bruker);
+  MaalDb.Params.Add('password=' + T.Passord);
+  if T.Tegnsett <> '' then
+    MaalDb.Params.Add('lc_ctype=' + T.Tegnsett);
+  Result := True;
+end;
+
+procedure THovedForm.SammenlignClick(Sender: TObject);
+begin
+  if MenyTilkobling = nil then
+    Exit;
+  Sider.ActivePage := SideSammenlign;
+  FyllSammenlign;
+  SammenlignVis.VelgA(MenyTilkobling.Navn);
+  SettStatus('Velg databasen ' + MenyTilkobling.Navn + ' skal sammenlignes med (B), og trykk Sammenlign');
+end;
+
 procedure THovedForm.DiagramLesInn(Sender: TObject);
 begin
   LagDiagram;
@@ -11363,6 +11337,8 @@ begin
   { Diagrammet tegnes første gang fanen åpnes for en tilkobling. }
   if (Sider.ActivePage = SideDiagram) and DB.Connected and (DiagramFor <> Aktiv) then
     LagDiagram;
+  if Sider.ActivePage = SideSammenlign then
+    FyllSammenlign;
   OppdaterVerktoy;
 end;
 

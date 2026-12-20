@@ -54,6 +54,14 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
     legge til en relasjon selv. Valgene lagres i samme fil.
   - Eksport som PNG, SVG og DXF (R12, med lag for tabeller, felter, typer og
     hver slags relasjon, for LibreCAD og AutoCAD), og utskrift på ett ark.
+- Sammenligning av strukturen i to databaser (fanen Sammenlign, eller
+  «Sammenlign med …» på databasen i treet): tabeller, felter, nøkler, sjekker,
+  indekser, views, prosedyrer, funksjoner, pakker, triggere, generatorer,
+  unntak og domener. Listen viser hva som er ulikt og hva som bare finnes i
+  den ene, og definisjonene vises side om side med de endrede linjene merket.
+  Mellomrom og tomme linjer teller ikke, og navn Firebird har laget selv
+  (INTEG_…, RDB$…) gir ikke forskjeller. Databasene leses bare, ingenting
+  endres.
 - Dobbeltklikk på et felt i resultatet viser innholdet som bilde (PNG, JPEG,
   GIF, BMP, TIFF, ICO, også Delphi-bilder med eget hode), tekst (UTF-8 eller
   Windows-1252, med linjebryting) eller hex for binærdata.
