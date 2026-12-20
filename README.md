@@ -97,6 +97,25 @@ fra `PATH`.
 
     lazbuild fbverktoy.lpi
 
+## Språk
+
+Norsk eller engelsk velges i Om-vinduet eller ved å høyreklikke logoen, og
+gjelder fra neste oppstart. Valget lagres i `innstillinger.ini` ved siden av
+programmet. Uten valg er programmet på norsk; «Som systemet» følger språket
+maskinen er satt opp med.
+
+Tekstene er `resourcestring` på norsk, og oversettelsene ligger i
+`languages/fbverktoy.<språk>.po`, som leses ved oppstart. Mappen må ligge ved
+siden av programmet. Lazarus-IDE-en oppdaterer `.po`-filene når prosjektet
+bygges (i18n er slått på). Med lazbuild gjør `lag_po.py` det samme:
+
+    lazbuild fbverktoy.lpi && python3 lag_po.py --mangler
+
+Nye tekster får tom oversettelse, og endrede tekster merkes fuzzy, så de ikke
+brukes før oversettelsen er sett over. Et nytt språk er en kopi av
+`fbverktoy.pot` med navnet `fbverktoy.<språk>.po`; valget i programmet har
+foreløpig bare norsk og engelsk.
+
 ## Tilkoblinger
 
 Tilkoblingene lagres i `fbverktoy.ini` ved siden av programmet, med

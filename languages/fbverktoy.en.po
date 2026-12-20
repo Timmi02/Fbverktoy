@@ -1,0 +1,115 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: hoved.sknappnyfil
+msgid "Nytt SQL-vindu"
+msgstr "New SQL window"
+
+#: hoved.sknappapne
+msgid "Åpne SQL-fil (Ctrl+O)"
+msgstr "Open SQL file (Ctrl+O)"
+
+#: hoved.sknapplagre
+msgid "Lagre SQL-fil (Ctrl+S)"
+msgstr "Save SQL file (Ctrl+S)"
+
+#: hoved.sknappskrivut
+msgid "Skriv ut (Ctrl+P)"
+msgstr "Print (Ctrl+P)"
+
+#: hoved.sknappklipp
+msgid "Klipp ut (Ctrl+X)"
+msgstr "Cut (Ctrl+X)"
+
+#: hoved.sknappkopier
+msgid "Kopier (Ctrl+C)"
+msgstr "Copy (Ctrl+C)"
+
+#: hoved.sknappliminn
+msgid "Lim inn (Ctrl+V)"
+msgstr "Paste (Ctrl+V)"
+
+#: hoved.sknappangre
+msgid "Angre (Ctrl+Z)"
+msgstr "Undo (Ctrl+Z)"
+
+#: hoved.sknappkjor
+msgid "Kjør SQL eller skript (F9). Ctrl+Enter kjører setningen ved markøren"
+msgstr "Run SQL or script (F9). Ctrl+Enter runs the statement at the cursor"
+
+#: hoved.sknappcommit
+msgid "Commit"
+msgstr "Commit"
+
+#: hoved.sknapprollback
+msgid "Rollback"
+msgstr "Rollback"
+
+#: hoved.sknappeksempler
+msgid "SQL-eksempler"
+msgstr "SQL examples"
+
+#: hoved.slogotips
+msgid "Om Fbverktoy (dobbeltklikk). Høyreklikk for språk."
+msgstr "About Fbverktoy (double-click). Right-click for language."
+
+#: hoved.smenyom
+msgid "Om Fbverktoy …"
+msgstr "About Fbverktoy …"
+
+#: hoved.smenysprak
+msgid "Språk"
+msgstr "Language"
+
+#: om.somtittel
+msgid "Om Fbverktoy"
+msgstr "About Fbverktoy"
+
+#: om.somundertittel
+msgid "Verktøy for Firebird-databaser"
+msgstr "Tool for Firebird databases"
+
+#: om.somversjon
+#, object-pascal-format
+msgid "Versjon %s, bygd %s"
+msgstr "Version %s, built %s"
+
+#: om.somlisens
+msgid "© 2026 Atle Timland, Timland Data. MIT-lisens."
+msgstr "© 2026 Atle Timland, Timland Data. MIT License."
+
+#: om.somclaude
+msgid "Utviklet sammen med Claude (Opus 5.5) fra Anthropic."
+msgstr "Developed together with Claude (Opus 5.5) from Anthropic."
+
+#: om.somlaget
+#, object-pascal-format
+msgid "Laget med Lazarus %s og Free Pascal %s."
+msgstr "Made with Lazarus %s and Free Pascal %s."
+
+#: om.somklient
+#, object-pascal-format
+msgid "Firebird-klient: %s"
+msgstr "Firebird client: %s"
+
+#: om.somtilkoblet
+#, object-pascal-format
+msgid "Tilkoblet: Firebird %s (%s)"
+msgstr "Connected: Firebird %s (%s)"
+
+#: om.somsprak
+msgid "Språk:"
+msgstr "Language:"
+
+#: om.ssprakauto
+#, object-pascal-format
+msgid "Som systemet (%s)"
+msgstr "Same as system (%s)"
+
+#: om.sspraknorsk
+msgid "Norsk"
+msgstr "Norsk"
+
+#: om.ssprakengelsk
+msgid "English"
+msgstr "English"

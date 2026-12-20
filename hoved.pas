@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil, om;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil, om, sprak;
 
 type
   TTilkobling = class
@@ -337,6 +337,8 @@ type
     procedure KjorMedProfiler;
     procedure ProfilerClick(Sender: TObject);
     procedure LogoDblClick(Sender: TObject);
+    procedure LogoMenyApnes(Sender: TObject);
+    procedure SprakClick(Sender: TObject);
     function GodtaProfilTabeller: Boolean;
     procedure FyllSammenlign;
     procedure DiagramLesInn(Sender: TObject);
@@ -390,6 +392,24 @@ var
 implementation
 
 {$R *.lfm}
+
+resourcestring
+  { Verktøylinjen }
+  sKnappNyFil = 'Nytt SQL-vindu';
+  sKnappApne = 'Åpne SQL-fil (Ctrl+O)';
+  sKnappLagre = 'Lagre SQL-fil (Ctrl+S)';
+  sKnappSkrivUt = 'Skriv ut (Ctrl+P)';
+  sKnappKlipp = 'Klipp ut (Ctrl+X)';
+  sKnappKopier = 'Kopier (Ctrl+C)';
+  sKnappLimInn = 'Lim inn (Ctrl+V)';
+  sKnappAngre = 'Angre (Ctrl+Z)';
+  sKnappKjor = 'Kjør SQL eller skript (F9). Ctrl+Enter kjører setningen ved markøren';
+  sKnappCommit = 'Commit';
+  sKnappRollback = 'Rollback';
+  sKnappEksempler = 'SQL-eksempler';
+  sLogoTips = 'Om Fbverktoy (dobbeltklikk). Høyreklikk for språk.';
+  sMenyOm = 'Om Fbverktoy …';
+  sMenySprak = 'Språk';
 
 type
   TEksempel = class
@@ -1533,6 +1553,8 @@ end;
 procedure THovedForm.ByggVindu;
 var
   LogoPng: TPortableNetworkGraphic;
+  M, Sm: TMenuItem;
+  V: TSprakValg;
 
   function VerktoyKnapp(Ikon, Venstre: Integer; const Tips: string;
     Hendelse: TNotifyEvent): TSpeedButton;
@@ -1566,21 +1588,21 @@ begin
   Verktoy.Align := alTop;
   Verktoy.Height := 32;
   Verktoy.BevelOuter := bvNone;
-  KnappNyFil := VerktoyKnapp(ikNyFil, 4, 'Nytt SQL-vindu', NyFilClick);
-  KnappApne := VerktoyKnapp(ikApne, 34, 'Åpne SQL-fil (Ctrl+O)', ApneClick);
-  KnappLagre := VerktoyKnapp(ikLagre, 64, 'Lagre SQL-fil (Ctrl+S)', LagreClick);
-  KnappSkrivUt := VerktoyKnapp(ikSkrivUt, 94, 'Skriv ut (Ctrl+P)', SkrivUtClick);
+  KnappNyFil := VerktoyKnapp(ikNyFil, 4, sKnappNyFil, NyFilClick);
+  KnappApne := VerktoyKnapp(ikApne, 34, sKnappApne, ApneClick);
+  KnappLagre := VerktoyKnapp(ikLagre, 64, sKnappLagre, LagreClick);
+  KnappSkrivUt := VerktoyKnapp(ikSkrivUt, 94, sKnappSkrivUt, SkrivUtClick);
   Skille(128);
-  KnappKlipp := VerktoyKnapp(ikKlipp, 134, 'Klipp ut (Ctrl+X)', KlippClick);
-  KnappKopier := VerktoyKnapp(ikKopier, 164, 'Kopier (Ctrl+C)', KopierClick);
-  KnappLimInn := VerktoyKnapp(ikLimInn, 194, 'Lim inn (Ctrl+V)', LimInnClick);
-  KnappAngre := VerktoyKnapp(ikAngre, 224, 'Angre (Ctrl+Z)', AngreClick);
+  KnappKlipp := VerktoyKnapp(ikKlipp, 134, sKnappKlipp, KlippClick);
+  KnappKopier := VerktoyKnapp(ikKopier, 164, sKnappKopier, KopierClick);
+  KnappLimInn := VerktoyKnapp(ikLimInn, 194, sKnappLimInn, LimInnClick);
+  KnappAngre := VerktoyKnapp(ikAngre, 224, sKnappAngre, AngreClick);
   Skille(258);
-  KnappKjor := VerktoyKnapp(ikKjor, 264, 'Kjør SQL eller skript (F9). Ctrl+Enter kjører setningen ved markøren', KjorClick);
-  KnappCommit := VerktoyKnapp(ikCommit, 294, 'Commit', CommitClick);
-  KnappRollback := VerktoyKnapp(ikRollback, 324, 'Rollback', RollbackClick);
+  KnappKjor := VerktoyKnapp(ikKjor, 264, sKnappKjor, KjorClick);
+  KnappCommit := VerktoyKnapp(ikCommit, 294, sKnappCommit, CommitClick);
+  KnappRollback := VerktoyKnapp(ikRollback, 324, sKnappRollback, RollbackClick);
   Skille(358);
-  KnappEksempler := VerktoyKnapp(ikEksempler, 364, 'SQL-eksempler', EksemplerClick);
+  KnappEksempler := VerktoyKnapp(ikEksempler, 364, sKnappEksempler, EksemplerClick);
   EksempelMeny := TPopupMenu.Create(Self);
   { Logoen til høyre; dobbeltklikk viser Om-vinduet. }
   LogoBilde := TImage.Create(Self);
@@ -1596,9 +1618,31 @@ begin
   finally
     LogoPng.Free;
   end;
-  LogoBilde.Hint := 'Om Fbverktoy (dobbeltklikk)';
+  LogoBilde.Hint := sLogoTips;
   LogoBilde.ShowHint := True;
   LogoBilde.OnDblClick := LogoDblClick;
+  LogoBilde.PopupMenu := TPopupMenu.Create(Self);
+  LogoBilde.PopupMenu.OnPopup := LogoMenyApnes;
+  M := TMenuItem.Create(Self);
+  M.Caption := sMenyOm;
+  M.OnClick := LogoDblClick;
+  LogoBilde.PopupMenu.Items.Add(M);
+  M := TMenuItem.Create(Self);
+  M.Caption := '-';
+  LogoBilde.PopupMenu.Items.Add(M);
+  Sm := TMenuItem.Create(Self);
+  Sm.Caption := sMenySprak;
+  LogoBilde.PopupMenu.Items.Add(Sm);
+  for V := Low(TSprakValg) to High(TSprakValg) do
+  begin
+    M := TMenuItem.Create(Self);
+    M.Caption := SprakNavn(V);
+    M.Tag := Ord(V);
+    M.RadioItem := True;
+    M.GroupIndex := 1;
+    M.OnClick := SprakClick;
+    Sm.Add(M);
+  end;
 
   Status := TStatusBar.Create(Self);
   Status.Parent := Self;
@@ -11337,6 +11381,21 @@ begin
       Server := '';
     end;
   VisOm(Server, DB.DatabaseName);
+end;
+
+procedure THovedForm.LogoMenyApnes(Sender: TObject);
+var
+  I: Integer;
+  Sm: TMenuItem;
+begin
+  Sm := LogoBilde.PopupMenu.Items[2];
+  for I := 0 to Sm.Count - 1 do
+    Sm[I].Checked := Sm[I].Tag = Ord(SprakValg);
+end;
+
+procedure THovedForm.SprakClick(Sender: TObject);
+begin
+  VelgSprak(TSprakValg(TMenuItem(Sender).Tag));
 end;
 
 procedure THovedForm.ProfilerClick(Sender: TObject);

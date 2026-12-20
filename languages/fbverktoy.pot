@@ -1,0 +1,115 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: hoved.sknappnyfil
+msgid "Nytt SQL-vindu"
+msgstr ""
+
+#: hoved.sknappapne
+msgid "Åpne SQL-fil (Ctrl+O)"
+msgstr ""
+
+#: hoved.sknapplagre
+msgid "Lagre SQL-fil (Ctrl+S)"
+msgstr ""
+
+#: hoved.sknappskrivut
+msgid "Skriv ut (Ctrl+P)"
+msgstr ""
+
+#: hoved.sknappklipp
+msgid "Klipp ut (Ctrl+X)"
+msgstr ""
+
+#: hoved.sknappkopier
+msgid "Kopier (Ctrl+C)"
+msgstr ""
+
+#: hoved.sknappliminn
+msgid "Lim inn (Ctrl+V)"
+msgstr ""
+
+#: hoved.sknappangre
+msgid "Angre (Ctrl+Z)"
+msgstr ""
+
+#: hoved.sknappkjor
+msgid "Kjør SQL eller skript (F9). Ctrl+Enter kjører setningen ved markøren"
+msgstr ""
+
+#: hoved.sknappcommit
+msgid "Commit"
+msgstr ""
+
+#: hoved.sknapprollback
+msgid "Rollback"
+msgstr ""
+
+#: hoved.sknappeksempler
+msgid "SQL-eksempler"
+msgstr ""
+
+#: hoved.slogotips
+msgid "Om Fbverktoy (dobbeltklikk). Høyreklikk for språk."
+msgstr ""
+
+#: hoved.smenyom
+msgid "Om Fbverktoy …"
+msgstr ""
+
+#: hoved.smenysprak
+msgid "Språk"
+msgstr ""
+
+#: om.somtittel
+msgid "Om Fbverktoy"
+msgstr ""
+
+#: om.somundertittel
+msgid "Verktøy for Firebird-databaser"
+msgstr ""
+
+#: om.somversjon
+#, object-pascal-format
+msgid "Versjon %s, bygd %s"
+msgstr ""
+
+#: om.somlisens
+msgid "© 2026 Atle Timland, Timland Data. MIT-lisens."
+msgstr ""
+
+#: om.somclaude
+msgid "Utviklet sammen med Claude (Opus 5.5) fra Anthropic."
+msgstr ""
+
+#: om.somlaget
+#, object-pascal-format
+msgid "Laget med Lazarus %s og Free Pascal %s."
+msgstr ""
+
+#: om.somklient
+#, object-pascal-format
+msgid "Firebird-klient: %s"
+msgstr ""
+
+#: om.somtilkoblet
+#, object-pascal-format
+msgid "Tilkoblet: Firebird %s (%s)"
+msgstr ""
+
+#: om.somsprak
+msgid "Språk:"
+msgstr ""
+
+#: om.ssprakauto
+#, object-pascal-format
+msgid "Som systemet (%s)"
+msgstr ""
+
+#: om.sspraknorsk
+msgid "Norsk"
+msgstr ""
+
+#: om.ssprakengelsk
+msgid "English"
+msgstr ""

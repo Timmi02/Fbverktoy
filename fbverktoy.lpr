@@ -4,7 +4,7 @@ program fbverktoy;
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
-  Interfaces, Forms, hoved;
+  Interfaces, Forms, sprak, hoved;
 
 {$R *.res}
 
