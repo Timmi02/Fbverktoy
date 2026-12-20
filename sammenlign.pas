@@ -160,6 +160,11 @@ function EnLinjeFeil(const S: string): string;
 
 implementation
 
+resourcestring
+  { -- menyer og faner -- }
+  sSMSkriptForDetValgteGjorBLikA = 'Skript for det valgte: gjør B lik A';
+  sSMSkriptForAltGjorBLikA = 'Skript for alt: gjør B lik A';
+
 { ---------------------------------------------------------------- hjelpere }
 
 function Normal(const S: string): string;
@@ -1815,8 +1820,8 @@ begin
   FListe.HideSelection := False;
   FListe.OnChange := @ListeValgt;
   FListeMeny := TPopupMenu.Create(Self);
-  FListeMeny.Items.Add(NewItem('Skript for det valgte: gjør B lik A', 0, False, True, @SkriptValgtClick, 0, ''));
-  FListeMeny.Items.Add(NewItem('Skript for alt: gjør B lik A', 0, False, True, @SkriptAltClick, 0, ''));
+  FListeMeny.Items.Add(NewItem(sSMSkriptForDetValgteGjorBLikA, 0, False, True, @SkriptValgtClick, 0, ''));
+  FListeMeny.Items.Add(NewItem(sSMSkriptForAltGjorBLikA, 0, False, True, @SkriptAltClick, 0, ''));
   FListe.PopupMenu := FListeMeny;
 
   Deler := TSplitter.Create(Self);

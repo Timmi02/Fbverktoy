@@ -231,6 +231,28 @@ type
 
 implementation
 
+resourcestring
+  { -- menyer og faner -- }
+  sDMVisBare = 'Vis bare %s og naboene';
+  sDMLeggTilRelasjon = 'Legg til relasjon fra %s …';
+  sDMEkteFremmednokkel = 'Ekte fremmednøkkel %s';
+  sDMGodkjent = 'godkjent';
+  sDMArtFremmed = 'fremmednøkkel';
+  sDMArtGjettet = 'gjettet';
+  sDMArtEnTilEn = '1:1, gjettet';
+  sDMGjenopprettFjernede = 'Gjenopprett fjernede relasjoner (%d)';
+  sDMGodkjennRelasjonen = 'Godkjenn relasjonen';
+  sDMFjernRelasjonen = 'Fjern relasjonen';
+  sDMSQLForFremmednokkel = 'SQL for fremmednøkkel …';
+  sDMVisHeleDatabasen = 'Vis hele databasen';
+  sDMTilpassTilVinduet = 'Tilpass til vinduet';
+  sDMZoom100 = 'Zoom 100 %';
+  sDMPlasserAutomatiskPaNytt = 'Plasser automatisk på nytt';
+  sDMLagreSomBildePNG = 'Lagre som bilde (PNG) …';
+  sDMLagreSomSVG = 'Lagre som SVG …';
+  sDMLagreSomDXFForLibreCAD = 'Lagre som DXF for LibreCAD …';
+  sDMSkrivUt = 'Skriv ut …';
+
 const
   FontHoyde = 12;     { piksler ved zoom 1 }
   Marg = 40;
@@ -1506,8 +1528,16 @@ procedure TDiagramVisning.ByggMeny(X, Y: Integer);
     FMeny.Items.Add(NewItem(Tekst, 0, False, Assigned(Hendelse), Hendelse, 0, ''));
   end;
 
-const
-  Arter: array[TRelArt] of string = ('fremmednøkkel', 'gjettet', '1:1, gjettet');
+  function ArtTekst(A: TRelArt): string;
+  begin
+    case A of
+      raEkte: Result := sDMArtFremmed;
+      raGjettet: Result := sDMArtGjettet;
+    else
+      Result := sDMArtEnTilEn;
+    end;
+  end;
+
 var
   N: Integer;
   MY: Double;
@@ -1528,9 +1558,9 @@ begin
     else
       Punkt(FMenyTab.Navn, nil);
     if Diagram.Utsnitt <> FMenyTab.Navn then
-      Punkt('Vis bare ' + FMenyTab.Navn + ' og naboene', @UtsnittClick);
+      Punkt(Format(sDMVisBare, [FMenyTab.Navn]), @UtsnittClick);
     if FMenyFelt <> '' then
-      Punkt('Legg til relasjon fra ' + FMenyFelt + ' …', @KobleClick);
+      Punkt(Format(sDMLeggTilRelasjon, [FMenyFelt]), @KobleClick);
     FMeny.Items.Add(NewLine);
   end
   else
@@ -1540,44 +1570,43 @@ begin
     begin
       if FMenyRel.Bekreftet then
         Punkt(FMenyRel.Fra.Navn + '.' + FMenyRel.FraFelt + ' → ' + FMenyRel.Til.Navn + '.' +
-          FMenyRel.TilFelt + '  (godkjent)', nil)
+          FMenyRel.TilFelt + '  (' + sDMGodkjent + ')', nil)
       else
         Punkt(FMenyRel.Fra.Navn + '.' + FMenyRel.FraFelt + ' → ' + FMenyRel.Til.Navn + '.' +
-          FMenyRel.TilFelt + '  (' + Arter[FMenyRel.Art] + ')', nil);
+          FMenyRel.TilFelt + '  (' + ArtTekst(FMenyRel.Art) + ')', nil);
       if FMenyRel.Art = raEkte then
-        Punkt('Ekte fremmednøkkel ' + FMenyRel.Navn, nil)
+        Punkt(Format(sDMEkteFremmednokkel, [FMenyRel.Navn]), nil)
       else
       begin
         if not FMenyRel.Bekreftet then
-          Punkt('Godkjenn relasjonen', @GodkjennClick);
-        Punkt('Fjern relasjonen', @FjernClick);
-        Punkt('SQL for fremmednøkkel …', @SqlClick);
+          Punkt(sDMGodkjennRelasjonen, @GodkjennClick);
+        Punkt(sDMFjernRelasjonen, @FjernClick);
+        Punkt(sDMSQLForFremmednokkel, @SqlClick);
       end;
       FMeny.Items.Add(NewLine);
     end;
   end;
   if Diagram.Utsnitt <> '' then
-    Punkt('Vis hele databasen', @HeleClick);
-  Punkt('Tilpass til vinduet', @TilpassClick);
-  Punkt('Zoom 100 %', @HundreClick);
+    Punkt(sDMVisHeleDatabasen, @HeleClick);
+  Punkt(sDMTilpassTilVinduet, @TilpassClick);
+  Punkt(sDMZoom100, @HundreClick);
   if Diagram.Utsnitt = '' then
   begin
     FMeny.Items.Add(NewLine);
-    Punkt('Plasser automatisk på nytt', @PlasserClick);
+    Punkt(sDMPlasserAutomatiskPaNytt, @PlasserClick);
   end;
   if Diagram.Fjernet.Count > 0 then
-    Punkt('Gjenopprett fjernede relasjoner (' + IntToStr(Diagram.Fjernet.Count) + ')',
-      @GjenopprettClick);
+    Punkt(Format(sDMGjenopprettFjernede, [Diagram.Fjernet.Count]), @GjenopprettClick);
   if Diagram.Tabeller.Count > 0 then
   begin
     FMeny.Items.Add(NewLine);
-    FMeny.Items.Add(NewItem('Lagre som bilde (PNG) …', 0, False, True, @EksportClick, 0, ''));
+    FMeny.Items.Add(NewItem(sDMLagreSomBildePNG, 0, False, True, @EksportClick, 0, ''));
     FMeny.Items[FMeny.Items.Count - 1].Tag := 1;
-    FMeny.Items.Add(NewItem('Lagre som SVG …', 0, False, True, @EksportClick, 0, ''));
+    FMeny.Items.Add(NewItem(sDMLagreSomSVG, 0, False, True, @EksportClick, 0, ''));
     FMeny.Items[FMeny.Items.Count - 1].Tag := 2;
-    FMeny.Items.Add(NewItem('Lagre som DXF for LibreCAD …', 0, False, True, @EksportClick, 0, ''));
+    FMeny.Items.Add(NewItem(sDMLagreSomDXFForLibreCAD, 0, False, True, @EksportClick, 0, ''));
     FMeny.Items[FMeny.Items.Count - 1].Tag := 3;
-    Punkt('Skriv ut …', @SkrivUtClick);
+    Punkt(sDMSkrivUt, @SkrivUtClick);
   end;
 end;
 

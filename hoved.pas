@@ -394,6 +394,86 @@ implementation
 {$R *.lfm}
 
 resourcestring
+  { -- menyer og faner -- }
+  sMNyDatabasePa = 'Ny database på %s …';
+  sMGjenopprettDatabasePa = 'Gjenopprett database på %s …';
+  sMGaTil = 'Gå til %s';
+  sMSQL = 'SQL';
+  sMMetadata = 'Metadata';
+  sMPlan = 'Plan';
+  sMLogg = 'Logg';
+  sMDiagram = 'Diagram';
+  sMSammenlign = 'Sammenlign';
+  sMProfil = 'Profil';
+  sMNyDatabase = 'Ny database …';
+  sMGjenopprettDatabase = 'Gjenopprett database …';
+  sMKobleFra = 'Koble fra';
+  sMKobleTil = 'Koble til';
+  sMEndre = 'Endre …';
+  sMSlett = 'Slett';
+  sMERDiagram = 'ER-diagram';
+  sMSammenlignMed = 'Sammenlign med …';
+  sMSikkerhetskopi = 'Sikkerhetskopi …';
+  sMErstattMedSikkerhetskopi = 'Erstatt med sikkerhetskopi …';
+  sMOppdater = 'Oppdater';
+  sMVisData = 'Vis data';
+  sMVisIDiagram = 'Vis i diagram';
+  sMKjor = 'Kjør';
+  sMNyBruker = 'Ny bruker …';
+  sMKobleFra2 = 'Koble fra …';
+  sMAvbrytSporringen = 'Avbryt spørringen …';
+  sMSlett2 = 'Slett …';
+  sMKlippUtCtrlX = 'Klipp ut   (Ctrl+X)';
+  sMKopierCtrlC = 'Kopier   (Ctrl+C)';
+  sMLimInnCtrlV = 'Lim inn   (Ctrl+V)';
+  sMKommenterAvPaCtrl = 'Kommenter av/på   (Ctrl+/)';
+  sMBlokkommentarShiftAltA = 'Blokkommentar   (Shift+Alt+A)';
+  sMKjorSQLEllerSkriptF9 = 'Kjør SQL eller skript   (F9)';
+  sMKjorSetningenVedMarkorenCtrlEnter = 'Kjør setningen ved markøren   (Ctrl+Enter)';
+  sMVisPlanUtenAKjoreShiftF9 = 'Vis plan uten å kjøre   (Shift+F9)';
+  sMKjorMedProfilerCtrlF9 = 'Kjør med profiler   (Ctrl+F9)';
+  sMKopierCellenCtrlC = 'Kopier cellen   (Ctrl+C)';
+  sMKopierRaden = 'Kopier raden';
+  sMKopierAltForRegnearkCtrlShiftC = 'Kopier alt, for regneark   (Ctrl+Shift+C)';
+  sMLagreSomCSV = 'Lagre som CSV …';
+  sMLagreSomINSERTSetninger = 'Lagre som INSERT-setninger …';
+  sMKopierSomINSERTSetninger = 'Kopier som INSERT-setninger …';
+  sMNyRadInsert = 'Ny rad   (Insert)';
+  sMSlettRadenCtrlDelete = 'Slett raden   (Ctrl+Delete)';
+  sMSQLForslag = 'SQL-forslag';
+  sMNyTabell = 'Ny tabell';
+  sMNyttView = 'Nytt view';
+  sMNyFunksjon = 'Ny funksjon';
+  sMNyProsedyre = 'Ny prosedyre';
+  sMNyGenerator = 'Ny generator';
+  sMNyttUnntak = 'Nytt unntak';
+  sMNyTrigger = 'Ny trigger';
+  sMNyttDomene = 'Nytt domene';
+  sMSelectMedAlleFelter = 'Select med alle felter';
+  sMInsertMedAlleFelter = 'Insert med alle felter';
+  sMLeggTilFelt = 'Legg til felt';
+  sMNyIndeks = 'Ny indeks';
+  sMNyFremmednokkel = 'Ny fremmednøkkel';
+  sMNySjekkCheck = 'Ny sjekk (check)';
+  sMPrimaernokkel = 'Primærnøkkel';
+  sMSlettTabellen = 'Slett tabellen';
+  sMEndre2 = 'Endre';
+  sMSlettViewet = 'Slett viewet';
+  sMAktivInaktiv = 'Aktiv / inaktiv';
+  sMSlettTriggeren = 'Slett triggeren';
+  sMSettNyVerdi = 'Sett ny verdi';
+  sMSlettGeneratoren = 'Slett generatoren';
+  sMEndreMeldingen = 'Endre meldingen';
+  sMSlettUnntaket = 'Slett unntaket';
+  sMEndreType = 'Endre type';
+  sMSlettDomenet = 'Slett domenet';
+  sMGiNyttNavn = 'Gi nytt navn';
+  sMPakrevdNotNullAvPa = 'Påkrevd (not null) av / på';
+  sMStandardverdi = 'Standardverdi';
+  sMFlyttPosisjon = 'Flytt (posisjon)';
+  sMSlettFeltet = 'Slett feltet';
+  sMBeregnStatistikkPaNytt = 'Beregn statistikk på nytt';
+  sMSlettIndeksen = 'Slett indeksen';
   { Verktøylinjen }
   sKnappNyFil = 'Nytt SQL-vindu';
   sKnappApne = 'Åpne SQL-fil (Ctrl+O)';
@@ -1686,19 +1766,19 @@ begin
 
   SideSQL := TTabSheet.Create(Self);
   SideSQL.PageControl := Sider;
-  SideSQL.Caption := 'SQL';
+  SideSQL.Caption := sMSQL;
   SideMeta := TTabSheet.Create(Self);
   SideMeta.PageControl := Sider;
-  SideMeta.Caption := 'Metadata';
+  SideMeta.Caption := sMMetadata;
   SidePlan := TTabSheet.Create(Self);
   SidePlan.PageControl := Sider;
-  SidePlan.Caption := 'Plan';
+  SidePlan.Caption := sMPlan;
   SideLogg := TTabSheet.Create(Self);
   SideLogg.PageControl := Sider;
-  SideLogg.Caption := 'Logg';
+  SideLogg.Caption := sMLogg;
   SideDiagram := TTabSheet.Create(Self);
   SideDiagram.PageControl := Sider;
-  SideDiagram.Caption := 'Diagram';
+  SideDiagram.Caption := sMDiagram;
   DiagramVis := TDiagramVisning.Create(Self);
   DiagramVis.Parent := SideDiagram;
   DiagramVis.Align := alClient;
@@ -1709,7 +1789,7 @@ begin
   DiagramVis.OnFkSql := DiagramFkSql;
   SideSammenlign := TTabSheet.Create(Self);
   SideSammenlign.PageControl := Sider;
-  SideSammenlign.Caption := 'Sammenlign';
+  SideSammenlign.Caption := sMSammenlign;
   SammenlignVis := TSammenligningVisning.Create(Self);
   SammenlignVis.Parent := SideSammenlign;
   SammenlignVis.Align := alClient;
@@ -1718,7 +1798,7 @@ begin
   SammenlignVis.OnSkript := SammenlignSkript;
   SideProfil := TTabSheet.Create(Self);
   SideProfil.PageControl := Sider;
-  SideProfil.Caption := 'Profil';
+  SideProfil.Caption := sMProfil;
   ProfilVis := TProfilVisning.Create(Self);
   ProfilVis.Parent := SideProfil;
   ProfilVis.Align := alClient;
@@ -3009,75 +3089,75 @@ begin
   case Art of
     naServere:
       begin
-        Punkt('Ny database …', NyClick);
-        Punkt('Gjenopprett database …', GjenopprettNyClick);
+        Punkt(sMNyDatabase, NyClick);
+        Punkt(sMGjenopprettDatabase, GjenopprettNyClick);
       end;
     naVert:
       begin
-        Punkt('Ny database på ' + MenyVert + ' …', NyClick);
-        Punkt('Gjenopprett database på ' + MenyVert + ' …', GjenopprettNyClick);
+        Punkt(Format(sMNyDatabasePa, [MenyVert]), NyClick);
+        Punkt(Format(sMGjenopprettDatabasePa, [MenyVert]), GjenopprettNyClick);
       end;
     naDatabase:
       begin
         if Inne then
-          Punkt('Koble fra', KobleFraClick)
+          Punkt(sMKobleFra, KobleFraClick)
         else
-          Punkt('Koble til', KobleTilClick);
-        Punkt('Endre …', EndreClick);
-        Punkt('Slett', SlettClick);
+          Punkt(sMKobleTil, KobleTilClick);
+        Punkt(sMEndre, EndreClick);
+        Punkt(sMSlett, SlettClick);
         Punkt('-', nil);
         if Inne then
-          Punkt('ER-diagram', DiagramClick);
-        Punkt('Sammenlign med …', SammenlignClick);
+          Punkt(sMERDiagram, DiagramClick);
+        Punkt(sMSammenlignMed, SammenlignClick);
         Punkt('-', nil);
-        Punkt('Sikkerhetskopi …', SikkerhetskopiClick);
-        Punkt('Erstatt med sikkerhetskopi …', ErstattClick);
+        Punkt(sMSikkerhetskopi, SikkerhetskopiClick);
+        Punkt(sMErstattMedSikkerhetskopi, ErstattClick);
       end;
     naGruppe:
-      Punkt('Oppdater', OppdaterClick);
+      Punkt(sMOppdater, OppdaterClick);
     naObjekt:
       if TNodeInfo(Node.Data).Handling = hnAvhengighet then
       begin
-        Punkt('Gå til ' + TNodeInfo(Node.Data).Navn, GaTilClick);
+        Punkt(Format(sMGaTil, [TNodeInfo(Node.Data).Navn]), GaTilClick);
         if TNodeInfo(Node.Data).Extract in [eoTable, eoView] then
-          Punkt('Vis data', VisDataClick);
+          Punkt(sMVisData, VisDataClick);
       end
       else if TNodeInfo(Node.Data).Extract in [eoTable, eoView, eoDomain, eoProcedure, eoFunction, eoTrigger, eoGenerator, eoException, eoPackage] then
       begin
         if TNodeInfo(Node.Data).Extract in [eoTable, eoView] then
-          Punkt('Vis data', VisDataClick);
+          Punkt(sMVisData, VisDataClick);
         if TNodeInfo(Node.Data).Extract = eoTable then
-          Punkt('Vis i diagram', VisIDiagramClick);
-        Punkt('Oppdater', OppdaterClick);
+          Punkt(sMVisIDiagram, VisIDiagramClick);
+        Punkt(sMOppdater, OppdaterClick);
       end;
     naDetalj:
       case TNodeInfo(Node.Data).Handling of
         hnStatistikk, hnValidering, hnBackup, hnRestore, hnRestoreNy:
-          Punkt('Kjør', KjorSystemClick);
+          Punkt(sMKjor, KjorSystemClick);
         hnBrukere:
           begin
-            Punkt('Ny bruker …', NyBrukerClick);
-            Punkt('Oppdater', OppdaterClick);
+            Punkt(sMNyBruker, NyBrukerClick);
+            Punkt(sMOppdater, OppdaterClick);
           end;
         hnOvervaking, hnTransaksjonMon:
-          Punkt('Oppdater', OppdaterOvervakingClick);
+          Punkt(sMOppdater, OppdaterOvervakingClick);
         hnTilkoblingMon:
           begin
             if not TNodeInfo(Node.Data).HarVerdi then
-              Punkt('Koble fra …', KobleFraMonClick);
-            Punkt('Oppdater', OppdaterOvervakingClick);
+              Punkt(sMKobleFra2, KobleFraMonClick);
+            Punkt(sMOppdater, OppdaterOvervakingClick);
           end;
         hnSporringMon:
           begin
-            Punkt('Avbryt spørringen …', AvbrytSporringClick);
-            Punkt('Oppdater', OppdaterOvervakingClick);
+            Punkt(sMAvbrytSporringen, AvbrytSporringClick);
+            Punkt(sMOppdater, OppdaterOvervakingClick);
           end;
         hnBruker:
           begin
-            Punkt('Endre …', EndreBrukerClick);
-            Punkt('Slett …', SlettBrukerClick);
+            Punkt(sMEndre, EndreBrukerClick);
+            Punkt(sMSlett2, SlettBrukerClick);
             Punkt('-', nil);
-            Punkt('Ny bruker …', NyBrukerClick);
+            Punkt(sMNyBruker, NyBrukerClick);
           end;
       end;
   end;
@@ -3435,17 +3515,17 @@ begin
   { Høyreklikk i SQL-vinduet. Hurtigtastene står i teksten, så de er lette å
     finne. Rekkefølgen brukes i SqlMenyApnes. }
   SqlMeny := TPopupMenu.Create(Self);
-  Punkt('Klipp ut   (Ctrl+X)', KlippClick);
-  Punkt('Kopier   (Ctrl+C)', KopierClick);
-  Punkt('Lim inn   (Ctrl+V)', LimInnClick);
+  Punkt(sMKlippUtCtrlX, KlippClick);
+  Punkt(sMKopierCtrlC, KopierClick);
+  Punkt(sMLimInnCtrlV, LimInnClick);
   Punkt('-', nil);
-  Punkt('Kommenter av/på   (Ctrl+/)', KommenterClick);
-  Punkt('Blokkommentar   (Shift+Alt+A)', BlokkClick);
+  Punkt(sMKommenterAvPaCtrl, KommenterClick);
+  Punkt(sMBlokkommentarShiftAltA, BlokkClick);
   Punkt('-', nil);
-  Punkt('Kjør SQL eller skript   (F9)', KjorMenyClick);
-  Punkt('Kjør setningen ved markøren   (Ctrl+Enter)', KjorSetningClick);
-  Punkt('Vis plan uten å kjøre   (Shift+F9)', VisPlanClick);
-  Punkt('Kjør med profiler   (Ctrl+F9)', ProfilerClick);
+  Punkt(sMKjorSQLEllerSkriptF9, KjorMenyClick);
+  Punkt(sMKjorSetningenVedMarkorenCtrlEnter, KjorSetningClick);
+  Punkt(sMVisPlanUtenAKjoreShiftF9, VisPlanClick);
+  Punkt(sMKjorMedProfilerCtrlF9, ProfilerClick);
   SqlMeny.OnPopup := SqlMenyApnes;
   SqlTekst.PopupMenu := SqlMeny;
 end;
@@ -7309,9 +7389,9 @@ var
 begin
   Data := Q.Active and not Q.IsEmpty;
   for I := 0 to RutenettMeny.Items.Count - 1 do
-    if Pos('Ny rad', RutenettMeny.Items[I].Caption) = 1 then
+    if RutenettMeny.Items[I].Tag = 1 then
       RutenettMeny.Items[I].Enabled := Q.Active and (RedigerTabell <> '')
-    else if Pos('Slett raden', RutenettMeny.Items[I].Caption) = 1 then
+    else if RutenettMeny.Items[I].Tag = 2 then
       RutenettMeny.Items[I].Enabled := Data and (RedigerTabell <> '')
     else
       RutenettMeny.Items[I].Enabled := Data;
@@ -7485,16 +7565,18 @@ procedure THovedForm.LagRutenettMeny;
 begin
   RutenettMeny := TPopupMenu.Create(Self);
   RutenettMeny.OnPopup := RutenettMenyVises;
-  Punkt('Kopier cellen   (Ctrl+C)', KopierCelleClick);
-  Punkt('Kopier raden', KopierRadClick);
-  Punkt('Kopier alt, for regneark   (Ctrl+Shift+C)', KopierAltClick);
+  Punkt(sMKopierCellenCtrlC, KopierCelleClick);
+  Punkt(sMKopierRaden, KopierRadClick);
+  Punkt(sMKopierAltForRegnearkCtrlShiftC, KopierAltClick);
   Punkt('-', nil);
-  Punkt('Lagre som CSV …', LagreCsvClick);
-  Punkt('Lagre som INSERT-setninger …', LagreInsertClick);
-  Punkt('Kopier som INSERT-setninger …', KopierSqlClick);
+  Punkt(sMLagreSomCSV, LagreCsvClick);
+  Punkt(sMLagreSomINSERTSetninger, LagreInsertClick);
+  Punkt(sMKopierSomINSERTSetninger, KopierSqlClick);
   Punkt('-', nil);
-  Punkt('Ny rad   (Insert)', NyRadClick);
-  Punkt('Slett raden   (Ctrl+Delete)', SlettRadClick);
+  Punkt(sMNyRadInsert, NyRadClick);
+  RutenettMeny.Items[RutenettMeny.Items.Count - 1].Tag := 1;
+  Punkt(sMSlettRadenCtrlDelete, SlettRadClick);
+  RutenettMeny.Items[RutenettMeny.Items.Count - 1].Tag := 2;
   Rutenett.PopupMenu := RutenettMeny;
 end;
 
@@ -8992,97 +9074,97 @@ begin
   if Info.Handling = hnAvhengighet then
     Exit;
   Under := TMenuItem.Create(Meny);
-  Under.Caption := 'SQL-forslag';
+  Under.Caption := sMSQLForslag;
   case Info.Art of
     naGruppe:
       case Info.Extract of
-        eoTable: F('Ny tabell', fsNyTabell);
-        eoView: F('Nytt view', fsNyttView);
+        eoTable: F(sMNyTabell, fsNyTabell);
+        eoView: F(sMNyttView, fsNyttView);
         eoProcedure:
           if Info.Ikon = ikFunksjon then
-            F('Ny funksjon', fsNyFunksjon)
+            F(sMNyFunksjon, fsNyFunksjon)
           else
-            F('Ny prosedyre', fsNyProsedyre);
-        eoGenerator: F('Ny generator', fsNyGenerator);
-        eoException: F('Nytt unntak', fsNyttUnntak);
-        eoTrigger: F('Ny trigger', fsNyTrigger);
-        eoDomain: F('Nytt domene', fsNyttDomene);
+            F(sMNyProsedyre, fsNyProsedyre);
+        eoGenerator: F(sMNyGenerator, fsNyGenerator);
+        eoException: F(sMNyttUnntak, fsNyttUnntak);
+        eoTrigger: F(sMNyTrigger, fsNyTrigger);
+        eoDomain: F(sMNyttDomene, fsNyttDomene);
       end;
     naObjekt:
       case Info.Extract of
         eoTable:
           begin
-            F('Select med alle felter', fsSelect);
-            F('Insert med alle felter', fsInsert);
+            F(sMSelectMedAlleFelter, fsSelect);
+            F(sMInsertMedAlleFelter, fsInsert);
             Strek;
-            F('Legg til felt', fsLeggTilFelt);
-            F('Ny indeks', fsNyIndeks);
-            F('Ny fremmednøkkel', fsNyFremmed);
-            F('Ny sjekk (check)', fsNySjekk);
-            F('Primærnøkkel', fsPrimar);
-            F('Ny trigger', fsTabellTrigger);
+            F(sMLeggTilFelt, fsLeggTilFelt);
+            F(sMNyIndeks, fsNyIndeks);
+            F(sMNyFremmednokkel, fsNyFremmed);
+            F(sMNySjekkCheck, fsNySjekk);
+            F(sMPrimaernokkel, fsPrimar);
+            F(sMNyTrigger, fsTabellTrigger);
             Strek;
-            F('Slett tabellen', fsSlettTabell);
+            F(sMSlettTabellen, fsSlettTabell);
           end;
         eoView:
           begin
-            F('Select med alle felter', fsSelect);
-            F('Endre', fsEndre);
+            F(sMSelectMedAlleFelter, fsSelect);
+            F(sMEndre2, fsEndre);
             Strek;
-            F('Slett viewet', fsSlett);
+            F(sMSlettViewet, fsSlett);
           end;
         eoProcedure:
           begin
-            F('Kjør', fsKjorProsedyre);
-            F('Endre', fsEndre);
+            F(sMKjor, fsKjorProsedyre);
+            F(sMEndre2, fsEndre);
             Strek;
-            F('Slett', fsSlett);
+            F(sMSlett, fsSlett);
           end;
         eoTrigger:
           begin
-            F('Aktiv / inaktiv', fsTriggerAktiv);
-            F('Endre', fsEndre);
+            F(sMAktivInaktiv, fsTriggerAktiv);
+            F(sMEndre2, fsEndre);
             Strek;
-            F('Slett triggeren', fsSlett);
+            F(sMSlettTriggeren, fsSlett);
           end;
         eoGenerator:
           begin
-            F('Sett ny verdi', fsGeneratorVerdi);
+            F(sMSettNyVerdi, fsGeneratorVerdi);
             Strek;
-            F('Slett generatoren', fsSlett);
+            F(sMSlettGeneratoren, fsSlett);
           end;
         eoException:
           begin
-            F('Endre meldingen', fsUnntakMelding);
+            F(sMEndreMeldingen, fsUnntakMelding);
             Strek;
-            F('Slett unntaket', fsSlett);
+            F(sMSlettUnntaket, fsSlett);
           end;
         eoDomain:
           begin
-            F('Endre type', fsDomeneType);
+            F(sMEndreType, fsDomeneType);
             Strek;
-            F('Slett domenet', fsSlett);
+            F(sMSlettDomenet, fsSlett);
           end;
         eoFunction, eoPackage:
-          F('Slett', fsSlett);
+          F(sMSlett, fsSlett);
       end;
     naDetalj:
       if ErFeltNode(Node) then
       begin
-        F('Endre type', fsFeltType);
-        F('Gi nytt navn', fsFeltNavn);
-        F('Påkrevd (not null) av / på', fsFeltNull);
-        F('Standardverdi', fsFeltStandard);
-        F('Flytt (posisjon)', fsFeltPosisjon);
+        F(sMEndreType, fsFeltType);
+        F(sMGiNyttNavn, fsFeltNavn);
+        F(sMPakrevdNotNullAvPa, fsFeltNull);
+        F(sMStandardverdi, fsFeltStandard);
+        F(sMFlyttPosisjon, fsFeltPosisjon);
         Strek;
-        F('Slett feltet', fsFeltSlett);
+        F(sMSlettFeltet, fsFeltSlett);
       end
       else if ErIndeksNode(Node) then
       begin
-        F('Aktiv / inaktiv', fsIndeksAktiv);
-        F('Beregn statistikk på nytt', fsIndeksStatistikk);
+        F(sMAktivInaktiv, fsIndeksAktiv);
+        F(sMBeregnStatistikkPaNytt, fsIndeksStatistikk);
         Strek;
-        F('Slett indeksen', fsIndeksSlett);
+        F(sMSlettIndeksen, fsIndeksSlett);
       end;
   end;
   if Under.Count = 0 then

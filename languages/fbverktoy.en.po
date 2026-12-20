@@ -1,6 +1,405 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: diagram.sdmvisbare
+#, object-pascal-format
+msgid "Vis bare %s og naboene"
+msgstr "Show only %s and its neighbours"
+
+#: diagram.sdmleggtilrelasjon
+#, object-pascal-format
+msgid "Legg til relasjon fra %s …"
+msgstr "Add relation from %s …"
+
+#: diagram.sdmektefremmednokkel
+#, object-pascal-format
+msgid "Ekte fremmednøkkel %s"
+msgstr "Real foreign key %s"
+
+#: diagram.sdmgodkjent
+msgid "godkjent"
+msgstr "approved"
+
+#: diagram.sdmartfremmed
+msgid "fremmednøkkel"
+msgstr "foreign key"
+
+#: diagram.sdmartgjettet
+msgid "gjettet"
+msgstr "guessed"
+
+#: diagram.sdmartentilen
+msgid "1:1, gjettet"
+msgstr "1:1, guessed"
+
+#: diagram.sdmgjenopprettfjernede
+#, object-pascal-format
+msgid "Gjenopprett fjernede relasjoner (%d)"
+msgstr "Restore removed relations (%d)"
+
+#: diagram.sdmgodkjennrelasjonen
+msgid "Godkjenn relasjonen"
+msgstr "Approve the relation"
+
+#: diagram.sdmfjernrelasjonen
+msgid "Fjern relasjonen"
+msgstr "Remove the relation"
+
+#: diagram.sdmsqlforfremmednokkel
+msgid "SQL for fremmednøkkel …"
+msgstr "SQL for foreign key …"
+
+#: diagram.sdmvisheledatabasen
+msgid "Vis hele databasen"
+msgstr "Show the whole database"
+
+#: diagram.sdmtilpasstilvinduet
+msgid "Tilpass til vinduet"
+msgstr "Fit to window"
+
+#: diagram.sdmzoom100
+msgid "Zoom 100 %"
+msgstr "Zoom 100 %"
+
+#: diagram.sdmplasserautomatiskpanytt
+msgid "Plasser automatisk på nytt"
+msgstr "Arrange automatically again"
+
+#: diagram.sdmlagresombildepng
+msgid "Lagre som bilde (PNG) …"
+msgstr "Save as image (PNG) …"
+
+#: diagram.sdmlagresomsvg
+msgid "Lagre som SVG …"
+msgstr "Save as SVG …"
+
+#: diagram.sdmlagresomdxfforlibrecad
+msgid "Lagre som DXF for LibreCAD …"
+msgstr "Save as DXF for LibreCAD …"
+
+#: diagram.sdmskrivut
+msgid "Skriv ut …"
+msgstr "Print …"
+
+#: hoved.smnydatabasepa
+#, object-pascal-format
+msgid "Ny database på %s …"
+msgstr "New database on %s …"
+
+#: hoved.smgjenopprettdatabasepa
+#, object-pascal-format
+msgid "Gjenopprett database på %s …"
+msgstr "Restore database on %s …"
+
+#: hoved.smgatil
+#, object-pascal-format
+msgid "Gå til %s"
+msgstr "Go to %s"
+
+#: hoved.smsql
+msgid "SQL"
+msgstr "SQL"
+
+#: hoved.smmetadata
+msgid "Metadata"
+msgstr "Metadata"
+
+#: hoved.smplan
+msgid "Plan"
+msgstr "Plan"
+
+#: hoved.smlogg
+msgid "Logg"
+msgstr "Log"
+
+#: hoved.smdiagram
+msgid "Diagram"
+msgstr "Diagram"
+
+#: hoved.smsammenlign
+msgid "Sammenlign"
+msgstr "Compare"
+
+#: hoved.smprofil
+msgid "Profil"
+msgstr "Profile"
+
+#: hoved.smnydatabase
+msgid "Ny database …"
+msgstr "New database …"
+
+#: hoved.smgjenopprettdatabase
+msgid "Gjenopprett database …"
+msgstr "Restore database …"
+
+#: hoved.smkoblefra
+msgid "Koble fra"
+msgstr "Disconnect"
+
+#: hoved.smkobletil
+msgid "Koble til"
+msgstr "Connect"
+
+#: hoved.smendre
+msgid "Endre …"
+msgstr "Edit …"
+
+#: hoved.smslett
+msgid "Slett"
+msgstr "Delete"
+
+#: hoved.smerdiagram
+msgid "ER-diagram"
+msgstr "ER diagram"
+
+#: hoved.smsammenlignmed
+msgid "Sammenlign med …"
+msgstr "Compare with …"
+
+#: hoved.smsikkerhetskopi
+msgid "Sikkerhetskopi …"
+msgstr "Backup …"
+
+#: hoved.smerstattmedsikkerhetskopi
+msgid "Erstatt med sikkerhetskopi …"
+msgstr "Replace with backup …"
+
+#: hoved.smoppdater
+msgid "Oppdater"
+msgstr "Refresh"
+
+#: hoved.smvisdata
+msgid "Vis data"
+msgstr "Show data"
+
+#: hoved.smvisidiagram
+msgid "Vis i diagram"
+msgstr "Show in diagram"
+
+#: hoved.smkjor
+msgid "Kjør"
+msgstr "Run"
+
+#: hoved.smnybruker
+msgid "Ny bruker …"
+msgstr "New user …"
+
+#: hoved.smkoblefra2
+msgid "Koble fra …"
+msgstr "Disconnect …"
+
+#: hoved.smavbrytsporringen
+msgid "Avbryt spørringen …"
+msgstr "Cancel the query …"
+
+#: hoved.smslett2
+msgid "Slett …"
+msgstr "Delete …"
+
+#: hoved.smklipputctrlx
+msgid "Klipp ut   (Ctrl+X)"
+msgstr "Cut   (Ctrl+X)"
+
+#: hoved.smkopierctrlc
+msgid "Kopier   (Ctrl+C)"
+msgstr "Copy   (Ctrl+C)"
+
+#: hoved.smliminnctrlv
+msgid "Lim inn   (Ctrl+V)"
+msgstr "Paste   (Ctrl+V)"
+
+#: hoved.smkommenteravpactrl
+msgid "Kommenter av/på   (Ctrl+/)"
+msgstr "Toggle comment   (Ctrl+/)"
+
+#: hoved.smblokkommentarshiftalta
+msgid "Blokkommentar   (Shift+Alt+A)"
+msgstr "Block comment   (Shift+Alt+A)"
+
+#: hoved.smkjorsqlellerskriptf9
+msgid "Kjør SQL eller skript   (F9)"
+msgstr "Run SQL or script   (F9)"
+
+#: hoved.smkjorsetningenvedmarkorenctrlenter
+msgid "Kjør setningen ved markøren   (Ctrl+Enter)"
+msgstr "Run the statement at the cursor   (Ctrl+Enter)"
+
+#: hoved.smvisplanutenakjoreshiftf9
+msgid "Vis plan uten å kjøre   (Shift+F9)"
+msgstr "Show plan without running   (Shift+F9)"
+
+#: hoved.smkjormedprofilerctrlf9
+msgid "Kjør med profiler   (Ctrl+F9)"
+msgstr "Run with profiler   (Ctrl+F9)"
+
+#: hoved.smkopiercellenctrlc
+msgid "Kopier cellen   (Ctrl+C)"
+msgstr "Copy the cell   (Ctrl+C)"
+
+#: hoved.smkopierraden
+msgid "Kopier raden"
+msgstr "Copy the row"
+
+#: hoved.smkopieraltforregnearkctrlshiftc
+msgid "Kopier alt, for regneark   (Ctrl+Shift+C)"
+msgstr "Copy all, for spreadsheets   (Ctrl+Shift+C)"
+
+#: hoved.smlagresomcsv
+msgid "Lagre som CSV …"
+msgstr "Save as CSV …"
+
+#: hoved.smlagresominsertsetninger
+msgid "Lagre som INSERT-setninger …"
+msgstr "Save as INSERT statements …"
+
+#: hoved.smkopiersominsertsetninger
+msgid "Kopier som INSERT-setninger …"
+msgstr "Copy as INSERT statements …"
+
+#: hoved.smnyradinsert
+msgid "Ny rad   (Insert)"
+msgstr "New row   (Insert)"
+
+#: hoved.smslettradenctrldelete
+msgid "Slett raden   (Ctrl+Delete)"
+msgstr "Delete the row   (Ctrl+Delete)"
+
+#: hoved.smsqlforslag
+msgid "SQL-forslag"
+msgstr "SQL suggestions"
+
+#: hoved.smnytabell
+msgid "Ny tabell"
+msgstr "New table"
+
+#: hoved.smnyttview
+msgid "Nytt view"
+msgstr "New view"
+
+#: hoved.smnyfunksjon
+msgid "Ny funksjon"
+msgstr "New function"
+
+#: hoved.smnyprosedyre
+msgid "Ny prosedyre"
+msgstr "New procedure"
+
+#: hoved.smnygenerator
+msgid "Ny generator"
+msgstr "New generator"
+
+#: hoved.smnyttunntak
+msgid "Nytt unntak"
+msgstr "New exception"
+
+#: hoved.smnytrigger
+msgid "Ny trigger"
+msgstr "New trigger"
+
+#: hoved.smnyttdomene
+msgid "Nytt domene"
+msgstr "New domain"
+
+#: hoved.smselectmedallefelter
+msgid "Select med alle felter"
+msgstr "Select with all fields"
+
+#: hoved.sminsertmedallefelter
+msgid "Insert med alle felter"
+msgstr "Insert with all fields"
+
+#: hoved.smleggtilfelt
+msgid "Legg til felt"
+msgstr "Add field"
+
+#: hoved.smnyindeks
+msgid "Ny indeks"
+msgstr "New index"
+
+#: hoved.smnyfremmednokkel
+msgid "Ny fremmednøkkel"
+msgstr "New foreign key"
+
+#: hoved.smnysjekkcheck
+msgid "Ny sjekk (check)"
+msgstr "New check constraint"
+
+#: hoved.smprimaernokkel
+msgid "Primærnøkkel"
+msgstr "Primary key"
+
+#: hoved.smsletttabellen
+msgid "Slett tabellen"
+msgstr "Drop the table"
+
+#: hoved.smendre2
+msgid "Endre"
+msgstr "Alter"
+
+#: hoved.smslettviewet
+msgid "Slett viewet"
+msgstr "Drop the view"
+
+#: hoved.smaktivinaktiv
+msgid "Aktiv / inaktiv"
+msgstr "Active / inactive"
+
+#: hoved.smsletttriggeren
+msgid "Slett triggeren"
+msgstr "Drop the trigger"
+
+#: hoved.smsettnyverdi
+msgid "Sett ny verdi"
+msgstr "Set new value"
+
+#: hoved.smslettgeneratoren
+msgid "Slett generatoren"
+msgstr "Drop the generator"
+
+#: hoved.smendremeldingen
+msgid "Endre meldingen"
+msgstr "Change the message"
+
+#: hoved.smslettunntaket
+msgid "Slett unntaket"
+msgstr "Drop the exception"
+
+#: hoved.smendretype
+msgid "Endre type"
+msgstr "Change type"
+
+#: hoved.smslettdomenet
+msgid "Slett domenet"
+msgstr "Drop the domain"
+
+#: hoved.smginyttnavn
+msgid "Gi nytt navn"
+msgstr "Rename"
+
+#: hoved.smpakrevdnotnullavpa
+msgid "Påkrevd (not null) av / på"
+msgstr "Required (not null) on / off"
+
+#: hoved.smstandardverdi
+msgid "Standardverdi"
+msgstr "Default value"
+
+#: hoved.smflyttposisjon
+msgid "Flytt (posisjon)"
+msgstr "Move (position)"
+
+#: hoved.smslettfeltet
+msgid "Slett feltet"
+msgstr "Drop the field"
+
+#: hoved.smberegnstatistikkpanytt
+msgid "Beregn statistikk på nytt"
+msgstr "Recompute statistics"
+
+#: hoved.smslettindeksen
+msgid "Slett indeksen"
+msgstr "Drop the index"
+
 #: hoved.sknappnyfil
 msgid "Nytt SQL-vindu"
 msgstr "New SQL window"
@@ -113,3 +512,11 @@ msgstr "Norsk"
 #: om.ssprakengelsk
 msgid "English"
 msgstr "English"
+
+#: sammenlign.ssmskriptfordetvalgtegjorblika
+msgid "Skript for det valgte: gjør B lik A"
+msgstr "Script for the selection: make B like A"
+
+#: sammenlign.ssmskriptforaltgjorblika
+msgid "Skript for alt: gjør B lik A"
+msgstr "Script for everything: make B like A"
