@@ -186,6 +186,1131 @@ msgstr ""
 msgid "Skriv ut …"
 msgstr ""
 
+#: hoved.sqobjekt
+msgid "objekt"
+msgstr ""
+
+#: hoved.sqtypetekst
+msgid "tekst"
+msgstr ""
+
+#: hoved.sqtypedesimal
+msgid "desimaltall"
+msgstr ""
+
+#: hoved.sqtypeheltall
+msgid "heltall"
+msgstr ""
+
+#: hoved.sqtypeflyttall
+msgid "flyttall"
+msgstr ""
+
+#: hoved.sqtypedato
+msgid "dato"
+msgstr ""
+
+#: hoved.sqtypetid
+msgid "tid"
+msgstr ""
+
+#: hoved.sqtypetidsstempel
+msgid "tidsstempel"
+msgstr ""
+
+#: hoved.sqtypeboolsk
+msgid "boolsk"
+msgstr ""
+
+#: hoved.sqtypeblob
+msgid "blob"
+msgstr ""
+
+#: hoved.sqtypeukjent
+msgid "ukjent type"
+msgstr ""
+
+#: hoved.sqavhberegnetfelt
+msgid "beregnet felt"
+msgstr ""
+
+#: hoved.sqavhindeks
+msgid "indeks"
+msgstr ""
+
+#: hoved.sqendret
+#, object-pascal-format
+msgid "%s endret"
+msgstr ""
+
+#: hoved.sqny
+#, object-pascal-format
+msgid "%s ny"
+msgstr ""
+
+#: hoved.sqnye
+#, object-pascal-format
+msgid "%s nye"
+msgstr ""
+
+#: hoved.sqslettet
+#, object-pascal-format
+msgid "%s slettet"
+msgstr ""
+
+#: hoved.sqikkelagret
+msgid "  ·  ikke lagret før Commit"
+msgstr ""
+
+#: hoved.sqendretdata
+msgid "Du har endret data i rutenettet:"
+msgstr ""
+
+#: hoved.sqnokkelfelt
+msgid "Nøkkelfelt er endret:"
+msgstr ""
+
+#: hoved.sqpavirker
+msgid "Det påvirker også andre tabeller:"
+msgstr ""
+
+#: hoved.sqcommitogsasql
+msgid "Commit lagrer også det du har endret med SQL i samme transaksjon."
+msgstr ""
+
+#: hoved.sqonupdatecascade
+msgid "on update cascade – radene der får den nye verdien"
+msgstr ""
+
+#: hoved.sqondeletecascade
+msgid "on delete cascade – radene der som hørte til, er også slettet"
+msgstr ""
+
+#: hoved.sqsjekkpa
+#, object-pascal-format
+msgid "sjekk på %s"
+msgstr ""
+
+#: hoved.sqkunneikkeleseavh
+#, object-pascal-format
+msgid "(kunne ikke lese avhengigheter: %s)"
+msgstr ""
+
+#: hoved.sqbrukesav
+#, object-pascal-format
+msgid "%s brukes av"
+msgstr ""
+
+#: hoved.sqtimermin
+#, object-pascal-format
+msgid "%d t %d min"
+msgstr ""
+
+#: hoved.sqdogner
+#, object-pascal-format
+msgid "%d d %d t"
+msgstr ""
+
+#: hoved.sqisolasjon
+#, object-pascal-format
+msgid "isolasjon %d"
+msgstr ""
+
+#: hoved.sqingenmetadata
+msgid "(ingen metadata)"
+msgstr ""
+
+#: hoved.sqsisteverdi
+#, object-pascal-format
+msgid "Siste verdi: %s"
+msgstr ""
+
+#: hoved.sqbinarforstor
+#, object-pascal-format
+msgid "binærdata på %s byte, for stor"
+msgstr ""
+
+#: hoved.sqbinar
+#, object-pascal-format
+msgid "(binær, %s byte)"
+msgstr ""
+
+#: hoved.sqraderfra
+#, object-pascal-format
+msgid "%s rader fra Fbverktoy %s"
+msgstr ""
+
+#: hoved.sqfkfradiagram
+#, object-pascal-format
+msgid "Fremmednøkkel fra diagrammet: %s -> %s"
+msgstr ""
+
+#: hoved.sqfksteg1
+msgid "1. Rader som peker på noe som ikke finnes. Er det noen, feiler alter table under."
+msgstr ""
+
+#: hoved.sqfksteg2
+msgid "2. Fremmednøkkelen. Vurder on delete / on update (cascade, set null) før du kjører."
+msgstr ""
+
+#: hoved.sqcreatedatabase
+msgid "CREATE DATABASE: lag databasen med Ny database i treet"
+msgstr ""
+
+#: hoved.sqdropdatabase
+msgid "DROP DATABASE kjøres ikke fra skript"
+msgstr ""
+
+#: hoved.sqsettransaction
+msgid "SET TRANSACTION: Fbverktoy bruker sin egen transaksjon"
+msgstr ""
+
+#: hoved.sqisqlkommando
+msgid "isql-kommando"
+msgstr ""
+
+#: hoved.sqikkelagretiveien
+msgid "Endringer i data tidligere i skriptet er ikke lagret ennå og står i veien. Sett inn COMMIT; før denne setningen."
+msgstr ""
+
+#: hoved.sqside
+#, object-pascal-format
+msgid "Side %d"
+msgstr ""
+
+#: hoved.sqgenerelteksempel
+msgid "generelt eksempel"
+msgstr ""
+
+#: hoved.sqresultat
+msgid "resultat"
+msgstr ""
+
+#: hoved.sqnokkelord
+msgid "nøkkelord"
+msgstr ""
+
+#: hoved.sqeksgenerator
+msgid "Siste generatorverdi"
+msgstr ""
+
+#: hoved.sqeksfelter
+msgid "Felter i en tabell"
+msgstr ""
+
+#: hoved.sqeksindekser
+msgid "Indekser på en tabell"
+msgstr ""
+
+#: hoved.sqekstriggere
+msgid "Triggere på en tabell"
+msgstr ""
+
+#: hoved.sqtriggervalg
+msgid "-- før/etter: before | after;  hendelse: insert | update | delete | insert or update"
+msgstr ""
+
+#: hoved.sqmedstandardverdi
+msgid "-- Med standardverdi og påkrevd: add NYTT_FELT integer default 0 not null"
+msgstr ""
+
+#: hoved.sqharprimaernokkel
+#, object-pascal-format
+msgid "-- %s har allerede primærnøkkel: %s"
+msgstr ""
+
+#: hoved.sqfeltenenotnull
+msgid "-- Feltene må være not null og unike."
+msgstr ""
+
+#: hoved.sqnektertype
+msgid "-- Firebird nekter ofte å endre typen når feltet brukes i prosedyrer, triggere eller views."
+msgstr ""
+
+#: hoved.sqobjektenenyttnavn
+msgid "-- Objektene over må endres til det nye navnet."
+msgstr ""
+
+#: hoved.sqsjekkforst
+msgid "-- Sjekk først at ingen rader mangler verdi:"
+msgstr ""
+
+#: hoved.sqna
+#, object-pascal-format
+msgid "-- Nå: %s"
+msgstr ""
+
+#: hoved.sqfjernestandard
+#, object-pascal-format
+msgid "-- Fjerne: alter table %s alter column %s drop default;"
+msgstr ""
+
+#: hoved.sqernanr
+#, object-pascal-format
+msgid "-- %s er nå nr. %s av %s"
+msgstr ""
+
+#: hoved.sqnekterslette
+msgid "-- Firebird nekter å slette feltet så lenge objektene over bruker det."
+msgstr ""
+
+#: hoved.sqaktivering
+msgid "-- Aktivering bygger indeksen på nytt."
+msgstr ""
+
+#: hoved.sqikkeinaktive
+msgid "-- Indekser for primær-, unik- og fremmednøkler kan ikke gjøres inaktive."
+msgstr ""
+
+#: hoved.sqselektivitet
+#, object-pascal-format
+msgid "-- Nå: %s (1 / antall ulike verdier; lavere er mer selektiv)"
+msgstr ""
+
+#: hoved.sqhuskaktiv
+#, object-pascal-format
+msgid "-- Husk å gjøre den aktiv igjen: alter trigger %s active;"
+msgstr ""
+
+#: hoved.sqfantikkedefinisjon
+#, object-pascal-format
+msgid "-- Fant ikke definisjonen av %s"
+msgstr ""
+
+#: hoved.sqhoyeste
+#, object-pascal-format
+msgid "-- Høyeste %s i %s: %s"
+msgstr ""
+
+#: hoved.sqnesteverdi
+#, object-pascal-format
+msgid "-- Tallet er den neste verdien som deles ut (Firebird %s)."
+msgstr ""
+
+#: hoved.sqnesteverdipluss
+#, object-pascal-format
+msgid "-- Neste verdi blir tallet + 1 (Firebird %s)."
+msgstr ""
+
+#: hoved.sqgir
+#, object-pascal-format
+msgid "-- Gir: %s"
+msgstr ""
+
+#: hoved.sqogsadomene
+msgid "-- Også: alter domain … set default …  /  drop default  /  add check (…)  /  drop constraint"
+msgstr ""
+
+#: hoved.sqnyttunntak
+#, object-pascal-format
+msgid "create exception ¤NYTT_UNNTAK¤ %s;"
+msgstr ""
+
+#: hoved.sqmeldingensomvises
+msgid "Meldingen som vises"
+msgstr ""
+
+#: hoved.sqdomener
+msgid "Domener"
+msgstr ""
+
+#: hoved.sqfeltermeddomenet
+msgid "Felter med domenet"
+msgstr ""
+
+#: hoved.sqfelter
+msgid "Felter"
+msgstr ""
+
+#: hoved.stberegnetfeltcomputedby2
+msgid "Beregnet felt (computed by)"
+msgstr ""
+
+#: hoved.stcomputedby
+#, object-pascal-format
+msgid "COMPUTED BY %s"
+msgstr ""
+
+#: hoved.stfremmednokkeltil3
+#, object-pascal-format
+msgid "fremmednøkkel til %s"
+msgstr ""
+
+#: hoved.stdomene3
+#, object-pascal-format
+msgid "Domene %s: %s"
+msgstr ""
+
+#: hoved.stindekspauttrykk
+msgid "Indeks på uttrykk"
+msgstr ""
+
+#: hoved.stfeltiindeksen
+msgid "felt i indeksen"
+msgstr ""
+
+#: hoved.stdobbeltklikkforagatili
+#, object-pascal-format
+msgid "%s. Dobbeltklikk for å gå til %s i treet"
+msgstr ""
+
+#: hoved.steldsteaktivetransaksjonerapnetav
+#, object-pascal-format
+msgid "Eldste aktive transaksjon (%s) er åpnet av %s for %s siden."
+msgstr ""
+
+#: hoved.stovervakingtilkoblinger
+#, object-pascal-format
+msgid ""
+"Overvåking %s\n"
+"\n"
+"%s\n"
+"%s tilkoblinger"
+msgstr ""
+
+#: hoved.stplussinternegarbagecollectoroglign
+#, object-pascal-format
+msgid "%s, pluss %s interne (garbage collector og lignende)"
+msgstr ""
+
+#: hoved.stbrukeresomikkeersysdbaeller
+#, object-pascal-format
+msgid ""
+"%s.\n"
+"\n"
+"Brukere som ikke er SYSDBA eller eier av databasen, ser bare sine egne tilkoblinger.\n"
+"Dette er et øyeblikksbilde. Dobbeltklikk, høyreklikk → Oppdater, eller lukk og åpne\n"
+"Overvåking for et nytt."
+msgstr ""
+
+#: hoved.staktiv
+msgid "aktiv"
+msgstr ""
+
+#: hoved.stventer
+msgid "venter"
+msgstr ""
+
+#: hoved.stja
+msgid "ja"
+msgstr ""
+
+#: hoved.stnei
+msgid "nei"
+msgstr ""
+
+#: hoved.stpa
+msgid "på"
+msgstr ""
+
+#: hoved.stav
+msgid "av"
+msgstr ""
+
+#: hoved.stservere
+msgid "Servere"
+msgstr ""
+
+#: hoved.stlokalvert
+msgid "Lokal"
+msgstr ""
+
+#: hoved.stdomener
+msgid "Domener"
+msgstr ""
+
+#: hoved.sttabeller
+msgid "Tabeller"
+msgstr ""
+
+#: hoved.stviews
+msgid "Views"
+msgstr ""
+
+#: hoved.stprosedyrer
+msgid "Prosedyrer"
+msgstr ""
+
+#: hoved.stfunksjoner
+msgid "Funksjoner"
+msgstr ""
+
+#: hoved.steksternefunksjoner
+msgid "Eksterne funksjoner"
+msgstr ""
+
+#: hoved.stpakker
+msgid "Pakker"
+msgstr ""
+
+#: hoved.stgeneratorer
+msgid "Generatorer"
+msgstr ""
+
+#: hoved.stunntak
+msgid "Unntak"
+msgstr ""
+
+#: hoved.stroller
+msgid "Roller"
+msgstr ""
+
+#: hoved.stingen
+msgid "(ingen)"
+msgstr ""
+
+#: hoved.stdatatype
+msgid "Datatype"
+msgstr ""
+
+#: hoved.sttegnsettcharacterset
+msgid "Tegnsett (character set)"
+msgstr ""
+
+#: hoved.stsorteringcollate
+msgid "Sortering (collate)"
+msgstr ""
+
+#: hoved.stkanikkevaeretom
+msgid "Kan ikke være tom"
+msgstr ""
+
+#: hoved.stfelter
+msgid "Felter"
+msgstr ""
+
+#: hoved.stfeltenei
+#, object-pascal-format
+msgid "Feltene i %s"
+msgstr ""
+
+#: hoved.stuniknokkel
+msgid "Unik nøkkel"
+msgstr ""
+
+#: hoved.stfremmednokkel
+msgid "Fremmednøkkel"
+msgstr ""
+
+#: hoved.stpekertil
+#, object-pascal-format
+msgid "Peker til %s"
+msgstr ""
+
+#: hoved.sthvasomskjernarnokkelenendres
+msgid "Hva som skjer når nøkkelen endres"
+msgstr ""
+
+#: hoved.sthvasomskjernarradendet
+msgid "Hva som skjer når raden det pekes til, slettes"
+msgstr ""
+
+#: hoved.stcheck
+msgid "Check"
+msgstr ""
+
+#: hoved.stprimaernokkel
+#, object-pascal-format
+msgid "%s, primærnøkkel"
+msgstr ""
+
+#: hoved.stunik
+#, object-pascal-format
+msgid "%s, unik"
+msgstr ""
+
+#: hoved.stfremmednokkeltil
+#, object-pascal-format
+msgid "%s, fremmednøkkel til %s"
+msgstr ""
+
+#: hoved.stdomene
+msgid "Domene"
+msgstr ""
+
+#: hoved.ststandardverdiforfeltet
+msgid "Standardverdi for feltet"
+msgstr ""
+
+#: hoved.sttellersomgirverdienautomatisk
+msgid "Teller som gir verdien automatisk"
+msgstr ""
+
+#: hoved.stfremmednokkeltil2
+#, object-pascal-format
+msgid "Fremmednøkkel til %s"
+msgstr ""
+
+#: hoved.stposisjon
+#, object-pascal-format
+msgid "%s, posisjon %s"
+msgstr ""
+
+#: hoved.stinaktiv
+#, object-pascal-format
+msgid "%s (inaktiv)"
+msgstr ""
+
+#: hoved.stinaktiv2
+#, object-pascal-format
+msgid "%s, inaktiv"
+msgstr ""
+
+#: hoved.stindeks
+msgid "Indeks"
+msgstr ""
+
+#: hoved.stsynkende
+#, object-pascal-format
+msgid "%s, synkende"
+msgstr ""
+
+#: hoved.stavhengigheter
+msgid "Avhengigheter"
+msgstr ""
+
+#: hoved.sthvemsombrukeroghvaden
+#, object-pascal-format
+msgid "Hvem som bruker %s, og hva den bruker"
+msgstr ""
+
+#: hoved.stfeil
+#, object-pascal-format
+msgid "(feil: %s)"
+msgstr ""
+
+#: hoved.stklikkforaslaaveller
+#, object-pascal-format
+msgid "%s: %s. Klikk for å slå av eller på."
+msgstr ""
+
+#: hoved.stsystem
+msgid "System"
+msgstr ""
+
+#: hoved.ststatistikkvalideringbackupbrukereo
+msgid "Statistikk, validering, backup, brukere og overvåking"
+msgstr ""
+
+#: hoved.ststatistikk
+msgid "Statistikk"
+msgstr ""
+
+#: hoved.stdobbeltklikkforakjoregstatmed
+msgid "Dobbeltklikk for å kjøre gstat med valgene som er på"
+msgstr ""
+
+#: hoved.stdatasider
+msgid "Datasider"
+msgstr ""
+
+#: hoved.stfyllingsgradogantallsiderforhver
+msgid "fyllingsgrad og antall sider for hver tabell"
+msgstr ""
+
+#: hoved.stindekssider
+msgid "Indekssider"
+msgstr ""
+
+#: hoved.stdybdenoklerogfordelingforhver
+msgid "dybde, nøkler og fordeling for hver indeks"
+msgstr ""
+
+#: hoved.stpostversjoner
+msgid "Postversjoner"
+msgstr ""
+
+#: hoved.stgamleversjoneravpostenesoppelsom
+msgid "gamle versjoner av postene (søppel som sweep rydder)"
+msgstr ""
+
+#: hoved.stsystemtabeller
+msgid "Systemtabeller"
+msgstr ""
+
+#: hoved.sttamedfirebirdsegnetabeller
+msgid "ta med Firebirds egne tabeller"
+msgstr ""
+
+#: hoved.stbareheader
+msgid "Bare header"
+msgstr ""
+
+#: hoved.stbarehodesidentransaksjonersidestor
+msgid "bare hodesiden: transaksjoner, sidestørrelse, ODS"
+msgstr ""
+
+#: hoved.stvalidering
+msgid "Validering"
+msgstr ""
+
+#: hoved.stdobbeltklikkforakjoregfixmed
+msgid "Dobbeltklikk for å kjøre gfix med valgene som er på"
+msgstr ""
+
+#: hoved.stvalider
+msgid "Valider"
+msgstr ""
+
+#: hoved.stsjekksideneogstrukturenidatabasen
+msgid "sjekk sidene og strukturen i databasen"
+msgstr ""
+
+#: hoved.stfullt
+msgid "Fullt"
+msgstr ""
+
+#: hoved.stsjekkogsaposteneogblobenesammen
+msgid "sjekk også postene og blobene (sammen med Valider eller Reparer)"
+msgstr ""
+
+#: hoved.stbarelesikkerett
+msgid "Bare les, ikke rett"
+msgstr ""
+
+#: hoved.stvaliderutenarettenoe
+msgid "valider uten å rette noe"
+msgstr ""
+
+#: hoved.stignorersjekksum
+msgid "Ignorer sjekksum"
+msgstr ""
+
+#: hoved.stsebortfrasjekksumfeilpasidene
+msgid "se bort fra sjekksumfeil på sidene"
+msgstr ""
+
+#: hoved.streparer
+msgid "Reparer"
+msgstr ""
+
+#: hoved.stmerkerodelagtepostersaensikkerhets
+msgid "merker ødelagte poster så en sikkerhetskopi går gjennom. Endrer databasen"
+msgstr ""
+
+#: hoved.stsweep
+msgid "Sweep"
+msgstr ""
+
+#: hoved.stryddbortgamlepostversjoner
+msgid "rydd bort gamle postversjoner"
+msgstr ""
+
+#: hoved.stlimbotransaksjoner
+msgid "Limbo-transaksjoner"
+msgstr ""
+
+#: hoved.stvistofasetransaksjonersomhenger
+msgid "vis to-fase-transaksjoner som henger"
+msgstr ""
+
+#: hoved.stfjernskygger
+msgid "Fjern skygger"
+msgstr ""
+
+#: hoved.stfjernreferansertilskyggefilersomma
+msgid "fjern referanser til skyggefiler som mangler"
+msgstr ""
+
+#: hoved.stbackupogrestore
+msgid "Backup og restore"
+msgstr ""
+
+#: hoved.stsikkerhetskopimedgbakdobbeltklikkp
+msgid "Sikkerhetskopi med gbak. Dobbeltklikk på det du vil gjøre"
+msgstr ""
+
+#: hoved.stbackup
+msgid "Backup …"
+msgstr ""
+
+#: hoved.sttaensikkerhetskopifbkavdatabasen
+msgid "Ta en sikkerhetskopi (.fbk) av databasen. Kopien lagres på denne maskinen"
+msgstr ""
+
+#: hoved.strestoreoverdennedatabasen
+msgid "Restore over denne databasen …"
+msgstr ""
+
+#: hoved.sterstattinnholdetidatabasenmeden
+msgid "Erstatt innholdet i databasen med en sikkerhetskopi. Navn og sti beholdes"
+msgstr ""
+
+#: hoved.strestoresomnydatabase
+msgid "Restore som ny database …"
+msgstr ""
+
+#: hoved.stgjenopprettensikkerhetskopitilenny
+msgid "Gjenopprett en sikkerhetskopi til en ny databasefil på samme server"
+msgstr ""
+
+#: hoved.stbrukere
+msgid "Brukere"
+msgstr ""
+
+#: hoved.stbrukernepaserverenhoyreklikkforny
+msgid "Brukerne på serveren. Høyreklikk for ny bruker"
+msgstr ""
+
+#: hoved.sthvemsomerkoblettilapne
+msgid "Hvem som er koblet til, åpne transaksjoner og spørringer som kjører. Høyreklikk for Oppdater"
+msgstr ""
+
+#: hoved.stbruker
+#, object-pascal-format
+msgid "Bruker, %s"
+msgstr ""
+
+#: hoved.stadministrator
+#, object-pascal-format
+msgid "%s, administrator"
+msgstr ""
+
+#: hoved.stbrukerfornavnmellomnavnetternavnpl
+#, object-pascal-format
+msgid ""
+"Bruker:        %s\n"
+"Fornavn:       %s\n"
+"Mellomnavn:    %s\n"
+"Etternavn:     %s\n"
+"Plugin:        %s\n"
+"Administrator: %s\n"
+"Aktiv:         %s"
+msgstr ""
+
+#: hoved.stview
+msgid "view"
+msgstr ""
+
+#: hoved.sttabell
+msgid "tabell"
+msgstr ""
+
+#: hoved.stsjekkpa
+#, object-pascal-format
+msgid "sjekk %s på %s"
+msgstr ""
+
+#: hoved.stsjekkcheckpatabellen
+#, object-pascal-format
+msgid "sjekk (check) på tabellen %s"
+msgstr ""
+
+#: hoved.sttrigger
+msgid "trigger"
+msgstr ""
+
+#: hoved.stberegnetfelt
+#, object-pascal-format
+msgid "beregnet felt %s"
+msgstr ""
+
+#: hoved.stberegnetfeltcomputedby
+msgid "beregnet felt (computed by)"
+msgstr ""
+
+#: hoved.stdomene2
+msgid "domene"
+msgstr ""
+
+#: hoved.stprosedyre
+msgid "prosedyre"
+msgstr ""
+
+#: hoved.stindeks2
+#, object-pascal-format
+msgid "indeks %s"
+msgstr ""
+
+#: hoved.stindeksmeduttrykk
+msgid "indeks med uttrykk"
+msgstr ""
+
+#: hoved.stunntak2
+msgid "unntak"
+msgstr ""
+
+#: hoved.stgenerator
+msgid "generator"
+msgstr ""
+
+#: hoved.steksternfunksjonudf
+msgid "ekstern funksjon (UDF)"
+msgstr ""
+
+#: hoved.stfunksjon
+msgid "funksjon"
+msgstr ""
+
+#: hoved.stpakke
+msgid "pakke"
+msgstr ""
+
+#: hoved.stfelter2
+#, object-pascal-format
+msgid "%s, felter: %s"
+msgstr ""
+
+#: hoved.stbrukesav
+msgid "Brukes av"
+msgstr ""
+
+#: hoved.stobjektersombrukerfeltenedebruker
+#, object-pascal-format
+msgid "Objekter som bruker %s. Feltene de bruker står i parentes"
+msgstr ""
+
+#: hoved.stobjektersombrukerfeltenestari
+#, object-pascal-format
+msgid "Objekter som %s bruker. Feltene står i parentes"
+msgstr ""
+
+#: hoved.stingenavhengigheter
+msgid "(ingen avhengigheter)"
+msgstr ""
+
+#: hoved.stingenandreobjekterbrukerdetteog
+msgid "Ingen andre objekter bruker dette, og det bruker ingen"
+msgstr ""
+
+#: hoved.stdatabasenestetransaksjoneldsteakti
+#, object-pascal-format
+msgid ""
+"Database:                 %s\n"
+"Neste transaksjon:        %s\n"
+"Eldste aktive (OAT):      %s   (%s bak)\n"
+"Eldste snapshot (OST):    %s\n"
+"Eldste interessante (OIT):%s\n"
+"Sweep-intervall:          %s\n"
+"Sidestørrelse:            %s\n"
+"Sider:                    %s\n"
+"Sidebuffere:              %s\n"
+"ODS:                      %s.%s\n"
+"Forced writes:            %s\n"
+"Skrivebeskyttet:          %s\n"
+"Opprettet:                %s\n"
+msgstr ""
+
+#: hoved.stfra
+#, object-pascal-format
+msgid "%s fra %s"
+msgstr ""
+
+#: hoved.stavstandenmellomnesteogeldsteaktive
+#, object-pascal-format
+msgid ""
+"%s\n"
+"Avstanden mellom neste og eldste aktive transaksjon er stor. Gamle postversjoner kan ikke ryddes bort så lenge den eldste er åpen, og databasen kan bli tregere.\n"
+msgstr ""
+
+#: hoved.sttransaksjonernesteeldsteaktivebak
+#, object-pascal-format
+msgid "Transaksjoner: neste %s, eldste aktive %s (%s bak)"
+msgstr ""
+
+#: hoved.sttransaksjonstellernestoravstandbet
+msgid "Transaksjonstellerne. Stor avstand betyr at en gammel transaksjon er åpen"
+msgstr ""
+
+#: hoved.sttilkoblinger
+msgid "Tilkoblinger"
+msgstr ""
+
+#: hoved.sthvemsomerkoblettildatabasen
+msgid "Hvem som er koblet til databasen nå"
+msgstr ""
+
+#: hoved.stlokal
+msgid "lokal"
+msgstr ""
+
+#: hoved.stdeg
+#, object-pascal-format
+msgid "%s  (deg)"
+msgstr ""
+
+#: hoved.sttilkobling
+msgid "Tilkobling:      "
+msgstr ""
+
+#: hoved.stbruker2
+msgid "Bruker:          "
+msgstr ""
+
+#: hoved.strolle
+msgid "Rolle:           "
+msgstr ""
+
+#: hoved.stadresse
+msgid "Adresse:         "
+msgstr ""
+
+#: hoved.stmaskin
+msgid "Maskin:          "
+msgstr ""
+
+#: hoved.stosbruker
+msgid "OS-bruker:       "
+msgstr ""
+
+#: hoved.stprogram
+msgid "Program:         "
+msgstr ""
+
+#: hoved.stprosessid
+msgid "Prosess-ID:      "
+msgstr ""
+
+#: hoved.stprotokoll
+msgid "Protokoll:       "
+msgstr ""
+
+#: hoved.stklient
+msgid "Klient:          "
+msgstr ""
+
+#: hoved.sttilkoblinglokalfilinnebygdfirebird
+#, object-pascal-format
+msgid ""
+"%sTilkobling:      lokal fil (innebygd Firebird), ikke via serveren\n"
+msgstr ""
+
+#: hoved.stkoblettilsidentilstand
+#, object-pascal-format
+msgid ""
+"%sKoblet til:      %s  (%s siden)\n"
+"Tilstand:        %s\n"
+"%s%s%s"
+msgstr ""
+
+#: hoved.stsiderlest
+msgid "Sider lest:      "
+msgstr ""
+
+#: hoved.stsiderskrevet
+msgid "Sider skrevet:   "
+msgstr ""
+
+#: hoved.stfetches
+msgid "Fetches:         "
+msgstr ""
+
+#: hoved.stdetteerfbverktoysinegentilkobling
+#, object-pascal-format
+msgid ""
+"%s\n"
+"Dette er Fbverktoy sin egen tilkobling.\n"
+msgstr ""
+
+#: hoved.stdinegentilkobling
+msgid "Din egen tilkobling"
+msgstr ""
+
+#: hoved.sthoyreklikkforakobledenfra
+msgid "Høyreklikk for å koble den fra"
+msgstr ""
+
+#: hoved.sttilkoblinger2
+#, object-pascal-format
+msgid "Tilkoblinger (%s)"
+msgstr ""
+
+#: hoved.stinterne
+#, object-pascal-format
+msgid "%s  + %s interne"
+msgstr ""
+
+#: hoved.sttransaksjonapeni
+#, object-pascal-format
+msgid "Transaksjon %s  ·  åpen i %s  ·  %s"
+msgstr ""
+
+#: hoved.stbarelesing
+#, object-pascal-format
+msgid "%s, bare lesing"
+msgstr ""
+
+#: hoved.steldsteaktive
+#, object-pascal-format
+msgid "%s  ·  eldste aktive"
+msgstr ""
+
+#: hoved.stapentransaksjon
+msgid "Åpen transaksjon"
+msgstr ""
+
+#: hoved.sttransaksjonstartetsidenisolasjonba
+#, object-pascal-format
+msgid ""
+"Transaksjon:  %s\n"
+"Startet:      %s  (%s siden)\n"
+"Isolasjon:    %s\n"
+"Bare lesing:  %s\n"
+"Tilstand:     %s\n"
+msgstr ""
+
+#: hoved.stapenventerpaprogrammet
+msgid "Åpen, venter på programmet, "
+msgstr ""
+
+#: hoved.stkjorer
+msgid "Kjører, "
+msgstr ""
+
+#: hoved.stsporringenerapenmenprogrammethar
+msgid "Spørringen er åpen, men programmet har ikke hentet alle radene. Høyreklikk for å avbryte"
+msgstr ""
+
+#: hoved.stsporringenkjorernahoyreklikkfora
+msgid "Spørringen kjører nå. Høyreklikk for å avbryte"
+msgstr ""
+
+#: hoved.stprimaernokkelprimarykey
+msgid "Primærnøkkel (primary key)"
+msgstr ""
+
+#: hoved.stunikenokler
+msgid "Unike nøkler"
+msgstr ""
+
+#: hoved.stunikenoklerunique
+msgid "Unike nøkler (unique)"
+msgstr ""
+
+#: hoved.stfremmednokler
+msgid "Fremmednøkler"
+msgstr ""
+
+#: hoved.stfremmednoklerforeignkey
+msgid "Fremmednøkler (foreign key)"
+msgstr ""
+
+#: hoved.stchecks
+msgid "Checks"
+msgstr ""
+
+#: hoved.stcheckbetingelser
+msgid "Check-betingelser"
+msgstr ""
+
+#: hoved.sttriggere
+msgid "Triggere"
+msgstr ""
+
+#: hoved.sttriggerepa
+#, object-pascal-format
+msgid "Triggere på %s"
+msgstr ""
+
+#: hoved.stindekser
+msgid "Indekser"
+msgstr ""
+
+#: hoved.stindekserpa
+#, object-pascal-format
+msgid "Indekser på %s"
+msgstr ""
+
 #: hoved.splankjort
 #, object-pascal-format
 msgid "Kjørt %s:  %s"

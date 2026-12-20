@@ -395,6 +395,260 @@ implementation
 
 resourcestring
   { -- meldinger og dialoger -- }
+  sQObjekt = 'objekt';
+  { SQL-forslag }
+  sQTypeTekst = 'tekst';
+  sQTypeDesimal = 'desimaltall';
+  sQTypeHeltall = 'heltall';
+  sQTypeFlyttall = 'flyttall';
+  sQTypeDato = 'dato';
+  sQTypeTid = 'tid';
+  sQTypeTidsstempel = 'tidsstempel';
+  sQTypeBoolsk = 'boolsk';
+  sQTypeBlob = 'blob';
+  sQTypeUkjent = 'ukjent type';
+  sQAvhBeregnetFelt = 'beregnet felt';
+  sQAvhIndeks = 'indeks';
+  sQEndret = '%s endret';
+  sQNy = '%s ny';
+  sQNye = '%s nye';
+  sQSlettet = '%s slettet';
+  sQIkkeLagret = '  ·  ikke lagret før Commit';
+  sQEndretData = 'Du har endret data i rutenettet:';
+  sQNokkelfelt = 'Nøkkelfelt er endret:';
+  sQPavirker = 'Det påvirker også andre tabeller:';
+  sQCommitOgsaSql = 'Commit lagrer også det du har endret med SQL i samme transaksjon.';
+  sQOnUpdateCascade = 'on update cascade – radene der får den nye verdien';
+  sQOnDeleteCascade = 'on delete cascade – radene der som hørte til, er også slettet';
+  sQSjekkPa = 'sjekk på %s';
+  sQKunneIkkeLeseAvh = '(kunne ikke lese avhengigheter: %s)';
+  sQBrukesAv = '%s brukes av';
+  sQTimerMin = '%d t %d min';
+  sQDogner = '%d d %d t';
+  sQIsolasjon = 'isolasjon %d';
+  sQIngenMetadata = '(ingen metadata)';
+  sQSisteVerdi = 'Siste verdi: %s';
+  sQBinarForStor = 'binærdata på %s byte, for stor';
+  sQBinar = '(binær, %s byte)';
+  sQRaderFra = '%s rader fra Fbverktoy %s';
+  sQFkFraDiagram = 'Fremmednøkkel fra diagrammet: %s -> %s';
+  sQFkSteg1 = '1. Rader som peker på noe som ikke finnes. Er det noen, feiler alter table under.';
+  sQFkSteg2 = '2. Fremmednøkkelen. Vurder on delete / on update (cascade, set null) før du kjører.';
+  sQCreateDatabase = 'CREATE DATABASE: lag databasen med Ny database i treet';
+  sQDropDatabase = 'DROP DATABASE kjøres ikke fra skript';
+  sQSetTransaction = 'SET TRANSACTION: Fbverktoy bruker sin egen transaksjon';
+  sQIsqlKommando = 'isql-kommando';
+  sQIkkeLagretIVeien = 'Endringer i data tidligere i skriptet er ikke lagret ennå og står i veien. Sett inn COMMIT; før denne setningen.';
+  sQSide = 'Side %d';
+  sQGenereltEksempel = 'generelt eksempel';
+  sQResultat = 'resultat';
+  sQNokkelord = 'nøkkelord';
+  sQEksGenerator = 'Siste generatorverdi';
+  sQEksFelter = 'Felter i en tabell';
+  sQEksIndekser = 'Indekser på en tabell';
+  sQEksTriggere = 'Triggere på en tabell';
+  sQTriggerValg = '-- før/etter: before | after;  hendelse: insert | update | delete | insert or update';
+  sQMedStandardverdi = '-- Med standardverdi og påkrevd: add NYTT_FELT integer default 0 not null';
+  sQHarPrimaernokkel = '-- %s har allerede primærnøkkel: %s';
+  sQFelteneNotNull = '-- Feltene må være not null og unike.';
+  sQNekterType = '-- Firebird nekter ofte å endre typen når feltet brukes i prosedyrer, triggere eller views.';
+  sQObjekteneNyttNavn = '-- Objektene over må endres til det nye navnet.';
+  sQSjekkForst = '-- Sjekk først at ingen rader mangler verdi:';
+  sQNa = '-- Nå: %s';
+  sQFjerneStandard = '-- Fjerne: alter table %s alter column %s drop default;';
+  sQErNaNr = '-- %s er nå nr. %s av %s';
+  sQNekterSlette = '-- Firebird nekter å slette feltet så lenge objektene over bruker det.';
+  sQAktivering = '-- Aktivering bygger indeksen på nytt.';
+  sQIkkeInaktive = '-- Indekser for primær-, unik- og fremmednøkler kan ikke gjøres inaktive.';
+  sQSelektivitet = '-- Nå: %s (1 / antall ulike verdier; lavere er mer selektiv)';
+  sQHuskAktiv = '-- Husk å gjøre den aktiv igjen: alter trigger %s active;';
+  sQFantIkkeDefinisjon = '-- Fant ikke definisjonen av %s';
+  sQHoyeste = '-- Høyeste %s i %s: %s';
+  sQNesteVerdi = '-- Tallet er den neste verdien som deles ut (Firebird %s).';
+  sQNesteVerdiPluss = '-- Neste verdi blir tallet + 1 (Firebird %s).';
+  sQGir = '-- Gir: %s';
+  sQOgsaDomene = '-- Også: alter domain … set default …  /  drop default  /  add check (…)  /  drop constraint';
+  sQNyttUnntak = 'create exception ¤NYTT_UNNTAK¤ %s;';
+  sQMeldingenSomVises = 'Meldingen som vises';
+  sQDomener = 'Domener';
+  sQFelterMedDomenet = 'Felter med domenet';
+  sQFelter = 'Felter';
+  sTBeregnetFeltComputedBy2 = 'Beregnet felt (computed by)';
+  sTCOMPUTEDBY = 'COMPUTED BY %s';
+  sTFremmednokkelTil3 = 'fremmednøkkel til %s';
+  sTDomene3 = 'Domene %s: %s';
+  sTIndeksPaUttrykk = 'Indeks på uttrykk';
+  sTFeltIIndeksen = 'felt i indeksen';
+  sTDobbeltklikkForAGaTilI = '%s. Dobbeltklikk for å gå til %s i treet';
+  sTEldsteAktiveTransaksjonErApnetAv = 'Eldste aktive transaksjon (%s) er åpnet av %s for %s siden.';
+  sTOvervakingTilkoblinger = 'Overvåking %s' + LineEnding + LineEnding + '%s' + LineEnding + '%s tilkoblinger';
+  sTPlussInterneGarbageCollectorOgLign = '%s, pluss %s interne (garbage collector og lignende)';
+  sTBrukereSomIkkeErSYSDBAEller = '%s.' + LineEnding + LineEnding + 'Brukere som ikke er SYSDBA eller eier av databasen, ser bare sine egne tilkoblinger.' + LineEnding + 'Dette er et øyeblikksbilde. Dobbeltklikk, høyreklikk → Oppdater, eller lukk og åpne' + LineEnding + 'Overvåking for et nytt.';
+  sTAktiv = 'aktiv';
+  sTVenter = 'venter';
+  sTJa = 'ja';
+  sTNei = 'nei';
+  sTPa = 'på';
+  sTAv = 'av';
+  sTServere = 'Servere';
+  { Navnet på denne maskinen i treet og i Vert-feltet }
+  sTLokalVert = 'Lokal';
+  sTDomener = 'Domener';
+  sTTabeller = 'Tabeller';
+  sTViews = 'Views';
+  sTProsedyrer = 'Prosedyrer';
+  sTFunksjoner = 'Funksjoner';
+  sTEksterneFunksjoner = 'Eksterne funksjoner';
+  sTPakker = 'Pakker';
+  sTGeneratorer = 'Generatorer';
+  sTUnntak = 'Unntak';
+  sTRoller = 'Roller';
+  sTIngen = '(ingen)';
+  sTDatatype = 'Datatype';
+  sTTegnsettCharacterSet = 'Tegnsett (character set)';
+  sTSorteringCollate = 'Sortering (collate)';
+  sTKanIkkeVaereTom = 'Kan ikke være tom';
+  sTFelter = 'Felter';
+  sTFelteneI = 'Feltene i %s';
+  sTUnikNokkel = 'Unik nøkkel';
+  sTFremmednokkel = 'Fremmednøkkel';
+  sTPekerTil = 'Peker til %s';
+  sTHvaSomSkjerNarNokkelenEndres = 'Hva som skjer når nøkkelen endres';
+  sTHvaSomSkjerNarRadenDet = 'Hva som skjer når raden det pekes til, slettes';
+  sTCheck = 'Check';
+  sTPrimaernokkel = '%s, primærnøkkel';
+  sTUnik = '%s, unik';
+  sTFremmednokkelTil = '%s, fremmednøkkel til %s';
+  sTDomene = 'Domene';
+  sTStandardverdiForFeltet = 'Standardverdi for feltet';
+  sTTellerSomGirVerdienAutomatisk = 'Teller som gir verdien automatisk';
+  sTFremmednokkelTil2 = 'Fremmednøkkel til %s';
+  sTPosisjon = '%s, posisjon %s';
+  sTInaktiv = '%s (inaktiv)';
+  sTInaktiv2 = '%s, inaktiv';
+  sTIndeks = 'Indeks';
+  sTSynkende = '%s, synkende';
+  sTAvhengigheter = 'Avhengigheter';
+  sTHvemSomBrukerOgHvaDen = 'Hvem som bruker %s, og hva den bruker';
+  sTFeil = '(feil: %s)';
+  sTKlikkForASlaAvEller = '%s: %s. Klikk for å slå av eller på.';
+  sTSystem = 'System';
+  sTStatistikkValideringBackupBrukereO = 'Statistikk, validering, backup, brukere og overvåking';
+  sTStatistikk = 'Statistikk';
+  sTDobbeltklikkForAKjoreGstatMed = 'Dobbeltklikk for å kjøre gstat med valgene som er på';
+  sTDatasider = 'Datasider';
+  sTFyllingsgradOgAntallSiderForHver = 'fyllingsgrad og antall sider for hver tabell';
+  sTIndekssider = 'Indekssider';
+  sTDybdeNoklerOgFordelingForHver = 'dybde, nøkler og fordeling for hver indeks';
+  sTPostversjoner = 'Postversjoner';
+  sTGamleVersjonerAvPosteneSoppelSom = 'gamle versjoner av postene (søppel som sweep rydder)';
+  sTSystemtabeller = 'Systemtabeller';
+  sTTaMedFirebirdsEgneTabeller = 'ta med Firebirds egne tabeller';
+  sTBareHeader = 'Bare header';
+  sTBareHodesidenTransaksjonerSidestor = 'bare hodesiden: transaksjoner, sidestørrelse, ODS';
+  sTValidering = 'Validering';
+  sTDobbeltklikkForAKjoreGfixMed = 'Dobbeltklikk for å kjøre gfix med valgene som er på';
+  sTValider = 'Valider';
+  sTSjekkSideneOgStrukturenIDatabasen = 'sjekk sidene og strukturen i databasen';
+  sTFullt = 'Fullt';
+  sTSjekkOgsaPosteneOgBlobeneSammen = 'sjekk også postene og blobene (sammen med Valider eller Reparer)';
+  sTBareLesIkkeRett = 'Bare les, ikke rett';
+  sTValiderUtenARetteNoe = 'valider uten å rette noe';
+  sTIgnorerSjekksum = 'Ignorer sjekksum';
+  sTSeBortFraSjekksumfeilPaSidene = 'se bort fra sjekksumfeil på sidene';
+  sTReparer = 'Reparer';
+  sTMerkerOdelagtePosterSaEnSikkerhets = 'merker ødelagte poster så en sikkerhetskopi går gjennom. Endrer databasen';
+  sTSweep = 'Sweep';
+  sTRyddBortGamlePostversjoner = 'rydd bort gamle postversjoner';
+  sTLimboTransaksjoner = 'Limbo-transaksjoner';
+  sTVisToFaseTransaksjonerSomHenger = 'vis to-fase-transaksjoner som henger';
+  sTFjernSkygger = 'Fjern skygger';
+  sTFjernReferanserTilSkyggefilerSomMa = 'fjern referanser til skyggefiler som mangler';
+  sTBackupOgRestore = 'Backup og restore';
+  sTSikkerhetskopiMedGbakDobbeltklikkP = 'Sikkerhetskopi med gbak. Dobbeltklikk på det du vil gjøre';
+  sTBackup = 'Backup …';
+  sTTaEnSikkerhetskopiFbkAvDatabasen = 'Ta en sikkerhetskopi (.fbk) av databasen. Kopien lagres på denne maskinen';
+  sTRestoreOverDenneDatabasen = 'Restore over denne databasen …';
+  sTErstattInnholdetIDatabasenMedEn = 'Erstatt innholdet i databasen med en sikkerhetskopi. Navn og sti beholdes';
+  sTRestoreSomNyDatabase = 'Restore som ny database …';
+  sTGjenopprettEnSikkerhetskopiTilEnNy = 'Gjenopprett en sikkerhetskopi til en ny databasefil på samme server';
+  sTBrukere = 'Brukere';
+  sTBrukernePaServerenHoyreklikkForNy = 'Brukerne på serveren. Høyreklikk for ny bruker';
+  sTHvemSomErKobletTilApne = 'Hvem som er koblet til, åpne transaksjoner og spørringer som kjører. Høyreklikk for Oppdater';
+  sTBruker = 'Bruker, %s';
+  sTAdministrator = '%s, administrator';
+  sTBrukerFornavnMellomnavnEtternavnPl = 'Bruker:        %s' + LineEnding + 'Fornavn:       %s' + LineEnding + 'Mellomnavn:    %s' + LineEnding + 'Etternavn:     %s' + LineEnding + 'Plugin:        %s' + LineEnding + 'Administrator: %s' + LineEnding + 'Aktiv:         %s';
+  sTView = 'view';
+  sTTabell = 'tabell';
+  sTSjekkPa = 'sjekk %s på %s';
+  sTSjekkCheckPaTabellen = 'sjekk (check) på tabellen %s';
+  sTTrigger = 'trigger';
+  sTBeregnetFelt = 'beregnet felt %s';
+  sTBeregnetFeltComputedBy = 'beregnet felt (computed by)';
+  sTDomene2 = 'domene';
+  sTProsedyre = 'prosedyre';
+  sTIndeks2 = 'indeks %s';
+  sTIndeksMedUttrykk = 'indeks med uttrykk';
+  sTUnntak2 = 'unntak';
+  sTGenerator = 'generator';
+  sTEksternFunksjonUDF = 'ekstern funksjon (UDF)';
+  sTFunksjon = 'funksjon';
+  sTPakke = 'pakke';
+  sTFelter2 = '%s, felter: %s';
+  sTBrukesAv = 'Brukes av';
+  sTObjekterSomBrukerFelteneDeBruker = 'Objekter som bruker %s. Feltene de bruker står i parentes';
+  sTObjekterSomBrukerFelteneStarI = 'Objekter som %s bruker. Feltene står i parentes';
+  sTIngenAvhengigheter = '(ingen avhengigheter)';
+  sTIngenAndreObjekterBrukerDetteOg = 'Ingen andre objekter bruker dette, og det bruker ingen';
+  sTDatabaseNesteTransaksjonEldsteAkti = 'Database:                 %s' + LineEnding + 'Neste transaksjon:        %s' + LineEnding + 'Eldste aktive (OAT):      %s   (%s bak)' + LineEnding + 'Eldste snapshot (OST):    %s' + LineEnding + 'Eldste interessante (OIT):%s' + LineEnding + 'Sweep-intervall:          %s' + LineEnding + 'Sidestørrelse:            %s' + LineEnding + 'Sider:                    %s' + LineEnding + 'Sidebuffere:              %s' + LineEnding + 'ODS:                      %s.%s' + LineEnding + 'Forced writes:            %s' + LineEnding + 'Skrivebeskyttet:          %s' + LineEnding + 'Opprettet:                %s' + LineEnding;
+  sTFra = '%s fra %s';
+  sTAvstandenMellomNesteOgEldsteAktive = '%s' + LineEnding + 'Avstanden mellom neste og eldste aktive transaksjon er stor. Gamle postversjoner kan ikke ryddes bort så lenge den eldste er åpen, og databasen kan bli tregere.' + LineEnding;
+  sTTransaksjonerNesteEldsteAktiveBak = 'Transaksjoner: neste %s, eldste aktive %s (%s bak)';
+  sTTransaksjonstellerneStorAvstandBet = 'Transaksjonstellerne. Stor avstand betyr at en gammel transaksjon er åpen';
+  sTTilkoblinger = 'Tilkoblinger';
+  sTHvemSomErKobletTilDatabasen = 'Hvem som er koblet til databasen nå';
+  sTLokal = 'lokal';
+  sTDeg = '%s  (deg)';
+  sTTilkobling = 'Tilkobling:      ';
+  sTBruker2 = 'Bruker:          ';
+  sTRolle = 'Rolle:           ';
+  sTAdresse = 'Adresse:         ';
+  sTMaskin = 'Maskin:          ';
+  sTOSBruker = 'OS-bruker:       ';
+  sTProgram = 'Program:         ';
+  sTProsessID = 'Prosess-ID:      ';
+  sTProtokoll = 'Protokoll:       ';
+  sTKlient = 'Klient:          ';
+  sTTilkoblingLokalFilInnebygdFirebird = '%sTilkobling:      lokal fil (innebygd Firebird), ikke via serveren' + LineEnding;
+  sTKobletTilSidenTilstand = '%sKoblet til:      %s  (%s siden)' + LineEnding + 'Tilstand:        %s' + LineEnding + '%s%s%s';
+  sTSiderLest = 'Sider lest:      ';
+  sTSiderSkrevet = 'Sider skrevet:   ';
+  sTFetches = 'Fetches:         ';
+  sTDetteErFbverktoySinEgenTilkobling = '%s' + LineEnding + 'Dette er Fbverktoy sin egen tilkobling.' + LineEnding;
+  sTDinEgenTilkobling = 'Din egen tilkobling';
+  sTHoyreklikkForAKobleDenFra = 'Høyreklikk for å koble den fra';
+  sTTilkoblinger2 = 'Tilkoblinger (%s)';
+  sTInterne = '%s  + %s interne';
+  sTTransaksjonApenI = 'Transaksjon %s  ·  åpen i %s  ·  %s';
+  sTBareLesing = '%s, bare lesing';
+  sTEldsteAktive = '%s  ·  eldste aktive';
+  sTApenTransaksjon = 'Åpen transaksjon';
+  sTTransaksjonStartetSidenIsolasjonBa = 'Transaksjon:  %s' + LineEnding + 'Startet:      %s  (%s siden)' + LineEnding + 'Isolasjon:    %s' + LineEnding + 'Bare lesing:  %s' + LineEnding + 'Tilstand:     %s' + LineEnding;
+  sTApenVenterPaProgrammet = 'Åpen, venter på programmet, ';
+  sTKjorer = 'Kjører, ';
+  sTSporringenErApenMenProgrammetHar = 'Spørringen er åpen, men programmet har ikke hentet alle radene. Høyreklikk for å avbryte';
+  sTSporringenKjorerNaHoyreklikkForA = 'Spørringen kjører nå. Høyreklikk for å avbryte';
+  sTPrimaernokkelPrimaryKey = 'Primærnøkkel (primary key)';
+  sTUnikeNokler = 'Unike nøkler';
+  sTUnikeNoklerUnique = 'Unike nøkler (unique)';
+  sTFremmednokler = 'Fremmednøkler';
+  sTFremmednoklerForeignKey = 'Fremmednøkler (foreign key)';
+  sTChecks = 'Checks';
+  sTCheckBetingelser = 'Check-betingelser';
+  sTTriggere = 'Triggere';
+  sTTriggerePa = 'Triggere på %s';
+  sTIndekser = 'Indekser';
+  sTIndekserPa = 'Indekser på %s';
   { Plan-fanen. Feltnavnene er like brede, så tallene står under hverandre. }
   sPlanKjort = 'Kjørt %s:  %s';
   sPlanBarePlan = 'Bare plan, ikke kjørt (%s):  %s';
@@ -756,6 +1010,13 @@ resourcestring
   sLogoTips = 'Om Fbverktoy (dobbeltklikk). Høyreklikk for språk.';
   sMenyOm = 'Om Fbverktoy …';
   sMenySprak = 'Språk';
+
+
+{ Lokal kan skrives på norsk eller på språket programmet viser. }
+function ErLokal(const Vert: string): Boolean;
+begin
+  Result := SameText(Trim(Vert), 'Lokal') or SameText(Trim(Vert), sTLokalVert);
+end;
 
 type
   TEksempel = class
@@ -1563,17 +1824,17 @@ end;
 function BokstavNavn(B: Char): string;
 begin
   case B of
-    'C': Result := 'tekst';
-    'N': Result := 'desimaltall';
-    'E': Result := 'heltall';
-    'F': Result := 'flyttall';
-    'D': Result := 'dato';
-    'T': Result := 'tid';
-    'S': Result := 'tidsstempel';
-    'L': Result := 'boolsk';
-    'B': Result := 'blob';
+    'C': Result := sQTypeTekst;
+    'N': Result := sQTypeDesimal;
+    'E': Result := sQTypeHeltall;
+    'F': Result := sQTypeFlyttall;
+    'D': Result := sQTypeDato;
+    'T': Result := sQTypeTid;
+    'S': Result := sQTypeTidsstempel;
+    'L': Result := sQTypeBoolsk;
+    'B': Result := sQTypeBlob;
   else
-    Result := 'ukjent type';
+    Result := sQTypeUkjent;
   end;
 end;
 
@@ -1638,7 +1899,7 @@ begin
       Fil := Copy(Fil, P, MaxInt);
     end
     else
-      Vert := 'Lokal';
+      Vert := sTLokalVert;
     Exit;
   end;
   P := Pos(':', Sti);
@@ -1649,7 +1910,7 @@ begin
   end
   else
   begin
-    Vert := 'Lokal';
+    Vert := sTLokalVert;
     Fil := Sti;
   end;
 end;
@@ -2255,36 +2516,36 @@ end;
 procedure THovedForm.LagStandardEksempler;
 begin
   Eksempler.Clear;
-  LeggEksempel('Siste generatorverdi',
+  LeggEksempel(sQEksGenerator,
     'select gen_id("GENERATORNAVN", 0) from rdb$database');
-  LeggEksempel('Tabeller',
+  LeggEksempel(sTTabeller,
     'select trim(rdb$relation_name) as tabell' + LineEnding +
     'from rdb$relations' + LineEnding +
     'where coalesce(rdb$system_flag, 0) = 0' + LineEnding +
     '  and rdb$view_blr is null' + LineEnding +
     'order by 1');
-  LeggEksempel('Views',
+  LeggEksempel(sTViews,
     'select trim(rdb$relation_name) as visning' + LineEnding +
     'from rdb$relations' + LineEnding +
     'where coalesce(rdb$system_flag, 0) = 0' + LineEnding +
     '  and rdb$view_blr is not null' + LineEnding +
     'order by 1');
-  LeggEksempel('Felter i en tabell',
+  LeggEksempel(sQEksFelter,
     'select trim(rdb$field_name) as felt, rdb$field_position as posisjon' + LineEnding +
     'from rdb$relation_fields' + LineEnding +
     'where rdb$relation_name = ''TABELL''' + LineEnding +
     'order by rdb$field_position');
-  LeggEksempel('Indekser på en tabell',
+  LeggEksempel(sQEksIndekser,
     'select trim(rdb$index_name) as indeks, rdb$unique_flag as unik' + LineEnding +
     'from rdb$indices' + LineEnding +
     'where rdb$relation_name = ''TABELL''' + LineEnding +
     'order by 1');
-  LeggEksempel('Triggere på en tabell',
+  LeggEksempel(sQEksTriggere,
     'select trim(rdb$trigger_name) as triggernavn, rdb$trigger_type' + LineEnding +
     'from rdb$triggers' + LineEnding +
     'where rdb$relation_name = ''TABELL''' + LineEnding +
     'order by rdb$trigger_sequence, 1');
-  LeggEksempel('Brukere',
+  LeggEksempel(sTBrukere,
     'select distinct trim(rdb$user) as bruker' + LineEnding +
     'from rdb$user_privileges' + LineEnding +
     'order by 1');
@@ -2690,7 +2951,7 @@ begin
   end;
   { Lokal fil uten vertsnavn: Fbverktoy har Firebird innebygd og låser filen,
     så gbak slipper ikke inn. Vi kobler fra mens gbak kjører, og til igjen etterpå. }
-  Gjenkoble := (T = Aktiv) and DB.Connected and SameText(Vert, 'Lokal');
+  Gjenkoble := (T = Aktiv) and DB.Connected and ErLokal(Vert);
   if Gjenkoble then
   begin
     if not HaandterUlagret then
@@ -2715,7 +2976,7 @@ var
   V: string;
 begin
   V := LowerCase(Vert);
-  Result := (V = 'lokal') or (V = 'localhost') or (V = '127.0.0.1') or
+  Result := ErLokal(Vert) or (V = 'localhost') or (V = '127.0.0.1') or
     (V = '::1') or (V = LowerCase(GetHostName));
 end;
 
@@ -2771,7 +3032,7 @@ begin
       if NavnFelt <> nil then
         NavnFelt.Text := NavnFraKopi(Dialog.FileName);
       if (MappeFelt <> nil) and (VertFelt <> nil) and (MappeFelt.Text = '') and
-         SameText(Trim(VertFelt.Text), 'Lokal') then
+         ErLokal(Trim(VertFelt.Text)) then
         MappeFelt.Text := ExtractFilePath(Dialog.FileName);
     end;
   finally
@@ -2842,7 +3103,7 @@ begin
     en ny fil og stopper hvis den finnes, så ingenting overskrives. }
   V := MenyVert;
   if V = '' then
-    V := 'Lokal';
+    V := sTLokalVert;
   Mal := TilkoblingPaVert(V);
   Dialog := TForm.Create(Self);
   try
@@ -2873,7 +3134,7 @@ begin
     end
     else
       Bruker.Text := 'SYSDBA';
-    if (Mappe.Text = '') and SameText(Vert.Text, 'Lokal') and (SisteKopi <> '') then
+    if (Mappe.Text = '') and ErLokal(Vert.Text) and (SisteKopi <> '') then
       Mappe.Text := ExtractFilePath(SisteKopi);
     if SisteKopi <> '' then
       Navn.Text := NavnFraKopi(SisteKopi);
@@ -2925,7 +3186,7 @@ begin
     if TilSti[Length(TilSti)] <> Skille then
       TilSti := TilSti + Skille;
     TilSti := TilSti + Fil;
-    if not SameText(V, 'Lokal') then
+    if not ErLokal(V) then
       TilSti := V + ':' + TilSti;
 
     T := TTilkobling.Create;
@@ -3055,9 +3316,9 @@ begin
   finally
     Dialog.Free;
   end;
-  if (LowerCase(Vert) <> 'lokal') or (fpAccess(PChar(Fil), W_OK) <> 0) then
+  if not ErLokal(Vert) or (fpAccess(PChar(Fil), W_OK) <> 0) then
   begin
-    if LowerCase(Vert) = 'lokal' then
+    if ErLokal(Vert) then
       Vert := 'localhost';
     StiFelt.Text := Vert + ':' + Fil;
   end
@@ -3209,7 +3470,7 @@ begin
   T := TTilkobling.Create;
   T.Tegnsett := 'UTF8';
   T.Bruker := 'SYSDBA';
-  if (MenyVert <> '') and (MenyVert <> 'Lokal') then
+  if (MenyVert <> '') and not ErLokal(MenyVert) then
     T.Sti := MenyVert + ':';
   if not RedigerTilkobling(T, sFNyDatabase) then
   begin
@@ -3494,7 +3755,7 @@ begin
   if ForDb then
     Hvor := Aktiv.Navn
   else
-    Hvor := 'generelt eksempel';
+    Hvor := sQGenereltEksempel;
   { Forslaget er eksempelet som sist ble hentet, så det er lett å lagre en rettelse. }
   Navn := SisteEksempel;
   if not InputQuery(Format(sFLagreSQL, [Hvor]),
@@ -4984,7 +5245,7 @@ begin
   Tre.Items.BeginUpdate;
   try
     Tre.Items.Clear;
-    Rot := NyNode(nil, 'Servere', naServere, ikServere);
+    Rot := NyNode(nil, sTServere, naServere, ikServere);
     for I := 0 to Tilkoblinger.Count - 1 do
     begin
       T := TTilkobling(Tilkoblinger[I]);
@@ -4999,49 +5260,49 @@ begin
       begin
         DbNode := NyNode(Vert, DatabaseTekst(T), naDatabase, ikDatabaseInne);
         TNodeInfo(DbNode.Data).Tilkobling := T;
-        LeggGruppe(DbNode, 'Domener',
+        LeggGruppe(DbNode, sTDomener,
           'select trim(rdb$field_name), rdb$field_type, coalesce(rdb$field_scale, 0) ' +
           'from rdb$fields ' +
           'where ' + BrukerObjekter + ' and rdb$field_name not starting with ''RDB$'' ' +
           'order by 1', eoDomain, ikDomene);
-        LeggGruppe(DbNode, 'Tabeller',
+        LeggGruppe(DbNode, sTTabeller,
           'select trim(rdb$relation_name) from rdb$relations ' +
           'where ' + BrukerObjekter + ' and rdb$view_blr is null ' +
           'order by 1', eoTable, ikTabell);
-        LeggGruppe(DbNode, 'Views',
+        LeggGruppe(DbNode, sTViews,
           'select trim(rdb$relation_name) from rdb$relations ' +
           'where ' + BrukerObjekter + ' and rdb$view_blr is not null ' +
           'order by 1', eoView, ikView);
-        LeggGruppe(DbNode, 'Prosedyrer',
+        LeggGruppe(DbNode, sTProsedyrer,
           'select trim(rdb$procedure_name) from rdb$procedures ' +
           'where ' + BrukerObjekter + ' and rdb$package_name is null ' +
           'order by 1', eoProcedure, ikProsedyre);
-        LeggGruppe(DbNode, 'Funksjoner',
+        LeggGruppe(DbNode, sTFunksjoner,
           'select trim(rdb$function_name) from rdb$functions ' +
           'where ' + BrukerObjekter + ' and rdb$package_name is null ' +
           'and rdb$legacy_flag is not null and rdb$legacy_flag = 0 ' +
           'order by 1', eoProcedure, ikFunksjon);
-        LeggGruppe(DbNode, 'Eksterne funksjoner',
+        LeggGruppe(DbNode, sTEksterneFunksjoner,
           'select trim(rdb$function_name) from rdb$functions ' +
           'where ' + BrukerObjekter + ' and rdb$package_name is null ' +
           'and rdb$legacy_flag = 1 ' +
           'order by 1', eoFunction, ikEkstern);
-        LeggGruppe(DbNode, 'Pakker',
+        LeggGruppe(DbNode, sTPakker,
           'select trim(rdb$package_name) from rdb$packages ' +
           'where ' + BrukerObjekter + ' order by 1', eoPackage, ikPakke);
-        LeggGruppe(DbNode, 'Generatorer',
+        LeggGruppe(DbNode, sTGeneratorer,
           'select trim(rdb$generator_name) from rdb$generators ' +
           'where ' + BrukerObjekter + ' order by 1', eoGenerator, ikGenerator);
-        LeggGruppe(DbNode, 'Unntak',
+        LeggGruppe(DbNode, sTUnntak,
           'select trim(rdb$exception_name) from rdb$exceptions ' +
           'where ' + BrukerObjekter + ' order by 1', eoException, ikUnntak);
-        LeggGruppe(DbNode, 'Triggere',
+        LeggGruppe(DbNode, sTTriggere,
           'select trim(rdb$trigger_name) from rdb$triggers ' +
           'where ' + BrukerObjekter + ' order by 1', eoTrigger, ikTrigger);
-        LeggGruppe(DbNode, 'Indekser',
+        LeggGruppe(DbNode, sTIndekser,
           'select trim(rdb$index_name) from rdb$indices ' +
           'where ' + BrukerObjekter + ' order by 1', eoIndexes, ikIndeks);
-        LeggGruppe(DbNode, 'Roller',
+        LeggGruppe(DbNode, sTRoller,
           'select trim(rdb$role_name) from rdb$roles ' +
           'where ' + BrukerObjekter + ' or rdb$role_name = ''RDB$ADMIN'' ' +
           'order by 1', eoRole, ikRolle);
@@ -5166,11 +5427,11 @@ begin
     end;
     Info.Lastet := True;
     if Node.Count = 0 then
-      Tre.Items.AddChild(Node, '(ingen)')
+      Tre.Items.AddChild(Node, sTIngen)
     else
     begin
       { Som i ibtool: Metadata nederst viser hele gruppen. }
-      MetaNode := NyNode(Node, 'Metadata', naMetadata, ikMetadata);
+      MetaNode := NyNode(Node, sMMetadata, naMetadata, ikMetadata);
       TNodeInfo(MetaNode.Data).Extract := Info.Extract;
       TNodeInfo(MetaNode.Data).Navn := Info.Navn;
     end;
@@ -5254,22 +5515,22 @@ var
   Typ: string;
 begin
   Typ := TypeTekst(T);
-  Detalj(Forelder, Typ, ikType, 'Datatype', Typ);
+  Detalj(Forelder, Typ, ikType, sTDatatype, Typ);
   if HarTegnsett(T) and (T.Tegnsett <> '') then
-    Detalj(Forelder, T.Tegnsett, ikTegnsett, 'Tegnsett (character set)',
+    Detalj(Forelder, T.Tegnsett, ikTegnsett, sTTegnsettCharacterSet,
       'CHARACTER SET ' + T.Tegnsett);
   if HarTegnsett(T) and (T.Sortering <> '') and (T.Sortering <> T.Tegnsett) then
-    Detalj(Forelder, T.Sortering, ikSortering, 'Sortering (collate)', 'COLLATE ' + T.Sortering);
+    Detalj(Forelder, T.Sortering, ikSortering, sTSorteringCollate, 'COLLATE ' + T.Sortering);
   if T.Standard <> '' then
-    Detalj(Forelder, UtenOrd(EnLinje(T.Standard), 'DEFAULT'), ikStandard, 'Standardverdi',
+    Detalj(Forelder, UtenOrd(EnLinje(T.Standard), 'DEFAULT'), ikStandard, sMStandardverdi,
       EnLinje(T.Standard));
   if T.IkkeNull then
-    Detalj(Forelder, 'NOT NULL', ikIkkeNull, 'Kan ikke være tom', 'NOT NULL');
+    Detalj(Forelder, 'NOT NULL', ikIkkeNull, sTKanIkkeVaereTom, 'NOT NULL');
   if T.Sjekk <> '' then
-    FlerLinjer(Forelder, UtenOrd(T.Sjekk, 'CHECK'), ikSjekk, 'Check', T.Sjekk);
+    FlerLinjer(Forelder, UtenOrd(T.Sjekk, 'CHECK'), ikSjekk, sTCheck, T.Sjekk);
   if T.Beregnet <> '' then
-    FlerLinjer(Forelder, T.Beregnet, ikBeregnet, 'Beregnet felt (computed by)',
-      'COMPUTED BY ' + T.Beregnet);
+    FlerLinjer(Forelder, T.Beregnet, ikBeregnet, sTBeregnetFeltComputedBy2,
+      Format(sTCOMPUTEDBY, [T.Beregnet]));
 end;
 
 procedure THovedForm.LastDomene(Node: TTreeNode; const Domene: string);
@@ -5349,7 +5610,7 @@ begin
   TrigGruppe := nil;
   IndGruppe := nil;
   try
-    Felter := Detalj(Node, 'Felter', ikFelter, 'Feltene i ' + Tabell);
+    Felter := Detalj(Node, sTFelter, ikFelter, Format(sTFelteneI, [Tabell]));
 
     { Primærnøkkel og unike nøkler }
     CNode := nil;
@@ -5373,11 +5634,11 @@ begin
           Def := Art;
           Feltliste := '';
           if Art = 'PRIMARY KEY' then
-            CNode := Detalj(Grupp(PrimGruppe, 'Primærnøkkel', ikPrimaerGruppe,
-              'Primærnøkkel (primary key)'), Navn, ikIndeks, 'Primærnøkkel')
+            CNode := Detalj(Grupp(PrimGruppe, sMPrimaernokkel, ikPrimaerGruppe,
+              sTPrimaernokkelPrimaryKey), Navn, ikIndeks, sMPrimaernokkel)
           else
-            CNode := Detalj(Grupp(UnikGruppe, 'Unike nøkler', ikUnikGruppe,
-              'Unike nøkler (unique)'), Navn, ikIndeks, 'Unik nøkkel');
+            CNode := Detalj(Grupp(UnikGruppe, sTUnikeNokler, ikUnikGruppe,
+              sTUnikeNoklerUnique), Navn, ikIndeks, sTUnikNokkel);
           TNodeInfo(CNode.Data).Navn := Navn;
           Forrige := Navn;
         end;
@@ -5421,8 +5682,8 @@ begin
           Def := 'FOREIGN KEY';
           Feltliste := '';
           Kilde := '';
-          CNode := Detalj(Grupp(FremGruppe, 'Fremmednøkler', ikFremmedGruppe,
-            'Fremmednøkler (foreign key)'), Navn, ikReferanse, 'Fremmednøkkel');
+          CNode := Detalj(Grupp(FremGruppe, sTFremmednokler, ikFremmedGruppe,
+            sTFremmednoklerForeignKey), Navn, ikReferanse, sTFremmednokkel);
           TNodeInfo(CNode.Data).Navn := Navn;
           Forrige := Navn;
           { Reglene legges under constraint-navnet når de ikke er standard. }
@@ -5442,19 +5703,19 @@ begin
         Mot := ' REFERENCES ' + SqlNavn(Q.FieldByName('TABELL').AsString) + ' (' + Kilde + ')' + Regel;
         Tekst := Q.FieldByName('TABELL').AsString + '.' + Q.FieldByName('MOT').AsString;
         FremFelt.Values[Felt] := Tekst;
-        FeltUnder(CNode, Felt, 'fremmednøkkel til ' + Tekst);
+        FeltUnder(CNode, Felt, Format(sTFremmednokkelTil3, [Tekst]));
         Detalj(TTreeNode(FeltNoder[FeltNoder.Count - 1]), '→ ' + Tekst, ikReferanse,
-          'Peker til ' + Tekst);
+          Format(sTPekerTil, [Tekst]));
         Q.Next;
         if Q.Eof or (Q.FieldByName('NAVN').AsString <> Navn) then
         begin
           if Pos('ON UPDATE', Regel) > 0 then
             Detalj(CNode, Copy(Regel, Pos('ON UPDATE', Regel),
               Pos(' ON DELETE', Regel + ' ON DELETE') - Pos('ON UPDATE', Regel)), -1,
-              'Hva som skjer når nøkkelen endres');
+              sTHvaSomSkjerNarNokkelenEndres);
           if Pos('ON DELETE', Regel) > 0 then
             Detalj(CNode, Copy(Regel, Pos('ON DELETE', Regel), MaxInt), -1,
-              'Hva som skjer når raden det pekes til, slettes');
+              sTHvaSomSkjerNarRadenDet);
         end;
       end;
       FullforNokkel;
@@ -5474,10 +5735,10 @@ begin
       begin
         Navn := Q.FieldByName('NAVN').AsString;
         Kilde := Trim(Q.FieldByName('KILDE').AsString);
-        CNode := Detalj(Grupp(SjekkGruppe, 'Checks', ikSjekkGruppe, 'Check-betingelser'),
-          Navn, ikSjekk, 'Check',
+        CNode := Detalj(Grupp(SjekkGruppe, sTChecks, ikSjekkGruppe, sTCheckBetingelser),
+          Navn, ikSjekk, sTCheck,
           'ALTER TABLE ' + SqlNavn(Tabell) + ' ADD CONSTRAINT ' + SqlNavn(Navn) + ' ' + Kilde + ';');
-        FlerLinjer(CNode, UtenOrd(Kilde, 'CHECK'), -1, 'Check', TNodeInfo(CNode.Data).Definisjon);
+        FlerLinjer(CNode, UtenOrd(Kilde, 'CHECK'), -1, sTCheck, TNodeInfo(CNode.Data).Definisjon);
         CNode := nil;
         Q.Next;
       end;
@@ -5506,17 +5767,17 @@ begin
         if PrimFelt.IndexOf(Felt) >= 0 then
         begin
           Merke := MerkePrimaer;
-          Beskr := Beskr + ', primærnøkkel';
+          Beskr := Format(sTPrimaernokkel, [Beskr]);
         end
         else if UnikFelt.IndexOf(Felt) >= 0 then
         begin
           Merke := MerkeUnik;
-          Beskr := Beskr + ', unik';
+          Beskr := Format(sTUnik, [Beskr]);
         end;
         if FremFelt.IndexOfName(Felt) >= 0 then
         begin
           Inc(Merke);
-          Beskr := Beskr + ', fremmednøkkel til ' + FremFelt.Values[Felt];
+          Beskr := Format(sTFremmednokkelTil, [Beskr, FremFelt.Values[Felt]]);
         end;
         Nr := ikFelt + (Pos(B, Bokstaver) - 1) * 6 + Merke;
         FeltIkon.AddObject(Felt, TObject(PtrInt(Nr)));
@@ -5554,17 +5815,17 @@ begin
         if Pos('RDB$', Kilde) <> 1 then
         begin
           { Domene: navnet, og domenets egen definisjon under det, som i ibtool. }
-          N := Detalj(FNode, Kilde, ikDomene, 'Domene', '');
-          TNodeInfo(N.Data).Definisjon := 'Domene ' + Kilde + ': ' + TypeTekst(TI);
+          N := Detalj(FNode, Kilde, ikDomene, sTDomene, '');
+          TNodeInfo(N.Data).Definisjon := Format(sTDomene3, [Kilde, TypeTekst(TI)]);
           LeggTypeDetaljer(N, TI);
           if Trim(Q.FieldByName('K_STANDARD').AsString) <> '' then
             Detalj(FNode, UtenOrd(EnLinje(Q.FieldByName('K_STANDARD').AsString), 'DEFAULT'),
-              ikStandard, 'Standardverdi for feltet', Def);
+              ikStandard, sTStandardverdiForFeltet, Def);
           if Q.FieldByName('K_IKKENULL').AsInteger = 1 then
-            Detalj(FNode, 'NOT NULL', ikIkkeNull, 'Kan ikke være tom', Def);
+            Detalj(FNode, 'NOT NULL', ikIkkeNull, sTKanIkkeVaereTom, Def);
           if Q.FieldByName('K_SORTERING').AsString <> '' then
             Detalj(FNode, Q.FieldByName('K_SORTERING').AsString, ikSortering,
-              'Sortering (collate)', Def);
+              sTSorteringCollate, Def);
         end
         else
         begin
@@ -5578,17 +5839,17 @@ begin
           LeggTypeDetaljer(FNode, TI);
         end;
         if not Q.FieldByName('IDENTITET').IsNull then
-          Detalj(FNode, 'IDENTITY', ikBeregnet, 'Teller som gir verdien automatisk', Def);
+          Detalj(FNode, 'IDENTITY', ikBeregnet, sTTellerSomGirVerdienAutomatisk, Def);
         if FremFelt.IndexOfName(Felt) >= 0 then
           Detalj(FNode, '→ ' + FremFelt.Values[Felt], ikReferanse,
-            'Fremmednøkkel til ' + FremFelt.Values[Felt], Def);
+            Format(sTFremmednokkelTil2, [FremFelt.Values[Felt]]), Def);
         Q.Next;
       end;
     finally
       Q.Free;
     end;
     if Felter.Count = 0 then
-      Detalj(Felter, '(ingen)', -1, '');
+      Detalj(Felter, sTIngen, -1, '');
 
     { Triggere, uten dem Firebird lager for checks }
     Q := Sporring('select trim(t.rdb$trigger_name) navn, t.rdb$trigger_type typ, ' +
@@ -5626,18 +5887,18 @@ begin
             Beskr := Beskr + Tekst;
           end;
         end;
-        Beskr := Beskr + ', posisjon ' + Q.FieldByName('POS').AsString;
+        Beskr := Format(sTPosisjon, [Beskr, Q.FieldByName('POS').AsString]);
         Tekst := Navn;
         if Q.FieldByName('INAKTIV').AsInteger = 1 then
         begin
-          Tekst := Tekst + ' (inaktiv)';
-          Beskr := Beskr + ', inaktiv';
+          Tekst := Format(sTInaktiv, [Tekst]);
+          Beskr := Format(sTInaktiv2, [Beskr]);
         end;
         if Handling in [1..3] then
           Nr := ikTriggerFor + Ord(Etter) * 3 + Handling - 1
         else
           Nr := ikTrigger;
-        N := NyNode(Grupp(TrigGruppe, 'Triggere', ikTrigger, 'Triggere på ' + Tabell),
+        N := NyNode(Grupp(TrigGruppe, sTTriggere, ikTrigger, Format(sTTriggerePa, [Tabell])),
           Tekst, naObjekt, Nr);
         TNodeInfo(N.Data).Extract := eoTrigger;
         TNodeInfo(N.Data).Navn := Navn;
@@ -5667,33 +5928,33 @@ begin
           else
             Nr := ikIndeksStig;
           Def := 'CREATE ';
-          Beskr := 'Indeks';
+          Beskr := sTIndeks;
           if Q.FieldByName('UNIK').AsInteger = 1 then
           begin
             Def := Def + 'UNIQUE ';
-            Beskr := Beskr + ', unik';
+            Beskr := Format(sTUnik, [Beskr]);
           end;
           if Q.FieldByName('SYNKENDE').AsInteger = 1 then
           begin
             Inc(Nr);
             Def := Def + 'DESCENDING ';
-            Beskr := Beskr + ', synkende';
+            Beskr := Format(sTSynkende, [Beskr]);
           end;
           Def := Def + 'INDEX ' + SqlNavn(Navn) + ' ON ' + SqlNavn(Tabell);
           Tekst := Navn;
           if Q.FieldByName('INAKTIV').AsInteger = 1 then
           begin
-            Tekst := Tekst + ' (inaktiv)';
-            Beskr := Beskr + ', inaktiv';
+            Tekst := Format(sTInaktiv, [Tekst]);
+            Beskr := Format(sTInaktiv2, [Beskr]);
           end;
-          CNode := Detalj(Grupp(IndGruppe, 'Indekser', ikIndeks, 'Indekser på ' + Tabell),
+          CNode := Detalj(Grupp(IndGruppe, sTIndekser, ikIndeks, Format(sTIndekserPa, [Tabell])),
             Tekst, Nr, Beskr);
           TNodeInfo(CNode.Data).Navn := Navn;
           Kilde := Trim(Q.FieldByName('UTTRYKK').AsString);
           if Kilde <> '' then
           begin
             TNodeInfo(CNode.Data).Definisjon := Def + ' COMPUTED BY ' + Kilde + ';';
-            FlerLinjer(CNode, Kilde, ikBeregnet, 'Indeks på uttrykk',
+            FlerLinjer(CNode, Kilde, ikBeregnet, sTIndeksPaUttrykk,
               TNodeInfo(CNode.Data).Definisjon);
           end
           else
@@ -5708,7 +5969,7 @@ begin
             Feltliste := Feltliste + ', ';
           Feltliste := Feltliste + SqlNavn(Felt);
           TNodeInfo(CNode.Data).Definisjon := Def + ' (' + Feltliste + ');';
-          FeltUnder(CNode, Felt, 'felt i indeksen');
+          FeltUnder(CNode, Felt, sTFeltIIndeksen);
         end;
         Q.Next;
       end;
@@ -5757,8 +6018,8 @@ begin
           LastDomene(Node, Info.Navn)
         else
           LastTabell(Node, Info.Navn);
-        LeggAvhengigheter(Detalj(Node, 'Avhengigheter', ikReferanse,
-          'Hvem som bruker ' + Info.Navn + ', og hva den bruker'), Info);
+        LeggAvhengigheter(Detalj(Node, sTAvhengigheter, ikReferanse,
+          Format(sTHvemSomBrukerOgHvaDen, [Info.Navn])), Info);
       end
       else
         LeggAvhengigheter(Node, Info);
@@ -5767,11 +6028,11 @@ begin
       on E: Exception do
       begin
         Node.DeleteChildren;
-        Tre.Items.AddChild(Node, '(feil: ' + EnLinje(E.Message) + ')');
+        Tre.Items.AddChild(Node, Format(sTFeil, [EnLinje(E.Message)]));
       end;
     end;
     if Node.Count = 0 then
-      Tre.Items.AddChild(Node, '(ingen)');
+      Tre.Items.AddChild(Node, sTIngen);
   finally
     Tre.Items.EndUpdate;
     Screen.Cursor := crDefault;
@@ -5868,57 +6129,55 @@ var
       Ikon := ikValgPa
     else
       Ikon := ikValgAv;
-    V := Detalj(Forelder, Tekst, Ikon, Bryter + ': ' + Beskrivelse +
-      '. Klikk for å slå av eller på.');
+    V := Detalj(Forelder, Tekst, Ikon, Format(sTKlikkForASlaAvEller, [Bryter, Beskrivelse]));
     TNodeInfo(V.Data).Navn := Bryter;
     TNodeInfo(V.Data).Handling := hnValg;
   end;
 
 begin
-  Sys := Detalj(DbNode, 'System', ikSystem, 'Statistikk, validering, backup, brukere og overvåking');
+  Sys := Detalj(DbNode, sTSystem, ikSystem, sTStatistikkValideringBackupBrukereO);
   TNodeInfo(Sys.Data).Handling := hnSystem;
 
-  N := Detalj(Sys, 'Statistikk', ikStatistikk,
-    'Dobbeltklikk for å kjøre gstat med valgene som er på');
+  N := Detalj(Sys, sTStatistikk, ikStatistikk,
+    sTDobbeltklikkForAKjoreGstatMed);
   TNodeInfo(N.Data).Handling := hnStatistikk;
-  Valg(N, 'Datasider', '-d', StatValg, 'fyllingsgrad og antall sider for hver tabell');
-  Valg(N, 'Indekssider', '-i', StatValg, 'dybde, nøkler og fordeling for hver indeks');
-  Valg(N, 'Postversjoner', '-r', StatValg, 'gamle versjoner av postene (søppel som sweep rydder)');
-  Valg(N, 'Systemtabeller', '-s', StatValg, 'ta med Firebirds egne tabeller');
-  Valg(N, 'Bare header', '-h', StatValg, 'bare hodesiden: transaksjoner, sidestørrelse, ODS');
+  Valg(N, sTDatasider, '-d', StatValg, sTFyllingsgradOgAntallSiderForHver);
+  Valg(N, sTIndekssider, '-i', StatValg, sTDybdeNoklerOgFordelingForHver);
+  Valg(N, sTPostversjoner, '-r', StatValg, sTGamleVersjonerAvPosteneSoppelSom);
+  Valg(N, sTSystemtabeller, '-s', StatValg, sTTaMedFirebirdsEgneTabeller);
+  Valg(N, sTBareHeader, '-h', StatValg, sTBareHodesidenTransaksjonerSidestor);
 
-  N := Detalj(Sys, 'Validering', ikValgPa,
-    'Dobbeltklikk for å kjøre gfix med valgene som er på');
+  N := Detalj(Sys, sTValidering, ikValgPa,
+    sTDobbeltklikkForAKjoreGfixMed);
   TNodeInfo(N.Data).Handling := hnValidering;
-  Valg(N, 'Valider', '-v', ValValg, 'sjekk sidene og strukturen i databasen');
-  Valg(N, 'Fullt', '-full', ValValg, 'sjekk også postene og blobene (sammen med Valider eller Reparer)');
-  Valg(N, 'Bare les, ikke rett', '-n', ValValg, 'valider uten å rette noe');
-  Valg(N, 'Ignorer sjekksum', '-ignore', ValValg, 'se bort fra sjekksumfeil på sidene');
-  Valg(N, 'Reparer', '-mend', ValValg, 'merker ødelagte poster så en sikkerhetskopi går gjennom. ' +
-    'Endrer databasen');
-  Valg(N, 'Sweep', '-sweep', ValValg, 'rydd bort gamle postversjoner');
-  Valg(N, 'Limbo-transaksjoner', '-list', ValValg, 'vis to-fase-transaksjoner som henger');
-  Valg(N, 'Fjern skygger', '-kill', ValValg, 'fjern referanser til skyggefiler som mangler');
+  Valg(N, sTValider, '-v', ValValg, sTSjekkSideneOgStrukturenIDatabasen);
+  Valg(N, sTFullt, '-full', ValValg, sTSjekkOgsaPosteneOgBlobeneSammen);
+  Valg(N, sTBareLesIkkeRett, '-n', ValValg, sTValiderUtenARetteNoe);
+  Valg(N, sTIgnorerSjekksum, '-ignore', ValValg, sTSeBortFraSjekksumfeilPaSidene);
+  Valg(N, sTReparer, '-mend', ValValg, sTMerkerOdelagtePosterSaEnSikkerhets);
+  Valg(N, sTSweep, '-sweep', ValValg, sTRyddBortGamlePostversjoner);
+  Valg(N, sTLimboTransaksjoner, '-list', ValValg, sTVisToFaseTransaksjonerSomHenger);
+  Valg(N, sTFjernSkygger, '-kill', ValValg, sTFjernReferanserTilSkyggefilerSomMa);
 
-  N := Detalj(Sys, 'Backup og restore', ikSikkerhet,
-    'Sikkerhetskopi med gbak. Dobbeltklikk på det du vil gjøre');
+  N := Detalj(Sys, sTBackupOgRestore, ikSikkerhet,
+    sTSikkerhetskopiMedGbakDobbeltklikkP);
   TNodeInfo(N.Data).Handling := hnSikkerhet;
-  V := Detalj(N, 'Backup …', ikSikkerhet,
-    'Ta en sikkerhetskopi (.fbk) av databasen. Kopien lagres på denne maskinen');
+  V := Detalj(N, sTBackup, ikSikkerhet,
+    sTTaEnSikkerhetskopiFbkAvDatabasen);
   TNodeInfo(V.Data).Handling := hnBackup;
-  V := Detalj(N, 'Restore over denne databasen …', ikSikkerhet,
-    'Erstatt innholdet i databasen med en sikkerhetskopi. Navn og sti beholdes');
+  V := Detalj(N, sTRestoreOverDenneDatabasen, ikSikkerhet,
+    sTErstattInnholdetIDatabasenMedEn);
   TNodeInfo(V.Data).Handling := hnRestore;
-  V := Detalj(N, 'Restore som ny database …', ikSikkerhet,
-    'Gjenopprett en sikkerhetskopi til en ny databasefil på samme server');
+  V := Detalj(N, sTRestoreSomNyDatabase, ikSikkerhet,
+    sTGjenopprettEnSikkerhetskopiTilEnNy);
   TNodeInfo(V.Data).Handling := hnRestoreNy;
 
-  N := Detalj(Sys, 'Brukere', ikBrukere, 'Brukerne på serveren. Høyreklikk for ny bruker');
+  N := Detalj(Sys, sTBrukere, ikBrukere, sTBrukernePaServerenHoyreklikkForNy);
   TNodeInfo(N.Data).Handling := hnBrukere;
   Tre.Items.AddChild(N, '...');
 
-  N := Detalj(Sys, 'Overvåking', ikStatistikk,
-    'Hvem som er koblet til, åpne transaksjoner og spørringer som kjører. Høyreklikk for Oppdater');
+  N := Detalj(Sys, sFOvervaking2, ikStatistikk,
+    sTHvemSomErKobletTilApne);
   TNodeInfo(N.Data).Handling := hnOvervaking;
   Tre.Items.AddChild(N, '...');
 end;
@@ -6099,7 +6358,7 @@ begin
         Exit;
       end;
       DelSti(T.Sti, Vert, DbFil);
-      if not SameText(Vert, 'Lokal') and (Har('-v') or Har('-mend')) then
+      if not ErLokal(Vert) and (Har('-v') or Har('-mend')) then
         Merk := sFMerkValideringGirSikrestSvarNar;
       if Har('-v') and not Har('-mend') then
         Merk := Format(sFGfixSkriverIngentingNarDenIkke, [Merk]);
@@ -6108,7 +6367,7 @@ begin
     { Lokal fil: Fbverktoy har databasen åpen med innebygd Firebird, så vi kobler
       fra mens verktøyet kjører, og til igjen etterpå (som ved sikkerhetskopi). }
     DelSti(T.Sti, Vert, DbFil);
-    Gjenkoble := (T = Aktiv) and DB.Connected and SameText(Vert, 'Lokal');
+    Gjenkoble := (T = Aktiv) and DB.Connected and ErLokal(Vert);
     if Gjenkoble then
     begin
       if not HaandterUlagret then
@@ -6212,11 +6471,11 @@ begin
           Navn := Q.FieldByName('NAVN').AsString;
           Fullt := Trim(EnLinje(Q.FieldByName('FORNAVN').AsString + ' ' +
             Q.FieldByName('MELLOMNAVN').AsString + ' ' + Q.FieldByName('ETTERNAVN').AsString));
-          Beskr := 'Bruker, ' + Q.FieldByName('BRUKERPLUGIN').AsString;
+          Beskr := Format(sTBruker, [Q.FieldByName('BRUKERPLUGIN').AsString]);
           if Q.FieldByName('ER_ADMIN').AsBoolean then
-            Beskr := Beskr + ', administrator';
+            Beskr := Format(sTAdministrator, [Beskr]);
           if not Q.FieldByName('AKTIV').AsBoolean then
-            Beskr := Beskr + ', inaktiv';
+            Beskr := Format(sTInaktiv2, [Beskr]);
           if Fullt <> '' then
             N := Detalj(Node, Navn + '  (' + Fullt + ')', ikBruker, Beskr)
           else
@@ -6224,13 +6483,7 @@ begin
           BInfo := TNodeInfo(N.Data);
           BInfo.Navn := Navn;
           BInfo.Handling := hnBruker;
-          BInfo.Definisjon := 'Bruker:        ' + Navn + LineEnding +
-            'Fornavn:       ' + Q.FieldByName('FORNAVN').AsString + LineEnding +
-            'Mellomnavn:    ' + Q.FieldByName('MELLOMNAVN').AsString + LineEnding +
-            'Etternavn:     ' + Q.FieldByName('ETTERNAVN').AsString + LineEnding +
-            'Plugin:        ' + Q.FieldByName('BRUKERPLUGIN').AsString + LineEnding +
-            'Administrator: ' + BoolToStr(Q.FieldByName('ER_ADMIN').AsBoolean, 'ja', 'nei') + LineEnding +
-            'Aktiv:         ' + BoolToStr(Q.FieldByName('AKTIV').AsBoolean, 'ja', 'nei');
+          BInfo.Definisjon := Format(sTBrukerFornavnMellomnavnEtternavnPl, [Navn, Q.FieldByName('FORNAVN').AsString, Q.FieldByName('MELLOMNAVN').AsString, Q.FieldByName('ETTERNAVN').AsString, Q.FieldByName('BRUKERPLUGIN').AsString, BoolToStr(Q.FieldByName('ER_ADMIN').AsBoolean, sTJa, sTNei), BoolToStr(Q.FieldByName('AKTIV').AsBoolean, sTJa, sTNei)]);
           Q.Next;
         end;
       finally
@@ -6241,11 +6494,11 @@ begin
       on E: Exception do
       begin
         Node.DeleteChildren;
-        Tre.Items.AddChild(Node, '(feil: ' + EnLinje(E.Message) + ')');
+        Tre.Items.AddChild(Node, Format(sTFeil, [EnLinje(E.Message)]));
       end;
     end;
     if Node.Count = 0 then
-      Tre.Items.AddChild(Node, '(ingen)');
+      Tre.Items.AddChild(Node, sTIngen);
   finally
     Tre.Items.EndUpdate;
   end;
@@ -6578,7 +6831,7 @@ begin
         for I := 0 to Extract.Items.Count - 1 do
           MetaTekst.Lines.Add(Extract.Items[I]);
         if MetaTekst.Lines.Count = 0 then
-          MetaTekst.Lines.Add('(ingen metadata)');
+          MetaTekst.Lines.Add(sQIngenMetadata);
       except
         on E: Exception do
           MetaTekst.Lines.Add(E.Message);
@@ -6599,7 +6852,7 @@ begin
       if (Tre.Selected <> nil) and (Tre.Selected.Data = Info) and
          (Tre.Selected.Text <> Linje) then
         Tre.Selected.Text := Linje;
-      MetaTekst.Lines.Add('/* Siste verdi: ' + IntToStr(Verdi) + ' */');
+      MetaTekst.Lines.Add('/* ' + Format(sQSisteVerdi, [IntToStr(Verdi)]) + ' */');
       MetaTekst.Lines.Add('');
     except
       on E: Exception do
@@ -6615,7 +6868,7 @@ begin
     for I := 0 to Extract.Items.Count - 1 do
       MetaTekst.Lines.Add(Extract.Items[I]);
     if MetaTekst.Lines.Count = 0 then
-      MetaTekst.Lines.Add('(ingen metadata)');
+      MetaTekst.Lines.Add(sQIngenMetadata);
   except
     on E: Exception do
       MetaTekst.Lines.Add(E.Message);
@@ -7445,9 +7698,9 @@ begin
             Exit;
           end
           else if Art = eaSql then
-            Exit('NULL /* binærdata på ' + IntToStr(M.Size) + ' byte, for stor */')
+            Exit('NULL /* ' + Format(sQBinarForStor, [IntToStr(M.Size)]) + ' */')
           else
-            Result := '(binær, ' + IntToStr(M.Size) + ' byte)';
+            Result := Format(sQBinar, [IntToStr(M.Size)]);
         finally
           M.Free;
         end;
@@ -7544,8 +7797,7 @@ begin
   try
     { Overskrift: kolonnenavnene. }
     if Art = eaSql then
-      B.Append('-- ' + IntToStr(Q.RecordCount) + ' rader fra Fbverktoy ' +
-        FormatDateTime('yyyy-mm-dd hh:nn', Now) + LineEnding)
+      B.Append('-- ' + Format(sQRaderFra, [IntToStr(Q.RecordCount), FormatDateTime('yyyy-mm-dd hh:nn', Now)]) + LineEnding)
     else if not BareDenne or (Art <> eaTekst) then
     begin
       for I := 0 to Q.Fields.Count - 1 do
@@ -7710,7 +7962,7 @@ begin
   try
     Navn := GjettTabell;
     if Navn = '' then
-      Navn := 'resultat';
+      Navn := sQResultat;
     Navn := LowerCase(StringReplace(Navn, '"', '', [rfReplaceAll]));
     if Sql then
     begin
@@ -8106,7 +8358,7 @@ begin
         if Pos(#9'o'#9, ForslagObjekter[I]) > 0 then
           ForslagAlle.Add(ForslagObjekter[I]);
       for I := 0 to High(Nokkelord) do
-        ForslagAlle.Add(Nokkelord[I] + #9 + 'n' + #9 + 'nøkkelord');
+        ForslagAlle.Add(Nokkelord[I] + #9 + 'n' + #9 + sQNokkelord);
       for I := 0 to ForslagObjekter.Count - 1 do
         if Pos(#9's'#9, ForslagObjekter[I]) > 0 then
           ForslagAlle.Add(ForslagObjekter[I]);
@@ -8289,81 +8541,81 @@ begin
       begin
         Ext := eoView;
         Ikon := ikView;
-        Beskr := 'view';
+        Beskr := sTView;
       end
       else
-        Beskr := 'tabell';
+        Beskr := sTTabell;
     2:
       if Sjekk <> '' then
       begin
         { Sjekker lagres som systemtriggere: vis sjekken og tabellen i stedet. }
         Objekt := False;
         Ikon := ikSjekk;
-        Tekst := 'sjekk ' + Sjekk + ' på ' + SjekkTabell;
-        Beskr := 'sjekk (check) på tabellen ' + SjekkTabell;
+        Tekst := Format(sTSjekkPa, [Sjekk, SjekkTabell]);
+        Beskr := Format(sTSjekkCheckPaTabellen, [SjekkTabell]);
       end
       else
       begin
         Ext := eoTrigger;
         Ikon := ikTrigger;
-        Beskr := 'trigger';
+        Beskr := sTTrigger;
       end;
     3:
       begin
         Objekt := False;
         Ikon := ikBeregnet;
-        Tekst := 'beregnet felt ' + Beregnet;
-        Beskr := 'beregnet felt (computed by)';
+        Tekst := Format(sTBeregnetFelt, [Beregnet]);
+        Beskr := sTBeregnetFeltComputedBy;
       end;
     4, 9:
       begin
         Ext := eoDomain;
         Ikon := ikType;
-        Beskr := 'domene';
+        Beskr := sTDomene2;
       end;
     5:
       begin
         Ext := eoProcedure;
         Ikon := ikProsedyre;
-        Beskr := 'prosedyre';
+        Beskr := sTProsedyre;
       end;
     6, 10:
       begin
         Objekt := False;
         Ikon := ikIndeksStig;
-        Tekst := 'indeks ' + Navn;
-        Beskr := 'indeks med uttrykk';
+        Tekst := Format(sTIndeks2, [Navn]);
+        Beskr := sTIndeksMedUttrykk;
       end;
     7:
       begin
         Ext := eoException;
         Ikon := ikUnntak;
-        Beskr := 'unntak';
+        Beskr := sTUnntak2;
       end;
     14:
       begin
         Ext := eoGenerator;
         Ikon := ikGenerator;
-        Beskr := 'generator';
+        Beskr := sTGenerator;
       end;
     15:
       if Legacy then
       begin
         Ext := eoFunction;
         Ikon := ikEkstern;
-        Beskr := 'ekstern funksjon (UDF)';
+        Beskr := sTEksternFunksjonUDF;
       end
       else
       begin
         Ext := eoProcedure;
         Ikon := ikFunksjon;
-        Beskr := 'funksjon';
+        Beskr := sTFunksjon;
       end;
     18, 19:
       begin
         Ext := eoPackage;
         Ikon := ikPakke;
-        Beskr := 'pakke';
+        Beskr := sTPakke;
       end;
   else
     Exit;
@@ -8376,7 +8628,7 @@ begin
       Tekst := Tekst + '   (' + UTF8Copy(Felter, 1, 69) + '…)'
     else
       Tekst := Tekst + '   (' + Felter + ')';
-    Beskr := Beskr + ', felter: ' + Felter;
+    Beskr := Format(sTFelter2, [Beskr, Felter]);
   end;
   if Objekt then
   begin
@@ -8385,7 +8637,7 @@ begin
     B := TNodeInfo(N.Data);
     B.Extract := Ext;
     B.Navn := Navn;
-    B.Beskrivelse := Beskr + '. Dobbeltklikk for å gå til ' + Navn + ' i treet';
+    B.Beskrivelse := Format(sTDobbeltklikkForAGaTilI, [Beskr, Navn]);
     { Ingen pil her: avhengigheter går ofte i ring (A bruker B, B brukes av A),
       og da ville «fold ut alt» aldri bli ferdig. Dobbeltklikk hopper i stedet. }
     B.Handling := hnAvhengighet;
@@ -8403,19 +8655,19 @@ end;
 function AvhengighetOrd(Typ: Integer): string;
 begin
   case Typ of
-    0: Result := 'tabell';
-    1: Result := 'view';
-    2: Result := 'trigger';
-    3: Result := 'beregnet felt';
-    4: Result := 'domene';
-    5: Result := 'prosedyre';
-    6: Result := 'indeks';
-    7: Result := 'unntak';
-    14: Result := 'generator';
-    15: Result := 'funksjon';
-    18, 19: Result := 'pakke';
+    0: Result := sTTabell;
+    1: Result := sTView;
+    2: Result := sTTrigger;
+    3: Result := sQAvhBeregnetFelt;
+    4: Result := sTDomene2;
+    5: Result := sTProsedyre;
+    6: Result := sQAvhIndeks;
+    7: Result := sTUnntak2;
+    14: Result := sTGenerator;
+    15: Result := sTFunksjon;
+    18, 19: Result := sTPakke;
   else
-    Result := 'objekt';
+    Result := sQObjekt;
   end;
 end;
 
@@ -8468,7 +8720,7 @@ begin
         while not Q2.EOF do
         begin
           if Q2.Fields[2].AsString <> '' then
-            Liste.Add('sjekk på ' + Q2.Fields[2].AsString)
+            Liste.Add(Format(sQSjekkPa, [Q2.Fields[2].AsString]))
           else
             Liste.Add(AvhengighetOrd(Q2.Fields[1].AsInteger) + ' ' + Q2.Fields[0].AsString);
           Q2.Next;
@@ -8478,12 +8730,12 @@ begin
       end;
     except
       on E: Exception do
-        Liste.Add('(kunne ikke lese avhengigheter: ' + EnLinje(E.Message) + ')');
+        Liste.Add(Format(sQKunneIkkeLeseAvh, [EnLinje(E.Message)]));
     end;
     if Felt <> '' then
-      Result := KommentarLinjer(Felt + ' brukes av', Liste)
+      Result := KommentarLinjer(Format(sQBrukesAv, [Felt]), Liste)
     else
-      Result := KommentarLinjer(Navn + ' brukes av', Liste);
+      Result := KommentarLinjer(Format(sQBrukesAv, [Navn]), Liste);
   finally
     Liste.Free;
   end;
@@ -8619,7 +8871,7 @@ begin
     Exit;
   if (TNodeInfo(Node.Data).Art <> naDetalj) or (TNodeInfo(Node.Parent.Data).Ikon <> ikFelter) then
     Exit;
-  if Node.Text = '(ingen)' then
+  if Node.Text = sTIngen then
     Exit;
   O := ObjektNode(Node);
   Result := (O <> nil) and (O.Extract = eoTable) and (O.Handling <> hnAvhengighet);
@@ -8629,7 +8881,7 @@ function THovedForm.ErIndeksNode(Node: TTreeNode): Boolean;
 begin
   Result := (Node <> nil) and (Node.Data <> nil) and (Node.Parent <> nil) and
     (Node.Parent.Data <> nil) and (TNodeInfo(Node.Data).Art = naDetalj) and
-    (TNodeInfo(Node.Parent.Data).Ikon = ikIndeks) and (Node.Parent.Text = 'Indekser');
+    (TNodeInfo(Node.Parent.Data).Ikon = ikIndeks) and (Node.Parent.Text = sTIndekser);
 end;
 
 function THovedForm.LagForslag(Art: TForslag; Node: TTreeNode): string;
@@ -8690,7 +8942,7 @@ var
     Liste := ListeFraSql('select trim(rdb$field_name) from rdb$fields ' +
       'where coalesce(rdb$system_flag, 0) = 0 and rdb$field_name not starting with ''RDB$'' order by 1');
     try
-      Result := KommentarLinjer('Domener', Liste);
+      Result := KommentarLinjer(sQDomener, Liste);
     finally
       Liste.Free;
     end;
@@ -8788,7 +9040,7 @@ begin
     fsNyGenerator:
       Result := 'create sequence ¤NY_GENERATOR¤;' + LineEnding;
     fsNyttUnntak:
-      Result := 'create exception ¤NYTT_UNNTAK¤ ''Meldingen som vises'';' + LineEnding;
+      Result := Format(sQNyttUnntak, [SqlStreng(sQMeldingenSomVises)]) + LineEnding;
     fsNyttDomene:
       Result := 'create domain ¤NYTT_DOMENE¤ as varchar(100)' + LineEnding +
         '  -- default ''''' + LineEnding +
@@ -8823,7 +9075,7 @@ begin
           'active before insert position 0' + LineEnding +
           'as' + LineEnding + 'begin' + LineEnding + S +
           'end^' + LineEnding + 'set term ; ^' + LineEnding +
-          '-- før/etter: before | after;  hendelse: insert | update | delete | insert or update' + LineEnding;
+          sQTriggerValg + LineEnding;
       end;
     fsSelect:
       begin
@@ -8882,7 +9134,7 @@ begin
       end;
     fsLeggTilFelt:
       Result := 'alter table ' + Tn + ' add ¤NYTT_FELT¤ varchar(100);' + LineEnding +
-        '-- Med standardverdi og påkrevd: add NYTT_FELT integer default 0 not null' + LineEnding +
+        sQMedStandardverdi + LineEnding +
         Domener;
     fsNyIndeks:
       begin
@@ -8890,7 +9142,7 @@ begin
         try
           Result := 'create index ¤IX_' + T + '_1¤ on ' + Tn + ' (FELT);' + LineEnding +
             '-- create unique index … / create descending index …' + LineEnding +
-            KommentarLinjer('Felter', Liste);
+            KommentarLinjer(sQFelter, Liste);
         finally
           Liste.Free;
         end;
@@ -8903,7 +9155,7 @@ begin
             '  foreign key (FELT) references ANNEN_TABELL (ID)' + LineEnding +
             '  on update cascade on delete no action;' + LineEnding +
             '-- on update / on delete: no action | cascade | set null | set default' + LineEnding +
-            KommentarLinjer('Felter', Liste);
+            KommentarLinjer(sQFelter, Liste);
         finally
           Liste.Free;
         end;
@@ -8913,7 +9165,7 @@ begin
         Liste := NavnFraFelter;
         try
           Result := 'alter table ' + Tn + ' add constraint ¤CHK_' + T + '_1¤' + LineEnding +
-            '  check (FELT > 0);' + LineEnding + KommentarLinjer('Felter', Liste);
+            '  check (FELT > 0);' + LineEnding + KommentarLinjer(sQFelter, Liste);
         finally
           Liste.Free;
         end;
@@ -8923,7 +9175,7 @@ begin
         Liste := PrimFelter(T);
         try
           if Liste.Count > 0 then
-            Result := '-- ' + T + ' har allerede primærnøkkel: ' + Kommaliste(Liste, False) + LineEnding;
+            Result := Format(sQHarPrimaernokkel, [T, Kommaliste(Liste, False)]) + LineEnding;
         finally
           Liste.Free;
         end;
@@ -8933,7 +9185,7 @@ begin
             Liste.Add('ID');
           Result := Result + 'alter table ' + Tn + ' add constraint ¤PK_' + T + '¤' + LineEnding +
             '  primary key (' + SqlNavn(Liste[0]) + ');' + LineEnding +
-            '-- Feltene må være not null og unike.' + LineEnding;
+            sQFelteneNotNull + LineEnding;
         finally
           Liste.Free;
         end;
@@ -8962,41 +9214,40 @@ begin
                   Typ := Q2.FieldByName('KILDE').AsString;
                 Result := S + 'alter table ' + Tn + ' alter column ' + Fn + ' type ¤' + Typ + '¤;' + LineEnding;
                 if S <> '' then
-                  Result := Result + '-- Firebird nekter ofte å endre typen når feltet brukes i prosedyrer, triggere eller views.' + LineEnding;
+                  Result := Result + sQNekterType + LineEnding;
               end;
             fsFeltNavn:
               begin
                 Result := S + 'alter table ' + Tn + ' alter column ' + Fn + ' to ¤' + F + '_NY¤;' + LineEnding;
                 if S <> '' then
-                  Result := Result + '-- Objektene over må endres til det nye navnet.' + LineEnding;
+                  Result := Result + sQObjekteneNyttNavn + LineEnding;
               end;
             fsFeltNull:
               if Q2.FieldByName('IKKENULL').AsInteger = 1 then
                 Result := '¤alter table ' + Tn + ' alter column ' + Fn + ' drop not null;¤' + LineEnding
               else
-                Result := '-- Sjekk først at ingen rader mangler verdi:' + LineEnding +
+                Result := sQSjekkForst + LineEnding +
                   'select count(*) from ' + Tn + ' where ' + Fn + ' is null;' + LineEnding +
                   '¤alter table ' + Tn + ' alter column ' + Fn + ' set not null;¤' + LineEnding;
             fsFeltStandard:
               begin
                 Ny := Trim(Q2.FieldByName('STD').AsString);
                 if Ny <> '' then
-                  Result := '-- Nå: ' + Ny + LineEnding;
+                  Result := Format(sQNa, [Ny]) + LineEnding;
                 Ny := Trim(UtenOrd(Ny, 'DEFAULT'));
                 if Ny = '' then
                   Ny := 'null';
                 Result := Result + 'alter table ' + Tn + ' alter column ' + Fn + ' set default ¤' + Ny + '¤;' + LineEnding +
-                  '-- Fjerne: alter table ' + Tn + ' alter column ' + Fn + ' drop default;' + LineEnding;
+                  Format(sQFjerneStandard, [Tn, Fn]) + LineEnding;
               end;
             fsFeltPosisjon:
-              Result := '-- ' + F + ' er nå nr. ' + Q2.FieldByName('POS').AsString + ' av ' +
-                IntToStr(Felter.Count) + LineEnding +
+              Result := Format(sQErNaNr, [F, Q2.FieldByName('POS').AsString, IntToStr(Felter.Count)]) + LineEnding +
                 'alter table ' + Tn + ' alter column ' + Fn + ' position ¤' + Q2.FieldByName('POS').AsString + '¤;' + LineEnding;
             fsFeltSlett:
               begin
                 Result := S + '¤alter table ' + Tn + ' drop ' + Fn + ';¤' + LineEnding;
                 if S <> '' then
-                  Result := Result + '-- Firebird nekter å slette feltet så lenge objektene over bruker det.' + LineEnding;
+                  Result := Result + sQNekterSlette + LineEnding;
               end;
           end;
         finally
@@ -9007,13 +9258,13 @@ begin
       if EnVerdi('select coalesce(rdb$index_inactive, 0) from rdb$indices where rdb$index_name = ' +
         SqlStreng(Info.Navn)) = '1' then
         Result := '¤alter index ' + SqlNavn(Info.Navn) + ' active;¤' + LineEnding +
-          '-- Aktivering bygger indeksen på nytt.' + LineEnding
+          sQAktivering + LineEnding
       else
         Result := '¤alter index ' + SqlNavn(Info.Navn) + ' inactive;¤' + LineEnding +
-          '-- Indekser for primær-, unik- og fremmednøkler kan ikke gjøres inaktive.' + LineEnding;
+          sQIkkeInaktive + LineEnding;
     fsIndeksStatistikk:
-      Result := '-- Nå: ' + EnVerdi('select cast(rdb$statistics as numeric(18, 8)) from rdb$indices ' +
-        'where rdb$index_name = ' + SqlStreng(Info.Navn)) + ' (1 / antall ulike verdier; lavere er mer selektiv)' + LineEnding +
+      Result := Format(sQSelektivitet, [EnVerdi('select cast(rdb$statistics as numeric(18, 8)) from rdb$indices ' +
+        'where rdb$index_name = ' + SqlStreng(Info.Navn))]) + LineEnding +
         '¤set statistics index ' + SqlNavn(Info.Navn) + ';¤' + LineEnding;
     fsIndeksSlett:
       Result := '¤drop index ' + SqlNavn(Info.Navn) + ';¤' + LineEnding;
@@ -9023,12 +9274,12 @@ begin
         Result := '¤alter trigger ' + SqlNavn(Info.Navn) + ' active;¤' + LineEnding
       else
         Result := '¤alter trigger ' + SqlNavn(Info.Navn) + ' inactive;¤' + LineEnding +
-          '-- Husk å gjøre den aktiv igjen: alter trigger ' + SqlNavn(Info.Navn) + ' active;' + LineEnding;
+          Format(sQHuskAktiv, [SqlNavn(Info.Navn)]) + LineEnding;
     fsEndre:
       begin
         Result := KildeSomEndring(Info.Extract, Info.Navn);
         if Result = '' then
-          Result := '-- Fant ikke definisjonen av ' + Info.Navn + LineEnding
+          Result := Format(sQFantIkkeDefinisjon, [Info.Navn]) + LineEnding
         else
           Result := BrukesAvKommentar(Info.Navn, '0, 1, 5, 15', '') + Result;
       end;
@@ -9067,7 +9318,7 @@ begin
           Liste := ListeFraSql('select trim(rdb$relation_name) || ''.'' || trim(rdb$field_name) ' +
             'from rdb$relation_fields where rdb$field_source = ' + SqlStreng(Info.Navn) + ' order by 1');
           try
-            Result := Result + KommentarLinjer('Felter med domenet', Liste);
+            Result := Result + KommentarLinjer(sQFelterMedDomenet, Liste);
           finally
             Liste.Free;
           end;
@@ -9077,7 +9328,7 @@ begin
     fsGeneratorVerdi:
       begin
         Verdi := GeneratorVerdi(Info.Navn);
-        Result := '-- Nå: ' + IntToStr(Verdi) + LineEnding;
+        Result := Format(sQNa, [IntToStr(Verdi)]) + LineEnding;
         { Høyeste nøkkel i tabellene der en trigger bruker generatoren. }
         Liste := ListeFraSql('select distinct trim(t.rdb$relation_name) from rdb$dependencies d ' +
           'join rdb$triggers t on t.rdb$trigger_name = d.rdb$dependent_name ' +
@@ -9089,8 +9340,8 @@ begin
             Felter := PrimFelter(Liste[I]);
             try
               if Felter.Count = 1 then
-                Result := Result + '-- Høyeste ' + Felter[0] + ' i ' + Liste[I] + ': ' +
-                  EnVerdi('select max(' + SqlNavn(Felter[0]) + ') from ' + SqlNavn(Liste[I])) + LineEnding;
+                Result := Result + Format(sQHoyeste, [Felter[0], Liste[I],
+                  EnVerdi('select max(' + SqlNavn(Felter[0]) + ') from ' + SqlNavn(Liste[I]))]) + LineEnding;
             finally
               Felter.Free;
             end;
@@ -9104,10 +9355,10 @@ begin
         S := EnVerdi('select rdb$get_context(''SYSTEM'', ''ENGINE_VERSION'') from rdb$database');
         if (S <> '') and (S[1] in ['4'..'9']) then
           Result := Result + 'alter sequence ' + SqlNavn(Info.Navn) + ' restart with ¤' + IntToStr(Verdi + 1) + '¤;' + LineEnding +
-            '-- Tallet er den neste verdien som deles ut (Firebird ' + S + ').' + LineEnding
+            Format(sQNesteVerdi, [S]) + LineEnding
         else
           Result := Result + 'alter sequence ' + SqlNavn(Info.Navn) + ' restart with ¤' + IntToStr(Verdi) + '¤;' + LineEnding +
-            '-- Neste verdi blir tallet + 1 (Firebird ' + S + ').' + LineEnding;
+            Format(sQNesteVerdiPluss, [S]) + LineEnding;
       end;
     fsKjorProsedyre:
       if Info.Ikon = ikFunksjon then
@@ -9144,7 +9395,7 @@ begin
           Result := 'select *' + LineEnding + 'from ' + SqlNavn(Info.Navn) + S + ';' + LineEnding;
         S := Parametre(Info.Navn, 1, False);
         if S <> '' then
-          Result := Result + '-- Gir: ' + S + LineEnding;
+          Result := Result + Format(sQGir, [S]) + LineEnding;
       end;
     fsDomeneType:
       begin
@@ -9158,12 +9409,12 @@ begin
         Liste := ListeFraSql('select trim(rdb$relation_name) || ''.'' || trim(rdb$field_name) ' +
           'from rdb$relation_fields where rdb$field_source = ' + SqlStreng(Info.Navn) + ' order by 1');
         try
-          Result := KommentarLinjer('Felter med domenet', Liste);
+          Result := KommentarLinjer(sQFelterMedDomenet, Liste);
         finally
           Liste.Free;
         end;
         Result := Result + 'alter domain ' + SqlNavn(Info.Navn) + ' type ¤' + Typ + '¤;' + LineEnding +
-          '-- Også: alter domain … set default …  /  drop default  /  add check (…)  /  drop constraint' + LineEnding;
+          sQOgsaDomene + LineEnding;
       end;
     fsUnntakMelding:
       Result := 'alter exception ' + SqlNavn(Info.Navn) + ' ¤' +
@@ -9533,8 +9784,8 @@ begin
 
   if (Typer <> '') or (Info.Extract = eoDomain) then
   begin
-    Gruppe := Detalj(Node, 'Brukes av', ikFremmedGruppe,
-      'Objekter som bruker ' + Info.Navn + '. Feltene de bruker står i parentes');
+    Gruppe := Detalj(Node, sTBrukesAv, ikFremmedGruppe,
+      Format(sTObjekterSomBrukerFelteneDeBruker, [Info.Navn]));
     if Typer <> '' then
       Fyll(Gruppe, Format(Grunn, ['rdb$dependent_name', 'rdb$dependent_type',
         'rdb$depended_on_name', Navn, 'rdb$depended_on_type', Typer]));
@@ -9555,8 +9806,8 @@ begin
 
   if EgenTyper <> '' then
   begin
-    Gruppe := Detalj(Node, 'Bruker', ikReferanse,
-      'Objekter som ' + Info.Navn + ' bruker. Feltene står i parentes');
+    Gruppe := Detalj(Node, sFBruker, ikReferanse,
+      Format(sTObjekterSomBrukerFelteneStarI, [Info.Navn]));
     Fyll(Gruppe, Format(Grunn, ['rdb$depended_on_name', 'rdb$depended_on_type',
       'rdb$dependent_name', Navn, 'rdb$dependent_type', EgenTyper]));
     Antall := Gruppe.Count;
@@ -9566,7 +9817,7 @@ begin
   end;
 
   if Node.Count = 0 then
-    Detalj(Node, '(ingen avhengigheter)', ikReferanse, 'Ingen andre objekter bruker dette, og det bruker ingen');
+    Detalj(Node, sTIngenAvhengigheter, ikReferanse, sTIngenAndreObjekterBrukerDetteOg);
 end;
 
 { --------------------------------------------------------------------------
@@ -10019,16 +10270,16 @@ var
 begin
   { En gjettet relasjon gjøres til en ekte fremmednøkkel. Ingenting kjøres. }
   Navn := Copy('FK_' + Fra + '_' + FraFelt, 1, 31);
-  Tekst := '-- Fremmednøkkel fra diagrammet: ' + Fra + '.' + FraFelt + ' -> ' + Til + '.' + TilFelt +
+  Tekst := '-- ' + Format(sQFkFraDiagram, [Fra + '.' + FraFelt, Til + '.' + TilFelt]) +
     LineEnding + LineEnding +
-    '-- 1. Rader som peker på noe som ikke finnes. Er det noen, feiler alter table under.' +
+    '-- ' + sQFkSteg1 +
     LineEnding +
     'select f.' + SqlNavn(FraFelt) + ', count(*) from ' + SqlNavn(Fra) + ' f' + LineEnding +
     'where f.' + SqlNavn(FraFelt) + ' is not null' + LineEnding +
     '  and not exists (select 1 from ' + SqlNavn(Til) + ' t where t.' + SqlNavn(TilFelt) +
     ' = f.' + SqlNavn(FraFelt) + ')' + LineEnding +
     'group by 1;' + LineEnding + LineEnding +
-    '-- 2. Fremmednøkkelen. Vurder on delete / on update (cascade, set null) før du kjører.' +
+    '-- ' + sQFkSteg2 +
     LineEnding +
     'alter table ' + SqlNavn(Fra) + ' add constraint ¤' + Navn + '¤' + LineEnding +
     '  foreign key (' + SqlNavn(FraFelt) + ') references ' + SqlNavn(Til) + ' (' +
@@ -10408,20 +10659,21 @@ begin
         Deler.Add('0');
       Del := '';
       if Deler[0] <> '0' then
-        Del := Deler[0] + ' endret';
+        Del := Format(sQEndret, [Deler[0]]);
       if Deler[1] <> '0' then
       begin
         if Del <> '' then
           Del := Del + ', ';
-        Del := Del + Deler[1] + ' ny';
-        if Deler[1] <> '1' then
-          Del := Del + 'e';
+        if Deler[1] = '1' then
+          Del := Del + Format(sQNy, [Deler[1]])
+        else
+          Del := Del + Format(sQNye, [Deler[1]]);
       end;
       if Deler[2] <> '0' then
       begin
         if Del <> '' then
           Del := Del + ', ';
-        Del := Del + Deler[2] + ' slettet';
+        Del := Del + Format(sQSlettet, [Deler[2]]);
       end;
       if Result <> '' then
         Result := Result + LineEnding;
@@ -10431,7 +10683,7 @@ begin
     Deler.Free;
   end;
   if Result <> '' then
-    Result := StringReplace(Result, LineEnding, ';  ', [rfReplaceAll]) + '  ·  ikke lagret før Commit';
+    Result := StringReplace(Result, LineEnding, ';  ', [rfReplaceAll]) + sQIkkeLagret;
 end;
 
 function THovedForm.Henvisninger(const Tabell: string; Slettet, NokkelEndret: Boolean): string;
@@ -10455,7 +10707,7 @@ begin
         Regel := Q2.FieldByName('OPPD').AsString;
         if Regel = 'CASCADE' then
           Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
-            '): on update cascade – radene der får den nye verdien' + LineEnding
+            '): ' + sQOnUpdateCascade + LineEnding
         else if (Regel = 'SET NULL') or (Regel = 'SET DEFAULT') then
           Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
             '): on update ' + LowerCase(Regel) + LineEnding;
@@ -10465,7 +10717,7 @@ begin
         Regel := Q2.FieldByName('SLETT').AsString;
         if Regel = 'CASCADE' then
           Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
-            '): on delete cascade – radene der som hørte til, er også slettet' + LineEnding
+            '): ' + sQOnDeleteCascade + LineEnding
         else if (Regel = 'SET NULL') or (Regel = 'SET DEFAULT') then
           Result := Result + '  ' + Q2.FieldByName('TABELL').AsString + ' (' + Q2.FieldByName('NAVN').AsString +
             '): on delete ' + LowerCase(Regel) + LineEnding;
@@ -10487,14 +10739,14 @@ begin
   Result := True;
   if GridEndringer.Count = 0 then
     Exit;
-  Tekst := 'Du har endret data i rutenettet:' + LineEnding;
+  Tekst := sQEndretData + LineEnding;
   Deler := TStringList.Create;
   try
-    Tekst := Tekst + '  ' + StringReplace(EndringsLinje, '  ·  ikke lagret før Commit', '', []);
+    Tekst := Tekst + '  ' + StringReplace(EndringsLinje, sQIkkeLagret, '', []);
     Tekst := StringReplace(Tekst, ';  ', LineEnding + '  ', [rfReplaceAll]) + LineEnding;
     if NokkelEndringer.Count > 0 then
     begin
-      Tekst := Tekst + LineEnding + 'Nøkkelfelt er endret:' + LineEnding;
+      Tekst := Tekst + LineEnding + sQNokkelfelt + LineEnding;
       for I := 0 to NokkelEndringer.Count - 1 do
         Tekst := Tekst + '  ' + NokkelEndringer[I] + LineEnding;
     end;
@@ -10512,11 +10764,11 @@ begin
       end;
     end;
     if Hvorfor <> '' then
-      Tekst := Tekst + LineEnding + 'Det påvirker også andre tabeller:' + LineEnding + Hvorfor;
+      Tekst := Tekst + LineEnding + sQPavirker + LineEnding + Hvorfor;
   finally
     Deler.Free;
   end;
-  Tekst := Tekst + LineEnding + 'Commit lagrer også det du har endret med SQL i samme transaksjon.';
+  Tekst := Tekst + LineEnding + sQCommitOgsaSql;
   Result := QuestionDlg(sFLagreEndringene, Tekst, mtConfirmation,
     [mrYes, sKnappCommit, 'IsDefault', mrCancel, sFAvbryt], 0) = mrYes;
 end;
@@ -10594,9 +10846,9 @@ begin
   else if Sek < 3600 then
     Result := IntToStr(Sek div 60) + ' min'
   else if Sek < 86400 then
-    Result := IntToStr(Sek div 3600) + ' t ' + IntToStr((Sek mod 3600) div 60) + ' min'
+    Result := Format(sQTimerMin, [Sek div 3600, (Sek mod 3600) div 60])
   else
-    Result := IntToStr(Sek div 86400) + ' d ' + IntToStr((Sek mod 86400) div 3600) + ' t';
+    Result := Format(sQDogner, [Sek div 86400, (Sek mod 86400) div 3600]);
 end;
 
 function IsolasjonTekst(Iso: Integer): string;
@@ -10608,7 +10860,7 @@ begin
     3: Result := 'read committed no record_version';
     4: Result := 'read committed read consistency';
   else
-    Result := 'isolasjon ' + IntToStr(Iso);
+    Result := Format(sQIsolasjon, [Iso]);
   end;
 end;
 
@@ -10691,19 +10943,7 @@ begin
         Oat := S.FieldByName('MON$OLDEST_ACTIVE').AsInt64;
         Ost := S.FieldByName('MON$OLDEST_SNAPSHOT').AsInt64;
         Ot := S.FieldByName('MON$OLDEST_TRANSACTION').AsInt64;
-        Def := 'Database:                 ' + Felt('MON$DATABASE_NAME') + LineEnding +
-          'Neste transaksjon:        ' + IntToStr(Neste) + LineEnding +
-          'Eldste aktive (OAT):      ' + IntToStr(Oat) + '   (' + IntToStr(Neste - Oat) + ' bak)' + LineEnding +
-          'Eldste snapshot (OST):    ' + IntToStr(Ost) + LineEnding +
-          'Eldste interessante (OIT):' + IntToStr(Ot) + LineEnding +
-          'Sweep-intervall:          ' + Felt('MON$SWEEP_INTERVAL') + LineEnding +
-          'Sidestørrelse:            ' + Felt('MON$PAGE_SIZE') + LineEnding +
-          'Sider:                    ' + Felt('MON$PAGES') + LineEnding +
-          'Sidebuffere:              ' + Felt('MON$PAGE_BUFFERS') + LineEnding +
-          'ODS:                      ' + Felt('MON$ODS_MAJOR') + '.' + Felt('MON$ODS_MINOR') + LineEnding +
-          'Forced writes:            ' + BoolToStr(Felt('MON$FORCED_WRITES') = '1', 'på', 'av') + LineEnding +
-          'Skrivebeskyttet:          ' + BoolToStr(Felt('MON$READ_ONLY') = '1', 'ja', 'nei') + LineEnding +
-          'Opprettet:                ' + Tid('MON$CREATION_DATE') + LineEnding;
+        Def := Format(sTDatabaseNesteTransaksjonEldsteAkti, [Felt('MON$DATABASE_NAME'), IntToStr(Neste), IntToStr(Oat), IntToStr(Neste - Oat), IntToStr(Ost), IntToStr(Ot), Felt('MON$SWEEP_INTERVAL'), Felt('MON$PAGE_SIZE'), Felt('MON$PAGES'), Felt('MON$PAGE_BUFFERS'), Felt('MON$ODS_MAJOR'), Felt('MON$ODS_MINOR'), BoolToStr(Felt('MON$FORCED_WRITES') = '1', sTPa, sTAv), BoolToStr(Felt('MON$READ_ONLY') = '1', sTJa, sTNei), Tid('MON$CREATION_DATE')]);
       finally
         S.Free;
       end;
@@ -10722,9 +10962,8 @@ begin
             if Felt('PROSESS') <> '' then
               Hvem := Hvem + ' i ' + ExtractFileName(StringReplace(Felt('PROSESS'), '\', '/', [rfReplaceAll]));
             if Felt('ADRESSE') <> '' then
-              Hvem := Hvem + ' fra ' + Felt('ADRESSE');
-            Eldste := 'Eldste aktive transaksjon (' + IntToStr(Oat) + ') er åpnet av ' + Hvem +
-              ' for ' + TidTekst(S.FieldByName('SEK').AsInt64) + ' siden.';
+              Hvem := Format(sTFra, [Hvem, Felt('ADRESSE')]);
+            Eldste := Format(sTEldsteAktiveTransaksjonErApnetAv, [IntToStr(Oat), Hvem, TidTekst(S.FieldByName('SEK').AsInt64)]);
           end;
         finally
           S.Free;
@@ -10734,18 +10973,15 @@ begin
       if Eldste <> '' then
         Def := Def + LineEnding + Eldste + LineEnding;
       if Neste - Oat > 20000 then
-        Def := Def + LineEnding + 'Avstanden mellom neste og eldste aktive transaksjon er stor. Gamle ' +
-          'postversjoner kan ikke ryddes bort så lenge den eldste er åpen, og databasen kan bli tregere.' +
-          LineEnding;
-      Tekst := 'Transaksjoner: neste ' + IntToStr(Neste) + ', eldste aktive ' + IntToStr(Oat) +
-        ' (' + IntToStr(Neste - Oat) + ' bak)';
+        Def := Format(sTAvstandenMellomNesteOgEldsteAktive, [Def]);
+      Tekst := Format(sTTransaksjonerNesteEldsteAktiveBak, [IntToStr(Neste), IntToStr(Oat), IntToStr(Neste - Oat)]);
       if Neste - Oat > 20000 then
         Tekst := Tekst + '  ⚠';
       DbN := Detalj(Node, Tekst, ikDatabase,
-        'Transaksjonstellerne. Stor avstand betyr at en gammel transaksjon er åpen', Def);
+        sTTransaksjonstellerneStorAvstandBet, Def);
 
       { Tilkoblingene. Ny Firebird har flere felter; eldre får færre. }
-      Tilk := Detalj(Node, 'Tilkoblinger', ikBrukere, 'Hvem som er koblet til databasen nå');
+      Tilk := Detalj(Node, sTTilkoblinger, ikBrukere, sTHvemSomErKobletTilDatabasen);
       Antall := 0;
       Interne := 0;
       try
@@ -10774,39 +11010,35 @@ begin
           Navn := Felt('MON$USER');
           Hvor := Felt('MON$REMOTE_ADDRESS');
           if Hvor = '' then
-            Hvor := 'lokal';
+            Hvor := sTLokal;
           Tekst := Navn + '  ·  ' + Hvor;
           if Felt('MON$REMOTE_PROCESS') <> '' then
             Tekst := Tekst + '  ·  ' + ExtractFileName(StringReplace(Felt('MON$REMOTE_PROCESS'), '\', '/', [rfReplaceAll]));
           Tekst := Tekst + '  ·  ' + TidTekst(S.FieldByName('SEK').AsInt64);
           Ny := Felt('MEG') = '1';
           if Ny then
-            Tekst := Tekst + '  (deg)';
-          Def := Linje('Tilkobling:      ', Felt('MON$ATTACHMENT_ID')) +
-            Linje('Bruker:          ', Navn) +
-            Linje('Rolle:           ', Felt('MON$ROLE')) +
-            Linje('Adresse:         ', Felt('MON$REMOTE_ADDRESS'));
+            Tekst := Format(sTDeg, [Tekst]);
+          Def := Linje(sTTilkobling, Felt('MON$ATTACHMENT_ID')) +
+            Linje(sTBruker2, Navn) +
+            Linje(sTRolle, Felt('MON$ROLE')) +
+            Linje(sTAdresse, Felt('MON$REMOTE_ADDRESS'));
           if S.FieldIndex['MON$REMOTE_HOST'] >= 0 then
-            Def := Def + Linje('Maskin:          ', Felt('MON$REMOTE_HOST')) +
-              Linje('OS-bruker:       ', Felt('MON$REMOTE_OS_USER'));
-          Def := Def + Linje('Program:         ', Felt('MON$REMOTE_PROCESS')) +
-            Linje('Prosess-ID:      ', Felt('MON$REMOTE_PID')) +
-            Linje('Protokoll:       ', Felt('MON$REMOTE_PROTOCOL'));
+            Def := Def + Linje(sTMaskin, Felt('MON$REMOTE_HOST')) +
+              Linje(sTOSBruker, Felt('MON$REMOTE_OS_USER'));
+          Def := Def + Linje(sTProgram, Felt('MON$REMOTE_PROCESS')) +
+            Linje(sTProsessID, Felt('MON$REMOTE_PID')) +
+            Linje(sTProtokoll, Felt('MON$REMOTE_PROTOCOL'));
           if S.FieldIndex['MON$CLIENT_VERSION'] >= 0 then
-            Def := Def + Linje('Klient:          ', Felt('MON$CLIENT_VERSION'));
+            Def := Def + Linje(sTKlient, Felt('MON$CLIENT_VERSION'));
           if Felt('MON$REMOTE_ADDRESS') = '' then
-            Def := Def + 'Tilkobling:      lokal fil (innebygd Firebird), ikke via serveren' + LineEnding;
-          Def := Def + 'Koblet til:      ' + Tid('MON$TIMESTAMP') + '  (' + TidTekst(S.FieldByName('SEK').AsInt64) + ' siden)' + LineEnding +
-            'Tilstand:        ' + BoolToStr(Felt('MON$STATE') = '1', 'aktiv', 'venter') + LineEnding +
-            Linje('Sider lest:      ', Felt('LESINGER')) +
-            Linje('Sider skrevet:   ', Felt('SKRIVINGER')) +
-            Linje('Fetches:         ', Felt('FETCHES'));
+            Def := Format(sTTilkoblingLokalFilInnebygdFirebird, [Def]);
+          Def := Format(sTKobletTilSidenTilstand, [Def, Tid('MON$TIMESTAMP'), TidTekst(S.FieldByName('SEK').AsInt64), BoolToStr(Felt('MON$STATE') = '1', sTAktiv, sTVenter), Linje(sTSiderLest, Felt('LESINGER')), Linje(sTSiderSkrevet, Felt('SKRIVINGER')), Linje(sTFetches, Felt('FETCHES'))]);
           if Ny then
-            Def := Def + LineEnding + 'Dette er Fbverktoy sin egen tilkobling.' + LineEnding;
+            Def := Format(sTDetteErFbverktoySinEgenTilkobling, [Def]);
           if Ny then
-            ANode := Detalj(Tilk, Tekst, ikBrukere, 'Din egen tilkobling', Def)
+            ANode := Detalj(Tilk, Tekst, ikBrukere, sTDinEgenTilkobling, Def)
           else
-            ANode := Detalj(Tilk, Tekst, ikBruker, 'Høyreklikk for å koble den fra', Def);
+            ANode := Detalj(Tilk, Tekst, ikBruker, sTHoyreklikkForAKobleDenFra, Def);
           AInfo := TNodeInfo(ANode.Data);
           AInfo.Handling := hnTilkoblingMon;
           AInfo.Verdi := S.FieldByName('MON$ATTACHMENT_ID').AsInt64;
@@ -10818,9 +11050,9 @@ begin
       finally
         S.Free;
       end;
-      Tekst := 'Tilkoblinger (' + IntToStr(Antall) + ')';
+      Tekst := Format(sTTilkoblinger2, [IntToStr(Antall)]);
       if Interne > 0 then
-        Tekst := Tekst + '  + ' + IntToStr(Interne) + ' interne';
+        Tekst := Format(sTInterne, [Tekst, IntToStr(Interne)]);
       Tilk.Text := Tekst;
 
       { Åpne transaksjoner under tilkoblingen sin. Vår egen lesing hoppes over. }
@@ -10838,18 +11070,13 @@ begin
           if ANode <> nil then
           begin
             Sek := S.FieldByName('SEK').AsInt64;
-            Tekst := 'Transaksjon ' + Felt('ID') + '  ·  åpen i ' + TidTekst(Sek) + '  ·  ' +
-              IsolasjonTekst(S.FieldByName('ISO').AsInteger);
+            Tekst := Format(sTTransaksjonApenI, [Felt('ID'), TidTekst(Sek), IsolasjonTekst(S.FieldByName('ISO').AsInteger)]);
             if Felt('LESE') = '1' then
-              Tekst := Tekst + ', bare lesing';
+              Tekst := Format(sTBareLesing, [Tekst]);
             if StrToInt64Def(Felt('ID'), 0) = Oat then
-              Tekst := Tekst + '  ·  eldste aktive';
-            N := Detalj(ANode, Tekst, ikCommit, 'Åpen transaksjon',
-              'Transaksjon:  ' + Felt('ID') + LineEnding +
-              'Startet:      ' + Tid('STARTET') + '  (' + TidTekst(Sek) + ' siden)' + LineEnding +
-              'Isolasjon:    ' + IsolasjonTekst(S.FieldByName('ISO').AsInteger) + LineEnding +
-              'Bare lesing:  ' + BoolToStr(Felt('LESE') = '1', 'ja', 'nei') + LineEnding +
-              'Tilstand:     ' + BoolToStr(Felt('TILSTAND') = '1', 'aktiv', 'venter') + LineEnding);
+              Tekst := Format(sTEldsteAktive, [Tekst]);
+            N := Detalj(ANode, Tekst, ikCommit, sTApenTransaksjon,
+              Format(sTTransaksjonStartetSidenIsolasjonBa, [Felt('ID'), Tid('STARTET'), TidTekst(Sek), IsolasjonTekst(S.FieldByName('ISO').AsInteger), BoolToStr(Felt('LESE') = '1', sTJa, sTNei), BoolToStr(Felt('TILSTAND') = '1', sTAktiv, sTVenter)]));
             TNodeInfo(N.Data).Handling := hnTransaksjonMon;
           end;
           S.Next;
@@ -10876,15 +11103,14 @@ begin
           begin
             Sek := S.FieldByName('SEK').AsInt64;
             if Felt('TILSTAND') = '2' then
-              Tekst := 'Åpen, venter på programmet, '
+              Tekst := sTApenVenterPaProgrammet
             else
-              Tekst := 'Kjører, ';
+              Tekst := sTKjorer;
             Tekst := Tekst + TidTekst(Sek) + ':  ' + EnLinje(UTF8Copy(S.FieldByName('TEKST').AsString, 1, 90));
             if Felt('TILSTAND') = '2' then
-              N := Detalj(ANode, Tekst, ikKjor, 'Spørringen er åpen, men programmet har ikke hentet ' +
-                'alle radene. Høyreklikk for å avbryte', S.FieldByName('TEKST').AsString)
+              N := Detalj(ANode, Tekst, ikKjor, sTSporringenErApenMenProgrammetHar, S.FieldByName('TEKST').AsString)
             else
-              N := Detalj(ANode, Tekst, ikKjor, 'Spørringen kjører nå. Høyreklikk for å avbryte',
+              N := Detalj(ANode, Tekst, ikKjor, sTSporringenKjorerNaHoyreklikkForA,
                 S.FieldByName('TEKST').AsString);
             TNodeInfo(N.Data).Handling := hnSporringMon;
             TNodeInfo(N.Data).Verdi := S.FieldByName('ID').AsInt64;
@@ -10898,15 +11124,10 @@ begin
       Tr.Commit;
       Tilk.Expanded := True;
       Info.Lastet := True;
-      Info.Definisjon := 'Overvåking ' + FormatDateTime('hh:nn:ss', Now) + LineEnding + LineEnding +
-        TNodeInfo(DbN.Data).Definisjon + LineEnding + IntToStr(Antall) + ' tilkoblinger';
+      Info.Definisjon := Format(sTOvervakingTilkoblinger, [FormatDateTime('hh:nn:ss', Now), TNodeInfo(DbN.Data).Definisjon, IntToStr(Antall)]);
       if Interne > 0 then
-        Info.Definisjon := Info.Definisjon + ', pluss ' + IntToStr(Interne) +
-          ' interne (garbage collector og lignende)';
-      Info.Definisjon := Info.Definisjon + '.' + LineEnding + LineEnding +
-        'Brukere som ikke er SYSDBA eller eier av databasen, ser bare sine egne tilkoblinger.' + LineEnding +
-        'Dette er et øyeblikksbilde. Dobbeltklikk, høyreklikk → Oppdater, eller lukk og åpne' + LineEnding +
-      'Overvåking for et nytt.';
+        Info.Definisjon := Format(sTPlussInterneGarbageCollectorOgLign, [Info.Definisjon, IntToStr(Interne)]);
+      Info.Definisjon := Format(sTBrukereSomIkkeErSYSDBAEller, [Info.Definisjon]);
       { Tidspunktet i noden viser at dette er et øyeblikksbilde. }
       Node.Text := Format(sFOvervaking, [FormatDateTime('hh:nn:ss', Now)]);
       SettStatus(Format(sFOvervakingTilkoblingerDobbeltklikk, [FormatDateTime('hh:nn:ss', Now), IntToStr(Antall)]));
@@ -10914,7 +11135,7 @@ begin
       on E: Exception do
       begin
         Node.DeleteChildren;
-        Tre.Items.AddChild(Node, '(feil: ' + EnLinje(E.Message) + ')');
+        Tre.Items.AddChild(Node, Format(sTFeil, [EnLinje(E.Message)]));
       end;
     end;
   finally
@@ -10995,7 +11216,7 @@ begin
       S := OvSporring(Tr, 'delete from mon$statements where mon$statement_id = ' + IntToStr(Info.Verdi));
       S.Free;
       Tr.Commit;
-      if Pos('Åpen', MenyNode.Text) = 1 then
+      if Pos(sTApenVenterPaProgrammet, MenyNode.Text) = 1 then
         SettStatus(sFSporringenErAvbruttDenBlirStaende)
       else
         SettStatus(sFSporringenErAvbrutt);
@@ -11370,12 +11591,12 @@ var
     else if (O1 = 'create') and (O2 = 'database') then
     begin
       Result := arHopp;
-      Merknad := 'CREATE DATABASE: lag databasen med Ny database i treet';
+      Merknad := sQCreateDatabase;
     end
     else if (O1 = 'drop') and (O2 = 'database') then
     begin
       Result := arHopp;
-      Merknad := 'DROP DATABASE kjøres ikke fra skript';
+      Merknad := sQDropDatabase;
     end
     else if ErDdl(K) then
       Result := arDdl
@@ -11389,12 +11610,12 @@ var
       else if O2 = 'transaction' then
       begin
         Result := arHopp;
-        Merknad := 'SET TRANSACTION: Fbverktoy bruker sin egen transaksjon';
+        Merknad := sQSetTransaction;
       end
       else
       begin
         Result := arHopp;
-        Merknad := 'isql-kommando';
+        Merknad := sQIsqlKommando;
       end;
     end
     else if (O1 = 'show') or (O1 = 'quit') or (O1 = 'exit') or (O1 = 'output') or
@@ -11402,7 +11623,7 @@ var
       (O1 = 'shell') or (O1 = 'blobdump') or (O1 = 'blobview') or (O1 = 'add') or (O1 = 'copy') then
     begin
       Result := arHopp;
-      Merknad := 'isql-kommando';
+      Merknad := sQIsqlKommando;
     end
     else
       Result := arVanlig;
@@ -11528,8 +11749,7 @@ begin
                       TrDdl.Rollback;
                     if Ulagret and ((Pos('in use', E.Message) > 0) or (Pos('lock conflict', E.Message) > 0)) then
                       E.Message := E.Message + LineEnding + LineEnding +
-                        'Endringer i data tidligere i skriptet er ikke lagret ennå og står i veien. ' +
-                        'Sett inn COMMIT; før denne setningen.';
+                        sQIkkeLagretIVeien;
                     raise;
                   end;
                 end;
@@ -12110,8 +12330,8 @@ var
   begin
     C.Font.Style := [fsBold];
     C.TextOut(Marg, Topp, Tittel);
-    C.TextOut(Printer.PageWidth - Marg - C.TextWidth('Side ' + IntToStr(Side)),
-      Topp, 'Side ' + IntToStr(Side));
+    C.TextOut(Printer.PageWidth - Marg - C.TextWidth(Format(sQSide, [Side])),
+      Topp, Format(sQSide, [Side]));
     C.Font.Style := [];
     C.Line(Marg, Topp + LinjeH, Printer.PageWidth - Marg, Topp + LinjeH);
     Y := Topp + LinjeH * 2;
@@ -12141,7 +12361,7 @@ begin
     Dialog.Free;
   end;
   if Ed = MetaTekst then
-    Tittel := 'Metadata'
+    Tittel := sMMetadata
   else if FilNavn <> '' then
     Tittel := ExtractFileName(FilNavn)
   else
