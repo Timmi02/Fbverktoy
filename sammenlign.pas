@@ -155,6 +155,9 @@ const
   ArtNavn: array[TObjArt] of string = ('Tabeller', 'Felter', 'Nøkler', 'Sjekker', 'Indekser',
     'Views', 'Prosedyrer', 'Funksjoner', 'Pakker', 'Triggere', 'Generatorer', 'Unntak', 'Domener');
 
+{ Firebirds flerlinjede feilmelding på én linje. }
+function EnLinjeFeil(const S: string): string;
+
 implementation
 
 { ---------------------------------------------------------------- hjelpere }

@@ -14,7 +14,7 @@ uses
   Classes, SysUtils, LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, Menus, Buttons, Unix, Process, FileUtil, Printers, PrintersDlgs, LazUTF8, DBGrids, DB, Contnrs, BaseUnix, RegExpr, Math,
   SynEdit, SynEditTypes, SynHighlighterSQL, SynCompletion, SynEditKeyCmds,
-  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign;
+  IBDatabase, IBQuery, IBSQL, IBExtract, LConvEncoding, LCLIntf, SynEditWrappedView, IB, IBDatabaseInfo, Clipbrd, IBUpdateSQL, Variants, Grids, fbsqlsyn, diagram, fbtyper, sammenlign, profil;
 
 type
   TTilkobling = class
@@ -103,6 +103,8 @@ type
     SammenlignVis: TSammenligningVisning;
     SideDiagram: TTabSheet;
     DiagramVis: TDiagramVisning;
+    SideProfil: TTabSheet;
+    ProfilVis: TProfilVisning;
     DiagramFor: TTilkobling;
     LoggTekst, PlanTekst: TSynEdit;
     TabellNavnListe: TStringList;
@@ -331,6 +333,9 @@ type
     function SammenlignKoble(Indeks: Integer; MaalDb: TIBDatabase): Boolean;
     procedure SammenlignClick(Sender: TObject);
     procedure SammenlignSkript(const Tekst, NavnB: string; Antall: Integer);
+    procedure KjorMedProfiler;
+    procedure ProfilerClick(Sender: TObject);
+    function GodtaProfilTabeller: Boolean;
     procedure FyllSammenlign;
     procedure DiagramLesInn(Sender: TObject);
     procedure DiagramFkSql(const Fra, FraFelt, Til, TilFelt: string);
@@ -1431,6 +1436,11 @@ begin
       KjorSetningVedMarkor;
     Key := 0;
   end
+  else if (Key = 120) and (Shift = [ssCtrl]) and KnappKjor.Enabled then
+  begin
+    KjorMedProfiler;
+    Key := 0;
+  end
   else if (Key = 120) and (Shift = [ssShift]) and KnappKjor.Enabled then
   begin
     VisPlanUtenAKjore;
@@ -1640,6 +1650,12 @@ begin
   SammenlignVis.OnKoble := SammenlignKoble;
   SammenlignVis.OnMelding := SettStatus;
   SammenlignVis.OnSkript := SammenlignSkript;
+  SideProfil := TTabSheet.Create(Self);
+  SideProfil.PageControl := Sider;
+  SideProfil.Caption := 'Profil';
+  ProfilVis := TProfilVisning.Create(Self);
+  ProfilVis.Parent := SideProfil;
+  ProfilVis.Align := alClient;
 
   SqlFarge := TFbSqlSyn.Create(Self);
   SettSqlFarger(SqlFarge);
@@ -1700,6 +1716,7 @@ begin
   MetaTekst.ReadOnly := True;
   KlareEditor(MetaTekst);
   MetaTekst.Highlighter := MetaFarge;
+  KlareEditor(ProfilVis.Kode);
   KlareEditor(SammenlignVis.EdA);
   KlareEditor(SammenlignVis.EdB);
   SammenlignVis.EdA.Highlighter := MetaFarge;
@@ -3335,6 +3352,7 @@ begin
   SqlMeny.Items[0].Enabled := SqlTekst.SelAvail;
   SqlMeny.Items[1].Enabled := SqlTekst.SelAvail;
   SqlMeny.Items[7].Enabled := KnappKjor.Enabled;
+  SqlMeny.Items[10].Enabled := KnappKjor.Enabled;
 end;
 
 procedure THovedForm.LagSqlMeny;
@@ -3361,6 +3379,7 @@ begin
   Punkt('Kjør SQL eller skript   (F9)', KjorMenyClick);
   Punkt('Kjør setningen ved markøren   (Ctrl+Enter)', KjorSetningClick);
   Punkt('Vis plan uten å kjøre   (Shift+F9)', VisPlanClick);
+  Punkt('Kjør med profiler   (Ctrl+F9)', ProfilerClick);
   SqlMeny.OnPopup := SqlMenyApnes;
   SqlTekst.PopupMenu := SqlMeny;
 end;
@@ -11282,6 +11301,154 @@ begin
   LoggTekst.EnsureCursorPosVisible;
   OppdaterKnapper;
   OppdaterVerktoy;
+end;
+
+procedure THovedForm.ProfilerClick(Sender: TObject);
+begin
+  KjorMedProfiler;
+end;
+
+function THovedForm.GodtaProfilTabeller: Boolean;
+begin
+  Result := MessageDlg('Profileren',
+    'Første gang profileren brukes, lager Firebird ti tabeller i databasen (PLG$PROF_…) ' +
+    'der målingene lagres. De blir liggende.' + LineEnding + LineEnding +
+    'Bruk helst en kopi eller en testdatabase.' + LineEnding + LineEnding +
+    'Vil du lage tabellene i ' + DB.DatabaseName + ' og kjøre?',
+    mtWarning, [mbYes, mbNo], 0) = mrYes;
+end;
+
+procedure THovedForm.KjorMedProfiler;
+var
+  Liste: TSetninger;
+  Nr, Rader: Integer;
+  Psql: Boolean;
+  Sql, Versjon, Feil: string;
+  Tr: TIBTransaction;
+  S: TIBSQL;
+  Id: Int64;
+  Start, Tid: QWord;
+begin
+  { Kjører én setning med profileren i Firebird 5 og viser målingene i
+    Profil-fanen. Endringene setningen gjør, rulles tilbake. Målingene
+    skrives av Firebird i en egen transaksjon, så de blir lagret likevel;
+    etterpå slettes de, så tabellene ikke vokser. }
+  if Kjorer then
+    Exit;
+  if not DB.Connected then
+  begin
+    ShowMessage('Ingen database er koblet til');
+    Exit;
+  end;
+  if SqlTekst.SelAvail then
+    Sql := SqlTekst.SelText
+  else
+  begin
+    if not SetningVedMarkor(Liste, Nr, Psql) then
+      Exit;
+    if Psql then
+      Sql := SqlTekst.Text
+    else if Liste[Nr].SetTerm then
+    begin
+      SettStatus('Sett markøren i setningen som skal profileres.');
+      Exit;
+    end
+    else
+      Sql := Liste[Nr].Tekst;
+  end;
+  Sql := Trim(Sql);
+  if (Sql <> '') and (Sql[Length(Sql)] = ';') then
+    Sql := Trim(Copy(Sql, 1, Length(Sql) - 1));
+  if Sql = '' then
+    Exit;
+  if ErDdl(Trim(UtenLedendeKommentarer(Sql))) then
+  begin
+    SettStatus('Profileren måler kjøring, ikke DDL. Kjør for eksempel select fra prosedyren, ' +
+      'execute procedure eller execute block.');
+    Exit;
+  end;
+  Versjon := EnVerdi('select rdb$get_context(''SYSTEM'', ''ENGINE_VERSION'') from rdb$database');
+  if (Versjon = '') or not (Versjon[1] in ['5'..'9']) then
+  begin
+    SettStatus('Profileren finnes fra Firebird 5. Denne serveren er Firebird ' + Versjon + '.');
+    Exit;
+  end;
+  if not LagrePagaende then
+    Exit;
+  if (EnVerdi('select count(*) from rdb$relations where rdb$relation_name = ''PLG$PROF_SESSIONS''') = '0') and
+     not GodtaProfilTabeller then
+    Exit;
+  Feil := '';
+  Rader := 0;
+  Id := 0;
+  Tid := 0;
+  Screen.Cursor := crHourGlass;
+  Tr := TIBTransaction.Create(nil);
+  S := TIBSQL.Create(nil);
+  try
+    Tr.DefaultDatabase := DB;
+    Tr.Params.Add('read_committed');
+    Tr.Params.Add('rec_version');
+    Tr.Params.Add('nowait');
+    Tr.StartTransaction;
+    S.Database := DB;
+    S.Transaction := Tr;
+    S.ParamCheck := False;
+    try
+      S.SQL.Text := 'select rdb$profiler.start_session(''Fbverktoy'') from rdb$database';
+      S.ExecQuery;
+      Id := S.Fields[0].AsInt64;
+      S.Close;
+      Start := GetTickCount64;
+      try
+        S.SQL.Text := Sql;
+        S.ExecQuery;
+        while not S.EOF do
+        begin
+          Inc(Rader);
+          S.Next;
+        end;
+        S.Close;
+      except
+        on E: Exception do
+          Feil := EnLinjeFeil(E.Message);
+      end;
+      Tid := GetTickCount64 - Start;
+      S.SQL.Text := 'execute procedure rdb$profiler.finish_session(true)';
+      S.ExecQuery;
+      S.Close;
+    finally
+      if Tr.InTransaction then
+        Tr.Rollback;
+    end;
+    { Målingene er skrevet i Firebirds egen transaksjon. }
+    Tr.StartTransaction;
+    try
+      ProfilVis.Les(DB, Tr, Id, Sql, Tid, Rader, Feil);
+    finally
+      { Målingene er lest inn; de slettes også om lesingen feilet. Bare
+        øktene Fbverktoy har laget, også rester etter et avbrudd. }
+      S.SQL.Text := 'delete from plg$prof_sessions where description = ''Fbverktoy''';
+      S.ExecQuery;
+      S.Close;
+      Tr.Commit;
+    end;
+    Sider.ActivePage := SideProfil;
+    if Feil <> '' then
+      SettStatus('Profilert, men setningen feilet: ' + Feil)
+    else
+      SettStatus(Format('Profilert på %d ms. Endringene setningen gjorde, er rullet tilbake.', [Tid]));
+  except
+    on E: Exception do
+    begin
+      if Tr.InTransaction then
+        Tr.Rollback;
+      SettStatus('Profileren feilet: ' + EnLinjeFeil(E.Message));
+    end;
+  end;
+  S.Free;
+  Tr.Free;
+  Screen.Cursor := crDefault;
 end;
 
 procedure THovedForm.KjorSetningClick(Sender: TObject);

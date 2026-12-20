@@ -19,6 +19,12 @@ Det bygger på ibtool, et eldre Delphi-verktøy for InterBase.
   - Plan og statistikk: kjøretid, fetches, reads og lesinger per tabell.
     Tabeller som leses i sin helhet blir markert. Shift+F9 viser planen uten
     å kjøre.
+  - Profilering av PSQL (Ctrl+F9, Firebird 5): setningen ved markøren kjøres
+    med profileren, og fanen Profil viser prosedyrer, funksjoner, triggere og
+    pakker sortert etter tid, kildekoden med antall og tid per linje (de
+    dyreste linjene er markert) og spørringene inni med tilgangsvei. Det
+    setningen endrer, rulles tilbake. Firebird lager tabellene PLG$PROF_… i
+    databasen første gang (programmet spør først); målingene slettes etterpå.
   - Autofullføring av tabeller, felter, alias og nøkkelord (Ctrl+Mellomrom,
     og av seg selv etter `alias.`).
   - Eksport av resultatet: kopier celle, rad eller alt, eller lagre som CSV
