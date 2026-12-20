@@ -81,6 +81,1263 @@ msgstr ""
 msgid "Skriv ut …"
 msgstr ""
 
+#: hoved.splankjort
+#, object-pascal-format
+msgid "Kjørt %s:  %s"
+msgstr ""
+
+#: hoved.splanbareplan
+#, object-pascal-format
+msgid "Bare plan, ikke kjørt (%s):  %s"
+msgstr ""
+
+#: hoved.splantid
+#, object-pascal-format
+msgid "  Tid       %12s"
+msgstr ""
+
+#: hoved.splanrader
+#, object-pascal-format
+msgid "  Rader     %12s"
+msgstr ""
+
+#: hoved.splanfetches
+#, object-pascal-format
+msgid "  Fetches   %12s    sider lest fra hurtigminnet"
+msgstr ""
+
+#: hoved.splanreads
+#, object-pascal-format
+msgid "  Reads     %12s    sider lest fra disken"
+msgstr ""
+
+#: hoved.splanwrites
+#, object-pascal-format
+msgid "  Writes    %12s    sider skrevet"
+msgstr ""
+
+#: hoved.splanminne
+#, object-pascal-format
+msgid "  Minne     %12s    endring i minnebruk på serveren"
+msgstr ""
+
+#: hoved.splanraderpertabell
+msgid "Rader per tabell:"
+msgstr ""
+
+#: hoved.splaningen
+msgid "Ingen plan: Firebird gir plan bare for select, update og delete."
+msgstr ""
+
+#: hoved.splanheletabellen
+msgid "   ◄ hele tabellen leses"
+msgstr ""
+
+#: hoved.splanleserhele
+msgid "   ◄ leser hele tabellen"
+msgstr ""
+
+#: hoved.splantabell
+msgid "Tabell"
+msgstr ""
+
+#: hoved.splanmedindeks
+msgid "Med indeks"
+msgstr ""
+
+#: hoved.splanutenindeks
+msgid "Uten indeks"
+msgstr ""
+
+#: hoved.splaninn
+msgid "Inn"
+msgstr ""
+
+#: hoved.splanendret
+msgid "Endret"
+msgstr ""
+
+#: hoved.splanslettet
+msgid "Slettet"
+msgstr ""
+
+#: hoved.slogglinje
+#, object-pascal-format
+msgid "%4d  linje %-5d "
+msgstr ""
+
+#: hoved.spossetning
+#, object-pascal-format
+msgid "Setning %d av %d:  "
+msgstr ""
+
+#: hoved.sposforsql
+#, object-pascal-format
+msgid "Før SQL  (rad %d)"
+msgstr ""
+
+#: hoved.sposlinje
+#, object-pascal-format
+msgid "Linje %d, kolonne %d"
+msgstr ""
+
+#: hoved.sposrad
+#, object-pascal-format
+msgid "  (rad %d)"
+msgstr ""
+
+#: hoved.sflagretcommit
+msgid "lagret (commit)"
+msgstr ""
+
+#: hoved.sflagretcommitretain
+msgid "lagret (commit retain)"
+msgstr ""
+
+#: hoved.sfrullettilbake
+msgid "rullet tilbake"
+msgstr ""
+
+#: hoved.sfoklagret
+msgid "OK (lagret)"
+msgstr ""
+
+#: hoved.sfvisesirutenettet
+#, object-pascal-format
+msgid "%s, vises i rutenettet"
+msgstr ""
+
+#: hoved.sfok2
+#, object-pascal-format
+msgid "OK, %s"
+msgstr ""
+
+#: hoved.sfokfeilhoppetovers
+#, object-pascal-format
+msgid "%d OK, %d feil, %d hoppet over, %.1f s"
+msgstr ""
+
+#: hoved.sfkanredigeres
+#, object-pascal-format
+msgid "%s  ·  kan redigeres"
+msgstr ""
+
+#: hoved.sfutfort
+#, object-pascal-format
+msgid "Utført. %s"
+msgstr ""
+
+#: hoved.sffetchesreads
+#, object-pascal-format
+msgid "%s  ·  %s  ·  %s fetches  ·  %s reads"
+msgstr ""
+
+#: hoved.sfleserheleseplan
+#, object-pascal-format
+msgid "%s  ·  leser hele %s (se Plan)"
+msgstr ""
+
+#: hoved.sfduerkoblettilsaf9
+#, object-pascal-format
+msgid "Du er koblet til %s, så F9 kjører det der."
+msgstr ""
+
+#: hoved.sfkobletilfordukjorerdet
+#, object-pascal-format
+msgid "Koble til %s før du kjører det (F9 kjører det merkede)."
+msgstr ""
+
+#: hoved.sfplassertautomatiskflytterdubokserh
+msgid "Plassert automatisk; flytter du bokser, huskes det. "
+msgstr ""
+
+#: hoved.sflagretplasseringenny
+#, object-pascal-format
+msgid "Lagret plassering, %d ny tabell lagt nederst. "
+msgstr ""
+
+#: hoved.sflagretplasseringnye
+#, object-pascal-format
+msgid "Lagret plassering, %d nye tabeller lagt nederst. "
+msgstr ""
+
+#: hoved.sflagretplassering
+msgid "Lagret plassering. "
+msgstr ""
+
+#: hoved.sf1rad
+msgid "1 rad"
+msgstr ""
+
+#: hoved.sfrader
+#, object-pascal-format
+msgid "%s rader"
+msgstr ""
+
+#: hoved.sfstatistikkfor
+#, object-pascal-format
+msgid "Statistikk for %s"
+msgstr ""
+
+#: hoved.sfvalideringav
+#, object-pascal-format
+msgid "Validering av %s"
+msgstr ""
+
+#: hoved.sfmerkvalideringgirsikrestsvarnar
+msgid "Merk: Validering gir sikrest svar når ingen andre er koblet til databasen."
+msgstr ""
+
+#: hoved.sfgfixskriveringentingnardenikke
+#, object-pascal-format
+msgid ""
+"%s\n"
+"gfix skriver ingenting når den ikke finner feil."
+msgstr ""
+
+#: hoved.sfnavn
+msgid "Navn"
+msgstr ""
+
+#: hoved.sfsti
+msgid "Sti"
+msgstr ""
+
+#: hoved.sftegnsett
+msgid "Tegnsett"
+msgstr ""
+
+#: hoved.sfsqlfil
+msgid "SQL-fil"
+msgstr ""
+
+#: hoved.sfmaskin
+msgid "Maskin"
+msgstr ""
+
+#: hoved.sflokalbetyratfilenapnesdirekte
+msgid "Lokal betyr at filen åpnes direkte på denne maskinen"
+msgstr ""
+
+#: hoved.sfsikkerhetskopi
+msgid "Sikkerhetskopi"
+msgstr ""
+
+#: hoved.sfkopifilenpadennemaskinen
+msgid "Kopifilen på denne maskinen"
+msgstr ""
+
+#: hoved.sffinnsikkerhetskopien
+msgid "Finn sikkerhetskopien"
+msgstr ""
+
+#: hoved.sfmappe
+msgid "Mappe"
+msgstr ""
+
+#: hoved.sfmappenslikserverenserden
+msgid "Mappen slik serveren ser den"
+msgstr ""
+
+#: hoved.sfvelgmappepadennemaskinen
+msgid "Velg mappe på denne maskinen"
+msgstr ""
+
+#: hoved.sfdatabasenavn
+msgid "Databasenavn"
+msgstr ""
+
+#: hoved.sftilkoblingenfarsammenavn
+msgid "Tilkoblingen får samme navn"
+msgstr ""
+
+#: hoved.sfbruker
+msgid "Bruker"
+msgstr ""
+
+#: hoved.sfpassord
+msgid "Passord"
+msgstr ""
+
+#: hoved.sfingenlagretenna
+msgid "(ingen lagret ennå)"
+msgstr ""
+
+#: hoved.sfgenerelle
+msgid "— Generelle —"
+msgstr ""
+
+#: hoved.sflagresqlsomgenerelteksempel
+msgid "Lagre SQL som generelt eksempel …"
+msgstr ""
+
+#: hoved.sflagresqlfor
+#, object-pascal-format
+msgid "Lagre SQL for %s …"
+msgstr ""
+
+#: hoved.sfsletteksempel
+msgid "Slett eksempel"
+msgstr ""
+
+#: hoved.sffilfor
+#, object-pascal-format
+msgid "Fil for %s …"
+msgstr ""
+
+#: hoved.sfbaredenforstemegabytenvisesbruk
+msgid "… bare den første megabyten vises. Bruk «Lagre som …» for resten."
+msgstr ""
+
+#: hoved.sfbinaerdata
+msgid "Binærdata"
+msgstr ""
+
+#: hoved.sfpunkter
+#, object-pascal-format
+msgid "%s, %s × %s punkter"
+msgstr ""
+
+#: hoved.sfmeddelphibildehode
+#, object-pascal-format
+msgid "%s (med Delphi-bildehode)"
+msgstr ""
+
+#: hoved.sfsomikkekanleses
+#, object-pascal-format
+msgid "%s som ikke kan leses (%s)"
+msgstr ""
+
+#: hoved.sfrtftekst
+msgid "RTF-tekst"
+msgstr ""
+
+#: hoved.sfbilde
+msgid "Bilde"
+msgstr ""
+
+#: hoved.sftekst
+msgid "Tekst"
+msgstr ""
+
+#: hoved.sfhex
+msgid "Hex"
+msgstr ""
+
+#: hoved.sflagresom
+msgid "Lagre som …"
+msgstr ""
+
+#: hoved.sfapneiprogram
+msgid "Åpne i program"
+msgstr ""
+
+#: hoved.sffilendenskrivertilblirufullstendig
+msgid ""
+"\n"
+"Filen den skriver til, blir ufullstendig."
+msgstr ""
+
+#: hoved.sfkjorer
+#, object-pascal-format
+msgid "Kjører %s …"
+msgstr ""
+
+#: hoved.sfavbryt
+msgid "Avbryt"
+msgstr ""
+
+#: hoved.sfkunneikkestarte
+#, object-pascal-format
+msgid "Kunne ikke starte %s: %s"
+msgstr ""
+
+#: hoved.sffeilet
+msgid "Feilet."
+msgstr ""
+
+#: hoved.sflukk
+msgid "Lukk"
+msgstr ""
+
+#: hoved.sfferdigmenvalideringenfantfeilse
+msgid "Ferdig, men valideringen fant feil. Se meldingene under."
+msgstr ""
+
+#: hoved.sfvalideringenfantfeilseoppsummering
+msgid "Valideringen fant feil. Se oppsummeringen over."
+msgstr ""
+
+#: hoved.sfferdigutenfeil
+msgid "Ferdig uten feil."
+msgstr ""
+
+#: hoved.sffeiletkodesemeldingeneunder
+#, object-pascal-format
+msgid "%s feilet (kode %s). Se meldingene under."
+msgstr ""
+
+#: hoved.sffeiletmedkode
+#, object-pascal-format
+msgid "%s feilet med kode %s."
+msgstr ""
+
+#: hoved.sfdatabasenerapenietannet
+msgid "Databasen er åpen i et annet program som har Firebird innebygd, for eksempel Infosystem eller et annet Fbverktoy-vindu. Lukk tilkoblingen der og prøv igjen."
+msgstr ""
+
+#: hoved.sfavbryte
+#, object-pascal-format
+msgid "Avbryte %s?%s"
+msgstr ""
+
+#: hoved.sfavbruttfilengbakskrevtiler
+msgid "Avbrutt. Filen gbak skrev til, er ufullstendig og bør slettes."
+msgstr ""
+
+#: hoved.sfavbrutt
+msgid "Avbrutt."
+msgstr ""
+
+#: hoved.sfinnholdi
+#, object-pascal-format
+msgid "Innhold i %s"
+msgstr ""
+
+#: hoved.sfbrytlinjer
+msgid "Bryt linjer"
+msgstr ""
+
+#: hoved.sftekstenerikkegyldigutf8
+msgid "Teksten er ikke gyldig UTF-8 og er lest som Windows-1252 (ANSI)."
+msgstr ""
+
+#: hoved.sfbinaerdatasomfbverktoyikkekanvise
+msgid "Binærdata som Fbverktoy ikke kan vise, derfor hex. Bruk «Åpne i program» for å se det."
+msgstr ""
+
+#: hoved.sflagreinnholdeti
+#, object-pascal-format
+msgid "Lagre innholdet i %s"
+msgstr ""
+
+#: hoved.sflagreti
+#, object-pascal-format
+msgid "%s:  lagret i %s"
+msgstr ""
+
+#: hoved.sffantikkenoeprogramsomkan
+#, object-pascal-format
+msgid ""
+"Fant ikke noe program som kan åpne %s-filer.\n"
+"Filen ligger i %s"
+msgstr ""
+
+#: hoved.sffbverktoy
+msgid "Fbverktoy"
+msgstr ""
+
+#: hoved.sfingentilkobling
+msgid "Ingen tilkobling"
+msgstr ""
+
+#: hoved.sfkobletilendatabasesategnes
+msgid "Koble til en database, så tegnes tabellene og relasjonene her."
+msgstr ""
+
+#: hoved.sfdobbeltklikkpaetfeltfora
+msgid "Dobbeltklikk på et felt for å se hele innholdet. Høyreklikk for å kopiere eller lagre resultatet"
+msgstr ""
+
+#: hoved.sfherkommertidlesingerogplanen
+msgid "Her kommer tid, lesinger og planen for siste spørring. Shift+F9 viser planen uten å kjøre."
+msgstr ""
+
+#: hoved.sfherkommerloggennardukjorer
+msgid "Her kommer loggen når du kjører et skript (flere setninger eller SET TERM) med F9."
+msgstr ""
+
+#: hoved.sfkunneikkelese
+#, object-pascal-format
+msgid "Kunne ikke lese %s: %s"
+msgstr ""
+
+#: hoved.sffilforsporringenetildennedatabasen
+msgid "Fil for spørringene til denne databasen"
+msgstr ""
+
+#: hoved.sfsqlfilersqlsqlallefiler
+msgid "SQL-filer (*.sql)|*.sql|Alle filer|*"
+msgstr ""
+
+#: hoved.sffilforsporringenetilna
+#, object-pascal-format
+msgid "Fil for spørringene til %s  (nå: %s)"
+msgstr ""
+
+#: hoved.sffinnesbrukesporringeneidenfilen
+#, object-pascal-format
+msgid ""
+"%s finnes.\n"
+"\n"
+"Bruke spørringene i den filen for %s?\n"
+"De som ligger i %s blir liggende der."
+msgstr ""
+
+#: hoved.sfsporringeneforliggeri
+#, object-pascal-format
+msgid "Spørringene for %s ligger i %s"
+msgstr ""
+
+#: hoved.sffantikkegbakinstallerfirebirdverkt
+msgid "Fant ikke gbak. Installer Firebird-verktøyene, eller legg gbak i PATH."
+msgstr ""
+
+#: hoved.sfpassordfor
+#, object-pascal-format
+msgid "Passord for %s"
+msgstr ""
+
+#: hoved.sfsikkerhetskopiav
+#, object-pascal-format
+msgid "Sikkerhetskopi av %s"
+msgstr ""
+
+#: hoved.sffirebirdsikkerhetskopifbkfbkallefi
+msgid "Firebird-sikkerhetskopi (*.fbk)|*.fbk|Alle filer|*"
+msgstr ""
+
+#: hoved.sfendringersomikkeerlagretmed
+msgid "Endringer som ikke er lagret med commit, kommer ikke med i kopien."
+msgstr ""
+
+#: hoved.sfsikkerhetskopilagret
+#, object-pascal-format
+msgid "Sikkerhetskopi lagret: %s"
+msgstr ""
+
+#: hoved.sfsikkerhetskopienfeilet
+msgid "Sikkerhetskopien feilet"
+msgstr ""
+
+#: hoved.sfvelgsikkerhetskopi
+msgid "Velg sikkerhetskopi"
+msgstr ""
+
+#: hoved.sffirebirdsikkerhetskopifbkgbkfbkfbk
+msgid "Firebird-sikkerhetskopi (*.fbk;*.gbk)|*.fbk;*.FBK;*.gbk;*.GBK|Alle filer|*"
+msgstr ""
+
+#: hoved.sffirebirdkanikkevisemappenepa
+#, object-pascal-format
+msgid ""
+"Firebird kan ikke vise mappene på %s.\n"
+"\n"
+"Skriv mappen slik serveren ser den, for eksempel /var/lib/firebird/data"
+msgstr ""
+
+#: hoved.sfmappefordengjenopprettededatabasen
+msgid "Mappe for den gjenopprettede databasen"
+msgstr ""
+
+#: hoved.sfgjenopprettdatabase
+msgid "Gjenopprett database"
+msgstr ""
+
+#: hoved.sfgjenopprett
+msgid "Gjenopprett"
+msgstr ""
+
+#: hoved.sfmaskinsikkerhetskopimappeogdatabas
+msgid "Maskin, sikkerhetskopi, mappe og databasenavn må fylles ut"
+msgstr ""
+
+#: hoved.sffinnerikke
+#, object-pascal-format
+msgid "Finner ikke %s"
+msgstr ""
+
+#: hoved.sfgjenoppretter
+#, object-pascal-format
+msgid "Gjenoppretter %s"
+msgstr ""
+
+#: hoved.sfgjenopprettingenfeilet
+msgid "Gjenopprettingen feilet"
+msgstr ""
+
+#: hoved.sfgjenopprettet
+#, object-pascal-format
+msgid "Gjenopprettet %s"
+msgstr ""
+
+#: hoved.sferstattmedsikkerhetskopi
+#, object-pascal-format
+msgid "Erstatt %s med sikkerhetskopi"
+msgstr ""
+
+#: hoved.sferstatte
+#, object-pascal-format
+msgid "Erstatte %s?"
+msgstr ""
+
+#: hoved.sfdatabasenerstattesmedinnholdetialt
+#, object-pascal-format
+msgid ""
+"Databasen %s\n"
+"%s\n"
+"\n"
+"erstattes med innholdet i\n"
+"%s\n"
+"\n"
+"Alt som er endret etter at kopien ble tatt, går tapt.\n"
+"gbak sletter databasen før den bygges opp igjen. Stopper gbak underveis, kan databasen være borte, så ta gjerne en sikkerhetskopi først."
+msgstr ""
+
+#: hoved.sferstatt
+msgid "Erstatt"
+msgstr ""
+
+#: hoved.sferstatter
+#, object-pascal-format
+msgid "Erstatter %s"
+msgstr ""
+
+#: hoved.sfererstattetmed
+#, object-pascal-format
+msgid "%s er erstattet med %s"
+msgstr ""
+
+#: hoved.sferstatningenfeiletsemeldingenefrag
+#, object-pascal-format
+msgid "Erstatningen feilet. Se meldingene fra gbak: %s kan være uendret eller ufullstendig."
+msgstr ""
+
+#: hoved.sfdatabasenliggerpafirebirdkanikke
+#, object-pascal-format
+msgid ""
+"Databasen ligger på %s.\n"
+"\n"
+"Firebird kan ikke vise filene på en annen server, så stien må skrives eller limes inn slik serveren ser den, for eksempel\n"
+"%s:/var/lib/firebird/data/navn.fdb"
+msgstr ""
+
+#: hoved.sfvelgdatabasefil
+msgid "Velg databasefil"
+msgstr ""
+
+#: hoved.sffirebirddatabaserfdbgdbfdbfdb
+msgid "Firebird-databaser (*.fdb;*.gdb)|*.fdb;*.FDB;*.gdb;*.GDB|Alle filer|*"
+msgstr ""
+
+#: hoved.sffinnendatabasefilpadennemaskinen
+msgid "Finn en databasefil på denne maskinen"
+msgstr ""
+
+#: hoved.sftomsqlnavnsqlvedsiden
+msgid "tom: sql/navn.sql ved siden av programmet"
+msgstr ""
+
+#: hoved.sffilenmedsporringerfordennedatabase
+msgid ""
+"Filen med spørringer for denne databasen i boken (bok-ikonet).\n"
+"Kan for eksempel ligge i prosjektmappen, så den følger prosjektet i git."
+msgstr ""
+
+#: hoved.sfvelgellerlagfilen
+msgid "Velg eller lag filen"
+msgstr ""
+
+#: hoved.sfok
+msgid "OK"
+msgstr ""
+
+#: hoved.sfnavnstiogbrukermavaere
+msgid "Navn, sti og bruker må være fylt ut"
+msgstr ""
+
+#: hoved.sfnydatabase
+msgid "Ny database"
+msgstr ""
+
+#: hoved.sfendre
+#, object-pascal-format
+msgid "Endre %s"
+msgstr ""
+
+#: hoved.sffjernefralistenselvedatabasenblir
+#, object-pascal-format
+msgid ""
+"Fjerne %s fra listen?\n"
+"Selve databasen blir ikke rørt."
+msgstr ""
+
+#: hoved.sfsqlvinduetertomt
+msgid "SQL-vinduet er tomt"
+msgstr ""
+
+#: hoved.sflagresql
+#, object-pascal-format
+msgid "Lagre SQL – %s"
+msgstr ""
+
+#: hoved.sfnavnsammenavnerstatterdetgamle
+msgid "Navn (samme navn erstatter det gamle)"
+msgstr ""
+
+#: hoved.sflagreti2
+#, object-pascal-format
+msgid "Lagret %s i %s"
+msgstr ""
+
+#: hoved.sflagreteksempelet
+#, object-pascal-format
+msgid "Lagret eksempelet %s"
+msgstr ""
+
+#: hoved.sfkunneikkelagre
+#, object-pascal-format
+msgid "Kunne ikke lagre: %s"
+msgstr ""
+
+#: hoved.sfsletteeksempelet
+#, object-pascal-format
+msgid "Slette eksempelet %s?"
+msgstr ""
+
+#: hoved.sfeksempeleterslettet
+msgid "Eksempelet er slettet"
+msgstr ""
+
+#: hoved.sfkoblettil
+#, object-pascal-format
+msgid "Koblet til %s"
+msgstr ""
+
+#: hoved.sftilkoblingenfeilet
+msgid "Tilkoblingen feilet"
+msgstr ""
+
+#: hoved.sfertomtnull
+#, object-pascal-format
+msgid "%s er tomt (NULL)"
+msgstr ""
+
+#: hoved.sffantikkeinstallerfirebirdverktoyen
+#, object-pascal-format
+msgid "Fant ikke %s. Installer Firebird-verktøyene, eller legg %s i PATH."
+msgstr ""
+
+#: hoved.sfreparerendrerdatabasenodelagtepost
+#, object-pascal-format
+msgid ""
+"Reparer endrer databasen: ødelagte poster merkes som borte, så en sikkerhetskopi kan gå gjennom.\n"
+"\n"
+"Ta en sikkerhetskopi av databasefilen først.\n"
+"\n"
+"Vil du reparere %s?"
+msgstr ""
+
+#: hoved.sfslapaminstettavvalgene
+msgid "Slå på minst ett av valgene under Validering."
+msgstr ""
+
+#: hoved.sfnybruker
+msgid "Ny bruker"
+msgstr ""
+
+#: hoved.sfendrebruker
+#, object-pascal-format
+msgid "Endre bruker %s"
+msgstr ""
+
+#: hoved.sfuendret
+msgid "uendret"
+msgstr ""
+
+#: hoved.sfadministratorkanstyrebrukere
+msgid "Administrator (kan styre brukere)"
+msgstr ""
+
+#: hoved.sfaktivkanloggeinn
+msgid "Aktiv (kan logge inn)"
+msgstr ""
+
+#: hoved.sfskrivetbrukernavn
+msgid "Skriv et brukernavn."
+msgstr ""
+
+#: hoved.sfpassordeneerikkelike
+msgid "Passordene er ikke like."
+msgstr ""
+
+#: hoved.sfennybrukermahaet
+msgid "En ny bruker må ha et passord."
+msgstr ""
+
+#: hoved.sfbrukerenerlaget
+#, object-pascal-format
+msgid "Brukeren %s er laget"
+msgstr ""
+
+#: hoved.sfkunneikkelagebrukeren
+#, object-pascal-format
+msgid ""
+"Kunne ikke lage brukeren:\n"
+"%s"
+msgstr ""
+
+#: hoved.sfduendrerpassordettilbrukerendu
+msgid ""
+"Du endrer passordet til brukeren du er koblet til med.\n"
+"Husk å endre passordet i tilkoblingen også (høyreklikk på databasen, Endre).\n"
+"\n"
+"Fortsette?"
+msgstr ""
+
+#: hoved.sfbrukerenerendret
+#, object-pascal-format
+msgid "Brukeren %s er endret"
+msgstr ""
+
+#: hoved.sfkunneikkeendrebrukeren
+#, object-pascal-format
+msgid ""
+"Kunne ikke endre brukeren:\n"
+"%s"
+msgstr ""
+
+#: hoved.sfsysdbakanikkeslettes
+msgid "SYSDBA kan ikke slettes."
+msgstr ""
+
+#: hoved.sfduerkoblettilsomog
+#, object-pascal-format
+msgid "Du er koblet til som %s, og kan ikke slette den brukeren nå."
+msgstr ""
+
+#: hoved.sfslettebrukerenfraserverenbrukerenk
+#, object-pascal-format
+msgid ""
+"Slette brukeren %s fra serveren?\n"
+"Brukeren kan da ikke logge inn på noen database på denne serveren."
+msgstr ""
+
+#: hoved.sfbrukerenerslettet
+#, object-pascal-format
+msgid "Brukeren %s er slettet"
+msgstr ""
+
+#: hoved.sfkunneikkeslettebrukeren
+#, object-pascal-format
+msgid ""
+"Kunne ikke slette brukeren:\n"
+"%s"
+msgstr ""
+
+#: hoved.sfmetadatafor
+#, object-pascal-format
+msgid "Metadata for %s"
+msgstr ""
+
+#: hoved.sfingendatabaseerkoblettil
+msgid "Ingen database er koblet til"
+msgstr ""
+
+#: hoved.sfplanenvisesiplanfanensetningen
+msgid "Planen vises i Plan-fanen. Setningen er ikke kjørt."
+msgstr ""
+
+#: hoved.sfkopiert
+#, object-pascal-format
+msgid "Kopiert %s"
+msgstr ""
+
+#: hoved.sfkopiertraden
+msgid "Kopiert raden"
+msgstr ""
+
+#: hoved.sfkopiertmedoverskrifterliminni
+#, object-pascal-format
+msgid "Kopiert %s med overskrifter. Lim inn i et regneark."
+msgstr ""
+
+#: hoved.sfhvilkentabellskalradenesettesinn
+msgid "Hvilken tabell skal radene settes inn i?"
+msgstr ""
+
+#: hoved.sflagresominsertsetninger
+msgid "Lagre som INSERT-setninger"
+msgstr ""
+
+#: hoved.sfsqlsqlsqlallefiler
+msgid "SQL (*.sql)|*.sql|Alle filer|*"
+msgstr ""
+
+#: hoved.sflagresomcsv
+msgid "Lagre som CSV"
+msgstr ""
+
+#: hoved.sfcsvfornorskregnearksemikolonog
+msgid "CSV for norsk regneark, semikolon og desimalkomma (*.csv)|*.csv|CSV standard, komma og desimalpunktum (*.csv)|*.csv|Alle filer|*"
+msgstr ""
+
+#: hoved.sfkopiertsominsertsetninger
+#, object-pascal-format
+msgid "Kopiert %s som INSERT-setninger"
+msgstr ""
+
+#: hoved.sffantikkenavntilforslagene
+#, object-pascal-format
+msgid "Fant ikke navn til forslagene: %s"
+msgstr ""
+
+#: hoved.sfsqlforslageterlagtnedersti
+msgid "SQL-forslaget er lagt nederst i SQL-vinduet. Ingenting er kjørt."
+msgstr ""
+
+#: hoved.sfkunneikkelageforslaget
+#, object-pascal-format
+msgid "Kunne ikke lage forslaget: %s"
+msgstr ""
+
+#: hoved.sffantikkeitreet
+#, object-pascal-format
+msgid "Fant ikke %s i treet"
+msgstr ""
+
+#: hoved.sfbrukesav
+#, object-pascal-format
+msgid "Brukes av (%d)"
+msgstr ""
+
+#: hoved.sfbrukerantall
+#, object-pascal-format
+msgid "Bruker (%d)"
+msgstr ""
+
+#: hoved.sfdiagramtabellerfremmednoklerhelstr
+#, object-pascal-format
+msgid "Diagram: %d tabeller, %d fremmednøkler (hel strek), %d gjettede relasjoner (stiplet), %d 1:1 (grønn). %sCtrl+musehjul zoomer, høyreklikk for mer."
+msgstr ""
+
+#: hoved.sfkunneikkelagediagrammet
+#, object-pascal-format
+msgid "Kunne ikke lage diagrammet: %s"
+msgstr ""
+
+#: hoved.sfkunneikkelagreplasseringen
+#, object-pascal-format
+msgid "Kunne ikke lagre plasseringen: %s"
+msgstr ""
+
+#: hoved.sfskriptetsetningererlagtnedersti
+#, object-pascal-format
+msgid "Skriptet (%d setninger) er lagt nederst i SQL-vinduet og merket. Ingenting er kjørt. %s"
+msgstr ""
+
+#: hoved.sfvelgdatabasenskalsammenlignesmedb
+#, object-pascal-format
+msgid "Velg databasen %s skal sammenlignes med (B), og trykk Sammenlign"
+msgstr ""
+
+#: hoved.sffinnesikkeidiagrammet
+#, object-pascal-format
+msgid "%s finnes ikke i diagrammet"
+msgstr ""
+
+#: hoved.sfdenneradenblelagttilna
+#, object-pascal-format
+msgid ""
+"Denne raden ble lagt til nå, og tabellen %s har ingen primærnøkkel i resultatet. Fbverktoy kan derfor ikke finne raden igjen.\n"
+"\n"
+"Kjør spørringen på nytt før du endrer den."
+msgstr ""
+
+#: hoved.sfdenneradenblelagttilna2
+msgid ""
+"Denne raden ble lagt til nå, og tabellen har ingen primærnøkkel i resultatet.\n"
+"Kjør spørringen på nytt før du sletter den."
+msgstr ""
+
+#: hoved.sfslettedenneradenidener
+#, object-pascal-format
+msgid ""
+"Slette denne raden i %s?\n"
+"\n"
+"Den er ikke borte for godt før du trykker Commit."
+msgstr ""
+
+#: hoved.sflagreendringene
+msgid "Lagre endringene?"
+msgstr ""
+
+#: hoved.sfradenkunneikkelagres
+#, object-pascal-format
+msgid ""
+"Raden kunne ikke lagres:\n"
+"%s"
+msgstr ""
+
+#: hoved.sfovervaking
+#, object-pascal-format
+msgid "Overvåking  (%s)"
+msgstr ""
+
+#: hoved.sfovervakingtilkoblingerdobbeltklikk
+#, object-pascal-format
+msgid "Overvåking %s: %s tilkoblinger. Dobbeltklikk eller høyreklikk → Oppdater for et nytt bilde."
+msgstr ""
+
+#: hoved.sfdetteerfbverktoysinegentilkobling
+msgid "Dette er Fbverktoy sin egen tilkobling. Bruk Koble fra på databasen i treet."
+msgstr ""
+
+#: hoved.sfkoblefradennetilkoblingenarbeidsom
+#, object-pascal-format
+msgid ""
+"Koble fra denne tilkoblingen?\n"
+"\n"
+"%s\n"
+"\n"
+"Arbeid som ikke er lagret med commit i den, rulles tilbake. Programmet får feil neste gang det bruker databasen."
+msgstr ""
+
+#: hoved.sftilkoblingerkobletfra
+#, object-pascal-format
+msgid "Tilkobling %s er koblet fra"
+msgstr ""
+
+#: hoved.sfkunneikkekoblefra
+#, object-pascal-format
+msgid "Kunne ikke koble fra: %s"
+msgstr ""
+
+#: hoved.sfavbrytsporringen
+msgid "Avbryt spørringen"
+msgstr ""
+
+#: hoved.sfavbrytedennesporringenprogrammetso
+#, object-pascal-format
+msgid ""
+"Avbryte denne spørringen?\n"
+"\n"
+"%s\n"
+"\n"
+"Programmet som kjørte den, får en feilmelding. Tilkoblingen beholdes."
+msgstr ""
+
+#: hoved.sfnei
+msgid "Nei"
+msgstr ""
+
+#: hoved.sfsporringeneravbruttdenblirstaende
+msgid "Spørringen er avbrutt. Den blir stående i listen til programmet prøver å hente flere rader."
+msgstr ""
+
+#: hoved.sfsporringeneravbrutt
+msgid "Spørringen er avbrutt"
+msgstr ""
+
+#: hoved.sfkunneikkeavbryte
+#, object-pascal-format
+msgid "Kunne ikke avbryte: %s"
+msgstr ""
+
+#: hoved.sfovervaking2
+msgid "Overvåking"
+msgstr ""
+
+#: hoved.sfutfortoglagretendringerimetadata
+msgid "Utført og lagret. Endringer i metadata (DDL) lagres med en gang."
+msgstr ""
+
+#: hoved.sffeilingentingerendret
+#, object-pascal-format
+msgid "Feil. Ingenting er endret: %s"
+msgstr ""
+
+#: hoved.sfduharendringeridatasom
+#, object-pascal-format
+msgid ""
+"%s\n"
+"\n"
+"Du har endringer i data som ikke er lagret. Bruk Commit eller Rollback først, og kjør setningen på nytt."
+msgstr ""
+
+#: hoved.sfkanikkeredigeres
+#, object-pascal-format
+msgid "Kan ikke redigeres: %s"
+msgstr ""
+
+#: hoved.sffeilisetningav
+#, object-pascal-format
+msgid "Feil i setning %s av %s"
+msgstr ""
+
+#: hoved.sfstopp
+msgid "Stopp"
+msgstr ""
+
+#: hoved.sffortsett
+msgid "Fortsett"
+msgstr ""
+
+#: hoved.sffortsettvedallefeil
+msgid "Fortsett ved alle feil"
+msgstr ""
+
+#: hoved.sfskriptstartetsetningerescavbryter
+#, object-pascal-format
+msgid "Skript startet %s, %s setninger. Esc avbryter."
+msgstr ""
+
+#: hoved.sfavbruttmedescforsetning
+#, object-pascal-format
+msgid "Avbrutt med Esc før setning %s."
+msgstr ""
+
+#: hoved.sfkjorersetningavescavbryter
+#, object-pascal-format
+msgid "Kjører setning %d av %d …  (Esc avbryter)"
+msgstr ""
+
+#: hoved.sfskilletegnbyttet
+#, object-pascal-format
+msgid "%sskilletegn byttet"
+msgstr ""
+
+#: hoved.sfhoppetover
+#, object-pascal-format
+msgid "%shoppet over (%s)"
+msgstr ""
+
+#: hoved.sffeil
+#, object-pascal-format
+msgid "%sFEIL"
+msgstr ""
+
+#: hoved.sfstoppetvedfeilisetning
+#, object-pascal-format
+msgid "Stoppet ved feil i setning %s."
+msgstr ""
+
+#: hoved.sfferdig
+#, object-pascal-format
+msgid "Ferdig: %s."
+msgstr ""
+
+#: hoved.sfendringeridataerikkelagret
+msgid "Endringer i data er ikke lagret ennå: bruk Commit eller Rollback. Endringer i metadata (DDL) er lagret."
+msgstr ""
+
+#: hoved.sfskriptetstoppetseloggfanen
+#, object-pascal-format
+msgid "Skriptet stoppet: %s. Se Logg-fanen."
+msgstr ""
+
+#: hoved.sfskriptferdig
+#, object-pascal-format
+msgid "Skript ferdig: %s"
+msgstr ""
+
+#: hoved.sfprofileren
+msgid "Profileren"
+msgstr ""
+
+#: hoved.sfforstegangprofilerenbrukeslagerfir
+#, object-pascal-format
+msgid ""
+"Første gang profileren brukes, lager Firebird ti tabeller i databasen (PLG$PROF_…) der målingene lagres. De blir liggende.\n"
+"\n"
+"Bruk helst en kopi eller en testdatabase.\n"
+"\n"
+"Vil du lage tabellene i %s og kjøre?"
+msgstr ""
+
+#: hoved.sfsettmarkorenisetningensomskal
+msgid "Sett markøren i setningen som skal profileres."
+msgstr ""
+
+#: hoved.sfprofilerenmalerkjoringikkeddlkjor
+msgid "Profileren måler kjøring, ikke DDL. Kjør for eksempel select fra prosedyren, execute procedure eller execute block."
+msgstr ""
+
+#: hoved.sfprofilerenfinnesfrafirebird5denne
+#, object-pascal-format
+msgid "Profileren finnes fra Firebird 5. Denne serveren er Firebird %s."
+msgstr ""
+
+#: hoved.sfprofilertmensetningenfeilet
+#, object-pascal-format
+msgid "Profilert, men setningen feilet: %s"
+msgstr ""
+
+#: hoved.sfprofilertpamsendringenesetningengj
+#, object-pascal-format
+msgid "Profilert på %d ms. Endringene setningen gjorde, er rullet tilbake."
+msgstr ""
+
+#: hoved.sfprofilerenfeilet
+#, object-pascal-format
+msgid "Profileren feilet: %s"
+msgstr ""
+
+#: hoved.sfsqlfilenerendret
+msgid "SQL-filen er endret"
+msgstr ""
+
+#: hoved.sferendretsidendenblelagret
+#, object-pascal-format
+msgid "%s er endret siden den ble lagret."
+msgstr ""
+
+#: hoved.sflagre
+msgid "Lagre"
+msgstr ""
+
+#: hoved.sfikkelagre
+msgid "Ikke lagre"
+msgstr ""
+
+#: hoved.sflagresql2
+msgid "Lagre SQL"
+msgstr ""
+
+#: hoved.sflagret
+#, object-pascal-format
+msgid "Lagret %s"
+msgstr ""
+
+#: hoved.sfapnesql
+msgid "Åpne SQL"
+msgstr ""
+
+#: hoved.sfapnet
+#, object-pascal-format
+msgid "Åpnet %s"
+msgstr ""
+
+#: hoved.sffbverktoy2
+#, object-pascal-format
+msgid "Fbverktoy - %s"
+msgstr ""
+
+#: hoved.sfskrevetutsider
+#, object-pascal-format
+msgid "Skrevet ut: %s, %s side(r)"
+msgstr ""
+
+#: hoved.sfendringersomikkeerlagret
+msgid "Endringer som ikke er lagret"
+msgstr ""
+
+#: hoved.sfdetfinnesendringersomikkeer
+msgid ""
+"Det finnes endringer som ikke er lagret med commit.\n"
+"Hva vil du gjøre med dem?"
+msgstr ""
+
 #: hoved.smnydatabasepa
 #, object-pascal-format
 msgid "Ny database på %s …"

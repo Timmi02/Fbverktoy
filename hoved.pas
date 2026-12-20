@@ -394,6 +394,272 @@ implementation
 {$R *.lfm}
 
 resourcestring
+  { -- meldinger og dialoger -- }
+  { Plan-fanen. Feltnavnene er like brede, så tallene står under hverandre. }
+  sPlanKjort = 'Kjørt %s:  %s';
+  sPlanBarePlan = 'Bare plan, ikke kjørt (%s):  %s';
+  sPlanTid = '  Tid       %12s';
+  sPlanRader = '  Rader     %12s';
+  sPlanFetches = '  Fetches   %12s    sider lest fra hurtigminnet';
+  sPlanReads = '  Reads     %12s    sider lest fra disken';
+  sPlanWrites = '  Writes    %12s    sider skrevet';
+  sPlanMinne = '  Minne     %12s    endring i minnebruk på serveren';
+  sPlanRaderPerTabell = 'Rader per tabell:';
+  sPlanIngen = 'Ingen plan: Firebird gir plan bare for select, update og delete.';
+  sPlanHeleTabellen = '   ◄ hele tabellen leses';
+  sPlanLeserHele = '   ◄ leser hele tabellen';
+  sPlanTabell = 'Tabell';
+  sPlanMedIndeks = 'Med indeks';
+  sPlanUtenIndeks = 'Uten indeks';
+  sPlanInn = 'Inn';
+  sPlanEndret = 'Endret';
+  sPlanSlettet = 'Slettet';
+  { Loggen og statuslinjen }
+  sLoggLinje = '%4d  linje %-5d ';
+  sPosSetning = 'Setning %d av %d:  ';
+  sPosForSql = 'Før SQL  (rad %d)';
+  sPosLinje = 'Linje %d, kolonne %d';
+  sPosRad = '  (rad %d)';
+  sFLagretCommit = 'lagret (commit)';
+  sFLagretCommitRetain = 'lagret (commit retain)';
+  sFRulletTilbake = 'rullet tilbake';
+  sFOKLagret = 'OK (lagret)';
+  sFVisesIRutenettet = '%s, vises i rutenettet';
+  sFOK2 = 'OK, %s';
+  sFOKFeilHoppetOverS = '%d OK, %d feil, %d hoppet over, %.1f s';
+  sFKanRedigeres = '%s  ·  kan redigeres';
+  sFUtfort = 'Utført. %s';
+  sFFetchesReads = '%s  ·  %s  ·  %s fetches  ·  %s reads';
+  sFLeserHeleSePlan = '%s  ·  leser hele %s (se Plan)';
+  sFDuErKobletTilSaF9 = 'Du er koblet til %s, så F9 kjører det der.';
+  sFKobleTilForDuKjorerDet = 'Koble til %s før du kjører det (F9 kjører det merkede).';
+  sFPlassertAutomatiskFlytterDuBokserH = 'Plassert automatisk; flytter du bokser, huskes det. ';
+  sFLagretPlasseringEnNy = 'Lagret plassering, %d ny tabell lagt nederst. ';
+  sFLagretPlasseringNye = 'Lagret plassering, %d nye tabeller lagt nederst. ';
+  sFLagretPlassering = 'Lagret plassering. ';
+  sF1Rad = '1 rad';
+  sFRader = '%s rader';
+  sFStatistikkFor = 'Statistikk for %s';
+  sFValideringAv = 'Validering av %s';
+  sFMerkValideringGirSikrestSvarNar = 'Merk: Validering gir sikrest svar når ingen andre er koblet til databasen.';
+  sFGfixSkriverIngentingNarDenIkke = '%s' + LineEnding + 'gfix skriver ingenting når den ikke finner feil.';
+  sFNavn = 'Navn';
+  sFSti = 'Sti';
+  sFTegnsett = 'Tegnsett';
+  sFSQLFil = 'SQL-fil';
+  sFMaskin = 'Maskin';
+  sFLokalBetyrAtFilenApnesDirekte = 'Lokal betyr at filen åpnes direkte på denne maskinen';
+  sFSikkerhetskopi = 'Sikkerhetskopi';
+  sFKopifilenPaDenneMaskinen = 'Kopifilen på denne maskinen';
+  sFFinnSikkerhetskopien = 'Finn sikkerhetskopien';
+  sFMappe = 'Mappe';
+  sFMappenSlikServerenSerDen = 'Mappen slik serveren ser den';
+  sFVelgMappePaDenneMaskinen = 'Velg mappe på denne maskinen';
+  sFDatabasenavn = 'Databasenavn';
+  sFTilkoblingenFarSammeNavn = 'Tilkoblingen får samme navn';
+  sFBruker = 'Bruker';
+  sFPassord = 'Passord';
+  sFIngenLagretEnna = '(ingen lagret ennå)';
+  sFGenerelle = '— Generelle —';
+  sFLagreSQLSomGenereltEksempel = 'Lagre SQL som generelt eksempel …';
+  sFLagreSQLFor = 'Lagre SQL for %s …';
+  sFSlettEksempel = 'Slett eksempel';
+  sFFilFor = 'Fil for %s …';
+  sFBareDenForsteMegabytenVisesBruk = '… bare den første megabyten vises. Bruk «Lagre som …» for resten.';
+  sFBinaerdata = 'Binærdata';
+  sFPunkter = '%s, %s × %s punkter';
+  sFMedDelphiBildehode = '%s (med Delphi-bildehode)';
+  sFSomIkkeKanLeses = '%s som ikke kan leses (%s)';
+  sFRTFTekst = 'RTF-tekst';
+  sFBilde = 'Bilde';
+  sFTekst = 'Tekst';
+  sFHex = 'Hex';
+  sFLagreSom = 'Lagre som …';
+  sFApneIProgram = 'Åpne i program';
+  sFFilenDenSkriverTilBlirUfullstendig = LineEnding + 'Filen den skriver til, blir ufullstendig.';
+  sFKjorer = 'Kjører %s …';
+  sFAvbryt = 'Avbryt';
+  sFKunneIkkeStarte = 'Kunne ikke starte %s: %s';
+  sFFeilet = 'Feilet.';
+  sFLukk = 'Lukk';
+  sFFerdigMenValideringenFantFeilSe = 'Ferdig, men valideringen fant feil. Se meldingene under.';
+  sFValideringenFantFeilSeOppsummering = 'Valideringen fant feil. Se oppsummeringen over.';
+  sFFerdigUtenFeil = 'Ferdig uten feil.';
+  sFFeiletKodeSeMeldingeneUnder = '%s feilet (kode %s). Se meldingene under.';
+  sFFeiletMedKode = '%s feilet med kode %s.';
+  sFDatabasenErApenIEtAnnet = 'Databasen er åpen i et annet program som har Firebird innebygd, for eksempel Infosystem eller et annet Fbverktoy-vindu. Lukk tilkoblingen der og prøv igjen.';
+  sFAvbryte = 'Avbryte %s?%s';
+  sFAvbruttFilenGbakSkrevTilEr = 'Avbrutt. Filen gbak skrev til, er ufullstendig og bør slettes.';
+  sFAvbrutt = 'Avbrutt.';
+  sFInnholdI = 'Innhold i %s';
+  sFBrytLinjer = 'Bryt linjer';
+  sFTekstenErIkkeGyldigUTF8 = 'Teksten er ikke gyldig UTF-8 og er lest som Windows-1252 (ANSI).';
+  sFBinaerdataSomFbverktoyIkkeKanVise = 'Binærdata som Fbverktoy ikke kan vise, derfor hex. Bruk «Åpne i program» for å se det.';
+  sFLagreInnholdetI = 'Lagre innholdet i %s';
+  sFLagretI = '%s:  lagret i %s';
+  sFFantIkkeNoeProgramSomKan = 'Fant ikke noe program som kan åpne %s-filer.' + LineEnding + 'Filen ligger i %s';
+  sFFbverktoy = 'Fbverktoy';
+  sFIngenTilkobling = 'Ingen tilkobling';
+  sFKobleTilEnDatabaseSaTegnes = 'Koble til en database, så tegnes tabellene og relasjonene her.';
+  sFDobbeltklikkPaEtFeltForA = 'Dobbeltklikk på et felt for å se hele innholdet. Høyreklikk for å kopiere eller lagre resultatet';
+  sFHerKommerTidLesingerOgPlanen = 'Her kommer tid, lesinger og planen for siste spørring. Shift+F9 viser planen uten å kjøre.';
+  sFHerKommerLoggenNarDuKjorer = 'Her kommer loggen når du kjører et skript (flere setninger eller SET TERM) med F9.';
+  sFKunneIkkeLese = 'Kunne ikke lese %s: %s';
+  sFFilForSporringeneTilDenneDatabasen = 'Fil for spørringene til denne databasen';
+  sFSQLFilerSqlSqlAlleFiler = 'SQL-filer (*.sql)|*.sql|Alle filer|*';
+  sFFilForSporringeneTilNa = 'Fil for spørringene til %s  (nå: %s)';
+  sFFinnesBrukeSporringeneIDenFilen = '%s finnes.' + LineEnding + LineEnding + 'Bruke spørringene i den filen for %s?' + LineEnding + 'De som ligger i %s blir liggende der.';
+  sFSporringeneForLiggerI = 'Spørringene for %s ligger i %s';
+  sFFantIkkeGbakInstallerFirebirdVerkt = 'Fant ikke gbak. Installer Firebird-verktøyene, eller legg gbak i PATH.';
+  sFPassordFor = 'Passord for %s';
+  sFSikkerhetskopiAv = 'Sikkerhetskopi av %s';
+  sFFirebirdSikkerhetskopiFbkFbkAlleFi = 'Firebird-sikkerhetskopi (*.fbk)|*.fbk|Alle filer|*';
+  sFEndringerSomIkkeErLagretMed = 'Endringer som ikke er lagret med commit, kommer ikke med i kopien.';
+  sFSikkerhetskopiLagret = 'Sikkerhetskopi lagret: %s';
+  sFSikkerhetskopienFeilet = 'Sikkerhetskopien feilet';
+  sFVelgSikkerhetskopi = 'Velg sikkerhetskopi';
+  sFFirebirdSikkerhetskopiFbkGbkFbkFBK = 'Firebird-sikkerhetskopi (*.fbk;*.gbk)|*.fbk;*.FBK;*.gbk;*.GBK|Alle filer|*';
+  sFFirebirdKanIkkeViseMappenePa = 'Firebird kan ikke vise mappene på %s.' + LineEnding + LineEnding + 'Skriv mappen slik serveren ser den, for eksempel /var/lib/firebird/data';
+  sFMappeForDenGjenopprettedeDatabasen = 'Mappe for den gjenopprettede databasen';
+  sFGjenopprettDatabase = 'Gjenopprett database';
+  sFGjenopprett = 'Gjenopprett';
+  sFMaskinSikkerhetskopiMappeOgDatabas = 'Maskin, sikkerhetskopi, mappe og databasenavn må fylles ut';
+  sFFinnerIkke = 'Finner ikke %s';
+  sFGjenoppretter = 'Gjenoppretter %s';
+  sFGjenopprettingenFeilet = 'Gjenopprettingen feilet';
+  sFGjenopprettet = 'Gjenopprettet %s';
+  sFErstattMedSikkerhetskopi = 'Erstatt %s med sikkerhetskopi';
+  sFErstatte = 'Erstatte %s?';
+  sFDatabasenErstattesMedInnholdetIAlt = 'Databasen %s' + LineEnding + '%s' + LineEnding + LineEnding + 'erstattes med innholdet i' + LineEnding + '%s' + LineEnding + LineEnding + 'Alt som er endret etter at kopien ble tatt, går tapt.' + LineEnding + 'gbak sletter databasen før den bygges opp igjen. Stopper gbak underveis, kan databasen være borte, så ta gjerne en sikkerhetskopi først.';
+  sFErstatt = 'Erstatt';
+  sFErstatter = 'Erstatter %s';
+  sFErErstattetMed = '%s er erstattet med %s';
+  sFErstatningenFeiletSeMeldingeneFraG = 'Erstatningen feilet. Se meldingene fra gbak: %s kan være uendret eller ufullstendig.';
+  sFDatabasenLiggerPaFirebirdKanIkke = 'Databasen ligger på %s.' + LineEnding + LineEnding + 'Firebird kan ikke vise filene på en annen server, så stien må skrives eller limes inn slik serveren ser den, for eksempel' + LineEnding + '%s:/var/lib/firebird/data/navn.fdb';
+  sFVelgDatabasefil = 'Velg databasefil';
+  sFFirebirdDatabaserFdbGdbFdbFDB = 'Firebird-databaser (*.fdb;*.gdb)|*.fdb;*.FDB;*.gdb;*.GDB|Alle filer|*';
+  sFFinnEnDatabasefilPaDenneMaskinen = 'Finn en databasefil på denne maskinen';
+  sFTomSqlNavnSqlVedSiden = 'tom: sql/navn.sql ved siden av programmet';
+  sFFilenMedSporringerForDenneDatabase = 'Filen med spørringer for denne databasen i boken (bok-ikonet).' + LineEnding + 'Kan for eksempel ligge i prosjektmappen, så den følger prosjektet i git.';
+  sFVelgEllerLagFilen = 'Velg eller lag filen';
+  sFOK = 'OK';
+  sFNavnStiOgBrukerMaVaere = 'Navn, sti og bruker må være fylt ut';
+  sFNyDatabase = 'Ny database';
+  sFEndre = 'Endre %s';
+  sFFjerneFraListenSelveDatabasenBlir = 'Fjerne %s fra listen?' + LineEnding + 'Selve databasen blir ikke rørt.';
+  sFSQLVinduetErTomt = 'SQL-vinduet er tomt';
+  sFLagreSQL = 'Lagre SQL – %s';
+  sFNavnSammeNavnErstatterDetGamle = 'Navn (samme navn erstatter det gamle)';
+  sFLagretI2 = 'Lagret %s i %s';
+  sFLagretEksempelet = 'Lagret eksempelet %s';
+  sFKunneIkkeLagre = 'Kunne ikke lagre: %s';
+  sFSletteEksempelet = 'Slette eksempelet %s?';
+  sFEksempeletErSlettet = 'Eksempelet er slettet';
+  sFKobletTil = 'Koblet til %s';
+  sFTilkoblingenFeilet = 'Tilkoblingen feilet';
+  sFErTomtNULL = '%s er tomt (NULL)';
+  sFFantIkkeInstallerFirebirdVerktoyen = 'Fant ikke %s. Installer Firebird-verktøyene, eller legg %s i PATH.';
+  sFReparerEndrerDatabasenOdelagtePost = 'Reparer endrer databasen: ødelagte poster merkes som borte, så en sikkerhetskopi kan gå gjennom.' + LineEnding + LineEnding + 'Ta en sikkerhetskopi av databasefilen først.' + LineEnding + LineEnding + 'Vil du reparere %s?';
+  sFSlaPaMinstEttAvValgene = 'Slå på minst ett av valgene under Validering.';
+  sFNyBruker = 'Ny bruker';
+  sFEndreBruker = 'Endre bruker %s';
+  sFUendret = 'uendret';
+  sFAdministratorKanStyreBrukere = 'Administrator (kan styre brukere)';
+  sFAktivKanLoggeInn = 'Aktiv (kan logge inn)';
+  sFSkrivEtBrukernavn = 'Skriv et brukernavn.';
+  sFPassordeneErIkkeLike = 'Passordene er ikke like.';
+  sFEnNyBrukerMaHaEt = 'En ny bruker må ha et passord.';
+  sFBrukerenErLaget = 'Brukeren %s er laget';
+  sFKunneIkkeLageBrukeren = 'Kunne ikke lage brukeren:' + LineEnding + '%s';
+  sFDuEndrerPassordetTilBrukerenDu = 'Du endrer passordet til brukeren du er koblet til med.' + LineEnding + 'Husk å endre passordet i tilkoblingen også (høyreklikk på databasen, Endre).' + LineEnding + LineEnding + 'Fortsette?';
+  sFBrukerenErEndret = 'Brukeren %s er endret';
+  sFKunneIkkeEndreBrukeren = 'Kunne ikke endre brukeren:' + LineEnding + '%s';
+  sFSYSDBAKanIkkeSlettes = 'SYSDBA kan ikke slettes.';
+  sFDuErKobletTilSomOg = 'Du er koblet til som %s, og kan ikke slette den brukeren nå.';
+  sFSletteBrukerenFraServerenBrukerenK = 'Slette brukeren %s fra serveren?' + LineEnding + 'Brukeren kan da ikke logge inn på noen database på denne serveren.';
+  sFBrukerenErSlettet = 'Brukeren %s er slettet';
+  sFKunneIkkeSletteBrukeren = 'Kunne ikke slette brukeren:' + LineEnding + '%s';
+  sFMetadataFor = 'Metadata for %s';
+  sFIngenDatabaseErKobletTil = 'Ingen database er koblet til';
+  sFPlanenVisesIPlanFanenSetningen = 'Planen vises i Plan-fanen. Setningen er ikke kjørt.';
+  sFKopiert = 'Kopiert %s';
+  sFKopiertRaden = 'Kopiert raden';
+  sFKopiertMedOverskrifterLimInnI = 'Kopiert %s med overskrifter. Lim inn i et regneark.';
+  sFHvilkenTabellSkalRadeneSettesInn = 'Hvilken tabell skal radene settes inn i?';
+  sFLagreSomINSERTSetninger = 'Lagre som INSERT-setninger';
+  sFSQLSqlSqlAlleFiler = 'SQL (*.sql)|*.sql|Alle filer|*';
+  sFLagreSomCSV = 'Lagre som CSV';
+  sFCSVForNorskRegnearkSemikolonOg = 'CSV for norsk regneark, semikolon og desimalkomma (*.csv)|*.csv|CSV standard, komma og desimalpunktum (*.csv)|*.csv|Alle filer|*';
+  sFKopiertSomINSERTSetninger = 'Kopiert %s som INSERT-setninger';
+  sFFantIkkeNavnTilForslagene = 'Fant ikke navn til forslagene: %s';
+  sFSQLForslagetErLagtNederstI = 'SQL-forslaget er lagt nederst i SQL-vinduet. Ingenting er kjørt.';
+  sFKunneIkkeLageForslaget = 'Kunne ikke lage forslaget: %s';
+  sFFantIkkeITreet = 'Fant ikke %s i treet';
+  sFBrukesAv = 'Brukes av (%d)';
+  sFBrukerAntall = 'Bruker (%d)';
+  sFDiagramTabellerFremmednoklerHelStr = 'Diagram: %d tabeller, %d fremmednøkler (hel strek), %d gjettede relasjoner (stiplet), %d 1:1 (grønn). %sCtrl+musehjul zoomer, høyreklikk for mer.';
+  sFKunneIkkeLageDiagrammet = 'Kunne ikke lage diagrammet: %s';
+  sFKunneIkkeLagrePlasseringen = 'Kunne ikke lagre plasseringen: %s';
+  sFSkriptetSetningerErLagtNederstI = 'Skriptet (%d setninger) er lagt nederst i SQL-vinduet og merket. Ingenting er kjørt. %s';
+  sFVelgDatabasenSkalSammenlignesMedB = 'Velg databasen %s skal sammenlignes med (B), og trykk Sammenlign';
+  sFFinnesIkkeIDiagrammet = '%s finnes ikke i diagrammet';
+  sFDenneRadenBleLagtTilNa = 'Denne raden ble lagt til nå, og tabellen %s har ingen primærnøkkel i resultatet. Fbverktoy kan derfor ikke finne raden igjen.' + LineEnding + LineEnding + 'Kjør spørringen på nytt før du endrer den.';
+  sFDenneRadenBleLagtTilNa2 = 'Denne raden ble lagt til nå, og tabellen har ingen primærnøkkel i resultatet.' + LineEnding + 'Kjør spørringen på nytt før du sletter den.';
+  sFSletteDenneRadenIDenEr = 'Slette denne raden i %s?' + LineEnding + LineEnding + 'Den er ikke borte for godt før du trykker Commit.';
+  sFLagreEndringene = 'Lagre endringene?';
+  sFRadenKunneIkkeLagres = 'Raden kunne ikke lagres:' + LineEnding + '%s';
+  sFOvervaking = 'Overvåking  (%s)';
+  sFOvervakingTilkoblingerDobbeltklikk = 'Overvåking %s: %s tilkoblinger. Dobbeltklikk eller høyreklikk → Oppdater for et nytt bilde.';
+  sFDetteErFbverktoySinEgenTilkobling = 'Dette er Fbverktoy sin egen tilkobling. Bruk Koble fra på databasen i treet.';
+  sFKobleFraDenneTilkoblingenArbeidSom = 'Koble fra denne tilkoblingen?' + LineEnding + LineEnding + '%s' + LineEnding + LineEnding + 'Arbeid som ikke er lagret med commit i den, rulles tilbake. Programmet får feil neste gang det bruker databasen.';
+  sFTilkoblingErKobletFra = 'Tilkobling %s er koblet fra';
+  sFKunneIkkeKobleFra = 'Kunne ikke koble fra: %s';
+  sFAvbrytSporringen = 'Avbryt spørringen';
+  sFAvbryteDenneSporringenProgrammetSo = 'Avbryte denne spørringen?' + LineEnding + LineEnding + '%s' + LineEnding + LineEnding + 'Programmet som kjørte den, får en feilmelding. Tilkoblingen beholdes.';
+  sFNei = 'Nei';
+  sFSporringenErAvbruttDenBlirStaende = 'Spørringen er avbrutt. Den blir stående i listen til programmet prøver å hente flere rader.';
+  sFSporringenErAvbrutt = 'Spørringen er avbrutt';
+  sFKunneIkkeAvbryte = 'Kunne ikke avbryte: %s';
+  sFOvervaking2 = 'Overvåking';
+  sFUtfortOgLagretEndringerIMetadata = 'Utført og lagret. Endringer i metadata (DDL) lagres med en gang.';
+  sFFeilIngentingErEndret = 'Feil. Ingenting er endret: %s';
+  sFDuHarEndringerIDataSom = '%s' + LineEnding + LineEnding + 'Du har endringer i data som ikke er lagret. Bruk Commit eller Rollback først, og kjør setningen på nytt.';
+  sFKanIkkeRedigeres = 'Kan ikke redigeres: %s';
+  sFFeilISetningAv = 'Feil i setning %s av %s';
+  sFStopp = 'Stopp';
+  sFFortsett = 'Fortsett';
+  sFFortsettVedAlleFeil = 'Fortsett ved alle feil';
+  sFSkriptStartetSetningerEscAvbryter = 'Skript startet %s, %s setninger. Esc avbryter.';
+  sFAvbruttMedEscForSetning = 'Avbrutt med Esc før setning %s.';
+  sFKjorerSetningAvEscAvbryter = 'Kjører setning %d av %d …  (Esc avbryter)';
+  sFSkilletegnByttet = '%sskilletegn byttet';
+  sFHoppetOver = '%shoppet over (%s)';
+  sFFEIL = '%sFEIL';
+  sFStoppetVedFeilISetning = 'Stoppet ved feil i setning %s.';
+  sFFerdig = 'Ferdig: %s.';
+  sFEndringerIDataErIkkeLagret = 'Endringer i data er ikke lagret ennå: bruk Commit eller Rollback. Endringer i metadata (DDL) er lagret.';
+  sFSkriptetStoppetSeLoggFanen = 'Skriptet stoppet: %s. Se Logg-fanen.';
+  sFSkriptFerdig = 'Skript ferdig: %s';
+  sFProfileren = 'Profileren';
+  sFForsteGangProfilerenBrukesLagerFir = 'Første gang profileren brukes, lager Firebird ti tabeller i databasen (PLG$PROF_…) der målingene lagres. De blir liggende.' + LineEnding + LineEnding + 'Bruk helst en kopi eller en testdatabase.' + LineEnding + LineEnding + 'Vil du lage tabellene i %s og kjøre?';
+  sFSettMarkorenISetningenSomSkal = 'Sett markøren i setningen som skal profileres.';
+  sFProfilerenMalerKjoringIkkeDDLKjor = 'Profileren måler kjøring, ikke DDL. Kjør for eksempel select fra prosedyren, execute procedure eller execute block.';
+  sFProfilerenFinnesFraFirebird5Denne = 'Profileren finnes fra Firebird 5. Denne serveren er Firebird %s.';
+  sFProfilertMenSetningenFeilet = 'Profilert, men setningen feilet: %s';
+  sFProfilertPaMsEndringeneSetningenGj = 'Profilert på %d ms. Endringene setningen gjorde, er rullet tilbake.';
+  sFProfilerenFeilet = 'Profileren feilet: %s';
+  sFSQLFilenErEndret = 'SQL-filen er endret';
+  sFErEndretSidenDenBleLagret = '%s er endret siden den ble lagret.';
+  sFLagre = 'Lagre';
+  sFIkkeLagre = 'Ikke lagre';
+  sFLagreSQL2 = 'Lagre SQL';
+  sFLagret = 'Lagret %s';
+  sFApneSQL = 'Åpne SQL';
+  sFApnet = 'Åpnet %s';
+  sFFbverktoy2 = 'Fbverktoy - %s';
+  sFSkrevetUtSideR = 'Skrevet ut: %s, %s side(r)';
+  sFEndringerSomIkkeErLagret = 'Endringer som ikke er lagret';
+  sFDetFinnesEndringerSomIkkeEr = 'Det finnes endringer som ikke er lagret med commit.' + LineEnding + 'Hva vil du gjøre med dem?';
   { -- menyer og faner -- }
   sMNyDatabasePa = 'Ny database på %s …';
   sMGjenopprettDatabasePa = 'Gjenopprett database på %s …';
@@ -579,7 +845,7 @@ begin
   Merke.Parent := Self;
   Merke.Align := alTop;
   Merke.BorderSpacing.Around := 8;
-  Merke.Caption := 'Kjører ' + Verktoy + ' …';
+  Merke.Caption := Format(sFKjorer, [Verktoy]);
 
   Bunn := TPanel.Create(Self);
   Bunn.Parent := Self;
@@ -588,7 +854,7 @@ begin
   Bunn.BevelOuter := bvNone;
   Knapp := TButton.Create(Self);
   Knapp.Parent := Bunn;
-  Knapp.Caption := 'Avbryt';
+  Knapp.Caption := sFAvbryt;
   Knapp.SetBounds(Bunn.Width - 108, 8, 96, 28);
   Knapp.Anchors := [akTop, akRight];
   Knapp.OnClick := KnappClick;
@@ -693,9 +959,9 @@ begin
   except
     on E: Exception do
     begin
-      Skriv('Kunne ikke starte ' + Verktoy + ': ' + E.Message);
-      Merke.Caption := 'Feilet.';
-      Knapp.Caption := 'Lukk';
+      Skriv(Format(sFKunneIkkeStarte, [Verktoy, E.Message]));
+      Merke.Caption := sFFeilet;
+      Knapp.Caption := sFLukk;
     end;
   end;
 end;
@@ -747,7 +1013,7 @@ begin
     except
       on E: Exception do
       begin
-        Skriv('Kunne ikke starte ' + Verktoy + ': ' + E.Message);
+        Skriv(Format(sFKunneIkkeStarte, [Verktoy, E.Message]));
         Ok := False;
       end;
     end;
@@ -756,27 +1022,25 @@ begin
   if Ok and (Pos('Summary of validation errors', Logg.Text) > 0) then
   begin
     { gfix avslutter uten feilkode selv om valideringen fant feil. }
-    Merke.Caption := 'Ferdig, men valideringen fant feil. Se meldingene under.';
-    Skriv('Valideringen fant feil. Se oppsummeringen over.');
+    Merke.Caption := sFFerdigMenValideringenFantFeilSe;
+    Skriv(sFValideringenFantFeilSeOppsummering);
   end
   else if Ok then
   begin
-    Merke.Caption := 'Ferdig uten feil.';
-    Skriv('Ferdig uten feil.');
+    Merke.Caption := sFFerdigUtenFeil;
+    Skriv(sFFerdigUtenFeil);
   end
   else
   begin
-    Merke.Caption := Verktoy + ' feilet (kode ' + IntToStr(Prosess.ExitCode) + '). Se meldingene under.';
-    Skriv(Verktoy + ' feilet med kode ' + IntToStr(Prosess.ExitCode) + '.');
+    Merke.Caption := Format(sFFeiletKodeSeMeldingeneUnder, [Verktoy, IntToStr(Prosess.ExitCode)]);
+    Skriv(Format(sFFeiletMedKode, [Verktoy, IntToStr(Prosess.ExitCode)]));
     if Pos('incompatible with current', Logg.Text) > 0 then
     begin
       Skriv('');
-      Skriv('Databasen er åpen i et annet program som har Firebird innebygd, ' +
-        'for eksempel Infosystem eller et annet Fbverktoy-vindu. ' +
-        'Lukk tilkoblingen der og prøv igjen.');
+      Skriv(sFDatabasenErApenIEtAnnet);
     end;
   end;
-  Knapp.Caption := 'Lukk';
+  Knapp.Caption := sFLukk;
 end;
 
 procedure TGbakVindu.KnappClick(Sender: TObject);
@@ -786,10 +1050,10 @@ begin
   if Prosess.Running then
   begin
     if Verktoy = 'gbak' then
-      Linje := LineEnding + 'Filen den skriver til, blir ufullstendig.'
+      Linje := sFFilenDenSkriverTilBlirUfullstendig
     else
       Linje := '';
-    if MessageDlg('Avbryte ' + Verktoy + '?' + Linje, mtConfirmation,
+    if MessageDlg(Format(sFAvbryte, [Verktoy, Linje]), mtConfirmation,
       [mbYes, mbNo], 0) <> mrYes then
       Exit;
     Koe.Clear;
@@ -798,12 +1062,12 @@ begin
     LesUt;
     Skriv('');
     if Verktoy = 'gbak' then
-      Skriv('Avbrutt. Filen gbak skrev til, er ufullstendig og bør slettes.')
+      Skriv(sFAvbruttFilenGbakSkrevTilEr)
     else
-      Skriv('Avbrutt.');
-    Merke.Caption := 'Avbrutt.';
+      Skriv(sFAvbrutt);
+    Merke.Caption := sFAvbrutt;
     Ok := False;
-    Knapp.Caption := 'Lukk';
+    Knapp.Caption := sFLukk;
     Exit;
   end;
   ModalResult := mrOk;
@@ -848,7 +1112,7 @@ begin
   Data := Bytes;
   Navn := Feltnavn;
   ErTekst := Memo;
-  Caption := 'Innhold i ' + Feltnavn;
+  Caption := Format(sFInnholdI, [Feltnavn]);
   Position := poOwnerFormCenter;
   Width := 820;
   Height := 620;
@@ -873,18 +1137,18 @@ begin
   Bunn.Align := alBottom;
   Bunn.BevelOuter := bvNone;
   Bunn.Height := 44;
-  KnappBilde := Knapp('Bilde', 10, 80, BildeClick);
-  KnappTekst := Knapp('Tekst', 96, 80, TekstClick);
-  KnappHex := Knapp('Hex', 182, 80, HexClick);
-  Knapp('Lagre som …', 290, 110, LagreClick);
-  Knapp('Åpne i program', 406, 130, ApneClick);
+  KnappBilde := Knapp(sFBilde, 10, 80, BildeClick);
+  KnappTekst := Knapp(sFTekst, 96, 80, TekstClick);
+  KnappHex := Knapp(sFHex, 182, 80, HexClick);
+  Knapp(sFLagreSom, 290, 110, LagreClick);
+  Knapp(sFApneIProgram, 406, 130, ApneClick);
   BrytValg := TCheckBox.Create(Self);
   BrytValg.Parent := Bunn;
-  BrytValg.Caption := 'Bryt linjer';
+  BrytValg.Caption := sFBrytLinjer;
   BrytValg.SetBounds(550, 12, 110, 24);
   BrytValg.Checked := True;
   BrytValg.OnClick := BrytClick;
-  with Knapp('Lukk', 0, 88, nil) do
+  with Knapp(sFLukk, 0, 88, nil) do
   begin
     Anchors := [akTop, akRight];
     Left := Bunn.ClientWidth - 98;
@@ -938,7 +1202,7 @@ begin
   N := Length(Data);
   Start := 0;
   Endelse := '.bin';
-  Typenavn := 'Binærdata';
+  Typenavn := sFBinaerdata;
   { Delphi TGraphicField (Paradox og gamle Delphi-program): 8 byte hode foran
     bildet: Count=1 og HType=$0100 som Word (01 00 00 01), så størrelsen. }
   if (N > 10) and (Starter(#1#0#0#1) or Starter(#1#0#1#0)) and
@@ -978,22 +1242,21 @@ begin
       M.Position := 0;
       try
         Bilde.Picture.LoadFromStream(M);
-        Typenavn := Typenavn + ', ' + IntToStr(Bilde.Picture.Width) + ' × ' +
-          IntToStr(Bilde.Picture.Height) + ' punkter';
+        Typenavn := Format(sFPunkter, [Typenavn, IntToStr(Bilde.Picture.Width), IntToStr(Bilde.Picture.Height)]);
         if Start > 0 then
-          Typenavn := Typenavn + ' (med Delphi-bildehode)';
+          Typenavn := Format(sFMedDelphiBildehode, [Typenavn]);
       except
         on E: Exception do
         begin
           ErBilde := False;
-          Typenavn := Typenavn + ' som ikke kan leses (' + E.Message + ')';
+          Typenavn := Format(sFSomIkkeKanLeses, [Typenavn, E.Message]);
         end;
       end;
     finally
       M.Free;
     end;
   end
-  else if Typenavn = 'Binærdata' then
+  else if Typenavn = sFBinaerdata then
   begin
     { Tekst? Ingen nullbyte og nesten ingen kontrolltegn. }
     SetLength(S, N);
@@ -1010,12 +1273,12 @@ begin
       Win1252 := FindInvalidUTF8Codepoint(PChar(S), N) >= 0;
       if Copy(S, 1, 5) = '{\rtf' then
       begin
-        Typenavn := 'RTF-tekst';
+        Typenavn := sFRTFTekst;
         Endelse := '.rtf';
       end
       else
       begin
-        Typenavn := 'Tekst';
+        Typenavn := sFTekst;
         Endelse := '.txt';
       end;
     end;
@@ -1025,13 +1288,12 @@ begin
   if ErTekst then
   begin
     if Win1252 then
-      Varsel.Caption := 'Teksten er ikke gyldig UTF-8 og er lest som Windows-1252 (ANSI).'
+      Varsel.Caption := sFTekstenErIkkeGyldigUTF8
     else
       Varsel.Caption := '';
   end
   else if not ErBilde then
-    Varsel.Caption := 'Binærdata som Fbverktoy ikke kan vise, derfor hex. ' +
-      'Bruk «Åpne i program» for å se det.';
+    Varsel.Caption := sFBinaerdataSomFbverktoyIkkeKanVise;
   Varsel.Visible := Varsel.Caption <> '';
   if Varsel.Visible then
     Topp.Height := 54;
@@ -1091,7 +1353,7 @@ begin
       Inc(I, 16);
     end;
     if Length(Data) > Maks then
-      Linjer.Add('… bare den første megabyten vises. Bruk «Lagre som …» for resten.');
+      Linjer.Add(sFBareDenForsteMegabytenVisesBruk);
     Result := Linjer.Text;
   finally
     Linjer.Free;
@@ -1173,7 +1435,7 @@ var
 begin
   Dialog := TSaveDialog.Create(Self);
   try
-    Dialog.Title := 'Lagre innholdet i ' + Navn;
+    Dialog.Title := Format(sFLagreInnholdetI, [Navn]);
     Dialog.FileName := LowerCase(Navn) + Endelse;
     Dialog.InitialDir := GetUserDir;
     Dialog.Options := Dialog.Options + [ofOverwritePrompt];
@@ -1181,7 +1443,7 @@ begin
     begin
       { Bildet lagres uten Delphi-hodet, så det kan åpnes i vanlige program. }
       SkrivBytes(Dialog.FileName, Data, Start);
-      Info.Caption := Navn + ':  lagret i ' + Dialog.FileName;
+      Info.Caption := Format(sFLagretI, [Navn, Dialog.FileName]);
     end;
   finally
     Dialog.Free;
@@ -1196,8 +1458,7 @@ begin
   Fil := GetTempFileName(GetTempDir(False), 'fbverktoy_') + Endelse;
   SkrivBytes(Fil, Data, Start);
   if not OpenDocument(Fil) then
-    ShowMessage('Fant ikke noe program som kan åpne ' + Endelse + '-filer.' + LineEnding +
-      'Filen ligger i ' + Fil);
+    ShowMessage(Format(sFFantIkkeNoeProgramSomKan, [Endelse, Fil]));
 end;
 
 
@@ -1427,7 +1688,7 @@ end;
 procedure THovedForm.FormCreate(Sender: TObject);
 begin
   KeyPreview := True;
-  Caption := 'Fbverktoy';
+  Caption := sFFbverktoy;
   Tilkoblinger := TObjectList.Create(True);
   Eksempler := TObjectList.Create(True);
   DbEksempler := TObjectList.Create(True);
@@ -1476,7 +1737,7 @@ begin
   LesEksempler;
   ByggTre;
   OppdaterKnapper;
-  SettStatus('Ingen tilkobling');
+  SettStatus(sFIngenTilkobling);
   OppdaterPosisjon;
   OppdaterVerktoy;
   FormResize(nil);
@@ -1782,7 +2043,7 @@ begin
   DiagramVis := TDiagramVisning.Create(Self);
   DiagramVis.Parent := SideDiagram;
   DiagramVis.Align := alClient;
-  DiagramVis.Tomtekst := 'Koble til en database, så tegnes tabellene og relasjonene her.';
+  DiagramVis.Tomtekst := sFKobleTilEnDatabaseSaTegnes;
   DiagramVis.OnMelding := SettStatus;
   DiagramVis.OnEndret := DiagramEndret;
   DiagramVis.OnLesInn := DiagramLesInn;
@@ -1846,8 +2107,7 @@ begin
   Rutenett.OnDblClick := RutenettDblClick;
   Rutenett.OnMouseDown := RutenettMus;
   LagRutenettMeny;
-  Rutenett.Hint := 'Dobbeltklikk på et felt for å se hele innholdet. ' +
-    'Høyreklikk for å kopiere eller lagre resultatet';
+  Rutenett.Hint := sFDobbeltklikkPaEtFeltForA;
   Rutenett.ShowHint := True;
 
   MetaFarge := TFbSqlSyn.Create(Self);
@@ -1885,10 +2145,9 @@ begin
   PlanTekst.ReadOnly := True;
   KlareEditor(PlanTekst);
   PlanTekst.Gutter.Visible := False;
-  PlanTekst.Lines.Text := 'Her kommer tid, lesinger og planen for siste spørring. ' +
-    'Shift+F9 viser planen uten å kjøre.';
+  PlanTekst.Lines.Text := sFHerKommerTidLesingerOgPlanen;
 
-  LoggTekst.Lines.Text := 'Her kommer loggen når du kjører et skript (flere setninger eller SET TERM) med F9.';
+  LoggTekst.Lines.Text := sFHerKommerLoggenNarDuKjorer;
 end;
 
 function THovedForm.IniFil: string;
@@ -2192,19 +2451,19 @@ begin
     for I := 0 to DbEksempler.Count - 1 do
       Punkt(nil, TEksempel(DbEksempler[I]).Navn, DbTag + I, HentClick);
     if DbEksempler.Count = 0 then
-      Overskrift('(ingen lagret ennå)');
+      Overskrift(sFIngenLagretEnna);
     Punkt(nil, '-', -1, nil);
-    Overskrift('— Generelle —');
+    Overskrift(sFGenerelle);
   end;
   for I := 0 to Eksempler.Count - 1 do
     Punkt(nil, TEksempel(Eksempler[I]).Navn, I, HentClick);
   Punkt(nil, '-', -1, nil);
-  Punkt(nil, 'Lagre SQL som generelt eksempel …', -1, LagreSqlClick);
+  Punkt(nil, sFLagreSQLSomGenereltEksempel, -1, LagreSqlClick);
   if Aktiv <> nil then
-    Punkt(nil, 'Lagre SQL for ' + Aktiv.Navn + ' …', -1, LagreDbSqlClick);
+    Punkt(nil, Format(sFLagreSQLFor, [Aktiv.Navn]), -1, LagreDbSqlClick);
   if Eksempler.Count + DbEksempler.Count > 0 then
   begin
-    Slett := Punkt(nil, 'Slett eksempel', -1, nil);
+    Slett := Punkt(nil, sFSlettEksempel, -1, nil);
     for I := 0 to DbEksempler.Count - 1 do
       Punkt(Slett, Aktiv.Navn + ': ' + TEksempel(DbEksempler[I]).Navn, DbTag + I, SlettSqlClick);
     if (DbEksempler.Count > 0) and (Eksempler.Count > 0) then
@@ -2214,7 +2473,7 @@ begin
   end;
   if Aktiv <> nil then
   begin
-    M := Punkt(nil, 'Fil for ' + Aktiv.Navn + ' …', -1, DbFilClick);
+    M := Punkt(nil, Format(sFFilFor, [Aktiv.Navn]), -1, DbFilClick);
     M.Hint := DbEksempelFil(Aktiv);
   end;
 end;
@@ -2251,7 +2510,7 @@ begin
       LesEksempelListe(DbEksempelFil(Aktiv), DbEksempler);
     except
       on E: Exception do
-        SettStatus('Kunne ikke lese ' + DbEksempelFil(Aktiv) + ': ' + EnLinje(E.Message));
+        SettStatus(Format(sFKunneIkkeLese, [DbEksempelFil(Aktiv), EnLinje(E.Message)]));
     end;
   FyllEksempler;
 end;
@@ -2286,8 +2545,8 @@ begin
     Exit;
   Dialog := TSaveDialog.Create(Self);
   try
-    Dialog.Title := 'Fil for spørringene til denne databasen';
-    Dialog.Filter := 'SQL-filer (*.sql)|*.sql|Alle filer|*';
+    Dialog.Title := sFFilForSporringeneTilDenneDatabasen;
+    Dialog.Filter := sFSQLFilerSqlSqlAlleFiler;
     Dialog.DefaultExt := 'sql';
     Dialog.Options := Dialog.Options - [ofOverwritePrompt];
     if Trim(SqlFilFelt.Text) <> '' then
@@ -2313,8 +2572,8 @@ begin
   Gammel := DbEksempelFil(Aktiv);
   Dialog := TSaveDialog.Create(Self);
   try
-    Dialog.Title := 'Fil for spørringene til ' + Aktiv.Navn + '  (nå: ' + Gammel + ')';
-    Dialog.Filter := 'SQL-filer (*.sql)|*.sql|Alle filer|*';
+    Dialog.Title := Format(sFFilForSporringeneTilNa, [Aktiv.Navn, Gammel]);
+    Dialog.Filter := sFSQLFilerSqlSqlAlleFiler;
     Dialog.DefaultExt := 'sql';
     Dialog.Options := Dialog.Options - [ofOverwritePrompt];
     SettFilDialog(Dialog, Gammel);
@@ -2328,9 +2587,7 @@ begin
     Exit;
   if FileExists(Ny) then
   begin
-    if MessageDlg(Ny + ' finnes.' + LineEnding + LineEnding +
-      'Bruke spørringene i den filen for ' + Aktiv.Navn + '?' + LineEnding +
-      'De som ligger i ' + Gammel + ' blir liggende der.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    if MessageDlg(Format(sFFinnesBrukeSporringeneIDenFilen, [Ny, Aktiv.Navn, Gammel]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
       Exit;
     Aktiv.SqlFil := Ny;
     SkrivTilkoblinger;
@@ -2344,7 +2601,7 @@ begin
     SkrivTilkoblinger;
     FyllEksempler;
   end;
-  SettStatus('Spørringene for ' + Aktiv.Navn + ' ligger i ' + Ny);
+  SettStatus(Format(sFSporringeneForLiggerI, [Aktiv.Navn, Ny]));
 end;
 
 procedure THovedForm.EksemplerClick(Sender: TObject);
@@ -2378,7 +2635,7 @@ begin
   Fil := GbakProgram;
   if Fil = '' then
   begin
-    ShowMessage('Fant ikke gbak. Installer Firebird-verktøyene, eller legg gbak i PATH.');
+    ShowMessage(sFFantIkkeGbakInstallerFirebirdVerkt);
     Exit;
   end;
   Vindu := TGbakVindu.Lag(Self, Tittel, Fil, Arg, T.Bruker, T.Passord);
@@ -2395,7 +2652,7 @@ begin
   Result := T.Passord <> '';
   if Result then
     Exit;
-  Result := RedigerTilkobling(T, 'Passord for ' + T.Navn);
+  Result := RedigerTilkobling(T, Format(sFPassordFor, [T.Navn]));
   if Result then
     SkrivTilkoblinger;
 end;
@@ -2415,8 +2672,8 @@ begin
   DelSti(T.Sti, Vert, DbFil);
   Dialog := TSaveDialog.Create(Self);
   try
-    Dialog.Title := 'Sikkerhetskopi av ' + T.Navn;
-    Dialog.Filter := 'Firebird-sikkerhetskopi (*.fbk)|*.fbk|Alle filer|*';
+    Dialog.Title := Format(sFSikkerhetskopiAv, [T.Navn]);
+    Dialog.Filter := sFFirebirdSikkerhetskopiFbkFbkAlleFi;
     Dialog.DefaultExt := 'fbk';
     Dialog.Options := Dialog.Options + [ofOverwritePrompt];
     Dialog.FileName := ChangeFileExt(ExtractFileName(DbFil), '') + '_' +
@@ -2441,14 +2698,14 @@ begin
     KobleFra;
   end
   else if (T = Aktiv) and Ulagret then
-    ShowMessage('Endringer som ikke er lagret med commit, kommer ikke med i kopien.');
-  if KjorGbak('Sikkerhetskopi av ' + T.Navn, ['-b', '-v', T.Sti, Fil], T) then
+    ShowMessage(sFEndringerSomIkkeErLagretMed);
+  if KjorGbak(Format(sFSikkerhetskopiAv, [T.Navn]), ['-b', '-v', T.Sti, Fil], T) then
   begin
     SisteKopi := Fil;
-    SettStatus('Sikkerhetskopi lagret: ' + Fil);
+    SettStatus(Format(sFSikkerhetskopiLagret, [Fil]));
   end
   else
-    SettStatus('Sikkerhetskopien feilet');
+    SettStatus(sFSikkerhetskopienFeilet);
   if Gjenkoble then
     KobleTil(T);
 end;
@@ -2502,8 +2759,8 @@ begin
     Exit;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Title := 'Velg sikkerhetskopi';
-    Dialog.Filter := 'Firebird-sikkerhetskopi (*.fbk;*.gbk)|*.fbk;*.FBK;*.gbk;*.GBK|Alle filer|*';
+    Dialog.Title := sFVelgSikkerhetskopi;
+    Dialog.Filter := sFFirebirdSikkerhetskopiFbkGbkFbkFBK;
     if FraFelt.Text <> '' then
       Dialog.InitialDir := ExtractFilePath(FraFelt.Text)
     else
@@ -2530,14 +2787,12 @@ begin
     Exit;
   if not ErDenneMaskinen(Trim(VertFelt.Text)) then
   begin
-    MessageDlg('Firebird kan ikke vise mappene på ' + Trim(VertFelt.Text) + '.' +
-      LineEnding + LineEnding + 'Skriv mappen slik serveren ser den, for eksempel ' +
-      '/var/lib/firebird/data', mtInformation, [mbOK], 0);
+    MessageDlg(Format(sFFirebirdKanIkkeViseMappenePa, [Trim(VertFelt.Text)]), mtInformation, [mbOK], 0);
     Exit;
   end;
   Dialog := TSelectDirectoryDialog.Create(Self);
   try
-    Dialog.Title := 'Mappe for den gjenopprettede databasen';
+    Dialog.Title := sFMappeForDenGjenopprettedeDatabasen;
     if DirectoryExists(MappeFelt.Text) then
       Dialog.InitialDir := MappeFelt.Text
     else
@@ -2591,23 +2846,23 @@ begin
   Mal := TilkoblingPaVert(V);
   Dialog := TForm.Create(Self);
   try
-    Dialog.Caption := 'Gjenopprett database';
+    Dialog.Caption := sFGjenopprettDatabase;
     Dialog.Position := poScreenCenter;
     Dialog.BorderStyle := bsDialog;
     Dialog.ClientWidth := 600;
     Dialog.ClientHeight := 268;
 
-    Vert := Felt('Maskin', 14, 452,
-      'Lokal betyr at filen åpnes direkte på denne maskinen');
+    Vert := Felt(sFMaskin, 14, 452,
+      sFLokalBetyrAtFilenApnesDirekte);
     Vert.Text := V;
-    Kopi := Felt('Sikkerhetskopi', 48, 414, 'Kopifilen på denne maskinen');
+    Kopi := Felt(sFSikkerhetskopi, 48, 414, sFKopifilenPaDenneMaskinen);
     Kopi.Text := SisteKopi;
-    Knapp(48, 'Finn sikkerhetskopien', VelgKopiClick);
-    Mappe := Felt('Mappe', 82, 414, 'Mappen slik serveren ser den');
-    Knapp(82, 'Velg mappe på denne maskinen', VelgMappeClick);
-    Navn := Felt('Databasenavn', 116, 452, 'Tilkoblingen får samme navn');
-    Bruker := Felt('Bruker', 150, 200, '');
-    Passord := Felt('Passord', 184, 200, '');
+    Knapp(48, sFFinnSikkerhetskopien, VelgKopiClick);
+    Mappe := Felt(sFMappe, 82, 414, sFMappenSlikServerenSerDen);
+    Knapp(82, sFVelgMappePaDenneMaskinen, VelgMappeClick);
+    Navn := Felt(sFDatabasenavn, 116, 452, sFTilkoblingenFarSammeNavn);
+    Bruker := Felt(sFBruker, 150, 200, '');
+    Passord := Felt(sFPassord, 184, 200, '');
     Passord.PasswordChar := '*';
     if Mal <> nil then
     begin
@@ -2626,7 +2881,7 @@ begin
     with TButton.Create(Dialog) do
     begin
       Parent := Dialog;
-      Caption := 'Gjenopprett';
+      Caption := sFGjenopprett;
       ModalResult := mrOk;
       Default := True;
       SetBounds(392, 226, 100, 28);
@@ -2634,7 +2889,7 @@ begin
     with TButton.Create(Dialog) do
     begin
       Parent := Dialog;
-      Caption := 'Avbryt';
+      Caption := sFAvbryt;
       ModalResult := mrCancel;
       Cancel := True;
       SetBounds(500, 226, 88, 28);
@@ -2652,12 +2907,12 @@ begin
     Fil := Trim(Navn.Text);
     if (V = '') or (KopiFil = '') or (Trim(Mappe.Text) = '') or (Fil = '') then
     begin
-      ShowMessage('Maskin, sikkerhetskopi, mappe og databasenavn må fylles ut');
+      ShowMessage(sFMaskinSikkerhetskopiMappeOgDatabas);
       Exit;
     end;
     if not FileExists(KopiFil) then
     begin
-      ShowMessage('Finner ikke ' + KopiFil);
+      ShowMessage(Format(sFFinnerIkke, [KopiFil]));
       Exit;
     end;
     if ExtractFileExt(Fil) = '' then
@@ -2689,10 +2944,10 @@ begin
     Dialog.Free;
   end;
 
-  if not KjorGbak('Gjenoppretter ' + TilSti, ['-c', '-v', KopiFil, TilSti], T) then
+  if not KjorGbak(Format(sFGjenoppretter, [TilSti]), ['-c', '-v', KopiFil, TilSti], T) then
   begin
     T.Free;
-    SettStatus('Gjenopprettingen feilet');
+    SettStatus(sFGjenopprettingenFeilet);
     Exit;
   end;
 
@@ -2711,7 +2966,7 @@ begin
   Tilkoblinger.Add(T);
   SkrivTilkoblinger;
   SisteKopi := KopiFil;
-  SettStatus('Gjenopprettet ' + TilSti);
+  SettStatus(Format(sFGjenopprettet, [TilSti]));
   ByggTre(T);
   KobleTilMedPassord(T);
 end;
@@ -2730,8 +2985,8 @@ begin
     Exit;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Title := 'Erstatt ' + T.Navn + ' med sikkerhetskopi';
-    Dialog.Filter := 'Firebird-sikkerhetskopi (*.fbk;*.gbk)|*.fbk;*.FBK;*.gbk;*.GBK|Alle filer|*';
+    Dialog.Title := Format(sFErstattMedSikkerhetskopi, [T.Navn]);
+    Dialog.Filter := sFFirebirdSikkerhetskopiFbkGbkFbkFBK;
     if SisteKopi <> '' then
       Dialog.InitialDir := ExtractFilePath(SisteKopi)
     else
@@ -2742,13 +2997,9 @@ begin
   finally
     Dialog.Free;
   end;
-  if QuestionDlg('Erstatte ' + T.Navn + '?',
-    'Databasen ' + T.Navn + LineEnding + T.Sti + LineEnding + LineEnding +
-    'erstattes med innholdet i' + LineEnding + KopiFil + LineEnding + LineEnding +
-    'Alt som er endret etter at kopien ble tatt, går tapt.' + LineEnding +
-    'gbak sletter databasen før den bygges opp igjen. Stopper gbak underveis, ' +
-    'kan databasen være borte, så ta gjerne en sikkerhetskopi først.',
-    mtWarning, [mrYes, 'Erstatt', mrCancel, 'Avbryt', 'IsDefault'], 0) <> mrYes then
+  if QuestionDlg(Format(sFErstatte, [T.Navn]),
+    Format(sFDatabasenErstattesMedInnholdetIAlt, [T.Navn, T.Sti, KopiFil]),
+    mtWarning, [mrYes, sFErstatt, mrCancel, sFAvbryt, 'IsDefault'], 0) <> mrYes then
     Exit;
   { Databasen kan ikke erstattes mens vi selv er koblet til den. }
   Gjenkoble := (T = Aktiv) and DB.Connected;
@@ -2758,14 +3009,13 @@ begin
       Exit;
     KobleFra;
   end;
-  if KjorGbak('Erstatter ' + T.Navn, ['-rep', '-v', KopiFil, T.Sti], T) then
+  if KjorGbak(Format(sFErstatter, [T.Navn]), ['-rep', '-v', KopiFil, T.Sti], T) then
   begin
     SisteKopi := KopiFil;
-    SettStatus(T.Navn + ' er erstattet med ' + ExtractFileName(KopiFil));
+    SettStatus(Format(sFErErstattetMed, [T.Navn, ExtractFileName(KopiFil)]));
   end
   else
-    SettStatus('Erstatningen feilet. Se meldingene fra gbak: ' + T.Navn +
-      ' kan være uendret eller ufullstendig.');
+    SettStatus(Format(sFErstatningenFeiletSeMeldingeneFraG, [T.Navn]));
   if Gjenkoble then
     KobleTil(T);
 end;
@@ -2783,16 +3033,13 @@ begin
   DelSti(Trim(StiFelt.Text), Vert, Fil);
   if not ErDenneMaskinen(Vert) then
   begin
-    MessageDlg('Databasen ligger på ' + Vert + '.' + LineEnding + LineEnding +
-      'Firebird kan ikke vise filene på en annen server, så stien må skrives ' +
-      'eller limes inn slik serveren ser den, for eksempel' + LineEnding +
-      Vert + ':/var/lib/firebird/data/navn.fdb', mtInformation, [mbOK], 0);
+    MessageDlg(Format(sFDatabasenLiggerPaFirebirdKanIkke, [Vert, Vert]), mtInformation, [mbOK], 0);
     Exit;
   end;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Title := 'Velg databasefil';
-    Dialog.Filter := 'Firebird-databaser (*.fdb;*.gdb)|*.fdb;*.FDB;*.gdb;*.GDB|Alle filer|*';
+    Dialog.Title := sFVelgDatabasefil;
+    Dialog.Filter := sFFirebirdDatabaserFdbGdbFdbFDB;
     Mappe := ExtractFilePath(Fil);
     if (Mappe = '') or not DirectoryExists(Mappe) then
       if DirectoryExists('/var/lib/firebird/data') then
@@ -2848,35 +3095,34 @@ begin
     Bruker := TEdit.Create(Dialog);
     Passord := TEdit.Create(Dialog);
     Tegnsett := TEdit.Create(Dialog);
-    Felt('Navn', 16, Navn, False);
-    Felt('Sti', 50, Sti, False);
+    Felt(sFNavn, 16, Navn, False);
+    Felt(sFSti, 50, Sti, False);
     { Bla fram til en lokal databasefil. }
     Sti.Width := 322;
     with TButton.Create(Dialog) do
     begin
       Parent := Dialog;
       Caption := '…';
-      Hint := 'Finn en databasefil på denne maskinen';
+      Hint := sFFinnEnDatabasefilPaDenneMaskinen;
       ShowHint := True;
       SetBounds(424, 47, 32, 28);
       OnClick := VelgDatabaseClick;
     end;
     StiFelt := Sti;
-    Felt('Bruker', 84, Bruker, False);
-    Felt('Passord', 118, Passord, True);
-    Felt('Tegnsett', 152, Tegnsett, False);
+    Felt(sFBruker, 84, Bruker, False);
+    Felt(sFPassord, 118, Passord, True);
+    Felt(sFTegnsett, 152, Tegnsett, False);
     SqlFil := TEdit.Create(Dialog);
-    Felt('SQL-fil', 186, SqlFil, False);
+    Felt(sFSQLFil, 186, SqlFil, False);
     SqlFil.Width := 322;
-    SqlFil.TextHint := 'tom: sql/' + 'navn.sql ved siden av programmet';
-    SqlFil.Hint := 'Filen med spørringer for denne databasen i boken (bok-ikonet).' + LineEnding +
-      'Kan for eksempel ligge i prosjektmappen, så den følger prosjektet i git.';
+    SqlFil.TextHint := sFTomSqlNavnSqlVedSiden;
+    SqlFil.Hint := sFFilenMedSporringerForDenneDatabase;
     SqlFil.ShowHint := True;
     with TButton.Create(Dialog) do
     begin
       Parent := Dialog;
       Caption := '…';
-      Hint := 'Velg eller lag filen';
+      Hint := sFVelgEllerLagFilen;
       ShowHint := True;
       SetBounds(424, 183, 32, 28);
       OnClick := VelgSqlFilClick;
@@ -2890,13 +3136,13 @@ begin
     Tegnsett.Text := T.Tegnsett;
     Ok := TButton.Create(Dialog);
     Ok.Parent := Dialog;
-    Ok.Caption := 'OK';
+    Ok.Caption := sFOK;
     Ok.ModalResult := mrOk;
     Ok.Default := True;
     Ok.SetBounds(276, 224, 88, 28);
     Avbryt := TButton.Create(Dialog);
     Avbryt.Parent := Dialog;
-    Avbryt.Caption := 'Avbryt';
+    Avbryt.Caption := sFAvbryt;
     Avbryt.ModalResult := mrCancel;
     Avbryt.Cancel := True;
     Avbryt.SetBounds(372, 224, 88, 28);
@@ -2913,7 +3159,7 @@ begin
       T.SqlFil := Trim(SqlFil.Text);
       if (T.Navn = '') or (T.Sti = '') or (T.Bruker = '') then
       begin
-        ShowMessage('Navn, sti og bruker må være fylt ut');
+        ShowMessage(sFNavnStiOgBrukerMaVaere);
         Result := False;
       end;
     end;
@@ -2932,7 +3178,7 @@ begin
     Exit;
   if T.Passord = '' then
   begin
-    if not RedigerTilkobling(T, 'Passord for ' + T.Navn) then
+    if not RedigerTilkobling(T, Format(sFPassordFor, [T.Navn])) then
       Exit;
     SkrivTilkoblinger;
   end;
@@ -2952,7 +3198,7 @@ begin
   if not HaandterUlagret then
     Exit;
   KobleFra;
-  SettStatus('Ingen tilkobling');
+  SettStatus(sFIngenTilkobling);
 end;
 
 procedure THovedForm.NyClick(Sender: TObject);
@@ -2965,7 +3211,7 @@ begin
   T.Bruker := 'SYSDBA';
   if (MenyVert <> '') and (MenyVert <> 'Lokal') then
     T.Sti := MenyVert + ':';
-  if not RedigerTilkobling(T, 'Ny database') then
+  if not RedigerTilkobling(T, sFNyDatabase) then
   begin
     T.Free;
     Exit;
@@ -2989,7 +3235,7 @@ begin
       Exit;
     KobleFra;
   end;
-  if RedigerTilkobling(T, 'Endre ' + T.Navn) then
+  if RedigerTilkobling(T, Format(sFEndre, [T.Navn])) then
     SkrivTilkoblinger;
   ByggTre(T);
 end;
@@ -3001,8 +3247,7 @@ begin
   T := MenyTilkobling;
   if T = nil then
     Exit;
-  if MessageDlg('Fjerne ' + T.Navn + ' fra listen?' + LineEnding +
-    'Selve databasen blir ikke rørt.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+  if MessageDlg(Format(sFFjerneFraListenSelveDatabasenBlir, [T.Navn]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Exit;
   if T = Aktiv then
   begin
@@ -3243,7 +3488,7 @@ begin
   Sql := Trim(SqlTekst.Text);
   if Sql = '' then
   begin
-    ShowMessage('SQL-vinduet er tomt');
+    ShowMessage(sFSQLVinduetErTomt);
     Exit;
   end;
   if ForDb then
@@ -3252,8 +3497,8 @@ begin
     Hvor := 'generelt eksempel';
   { Forslaget er eksempelet som sist ble hentet, så det er lett å lagre en rettelse. }
   Navn := SisteEksempel;
-  if not InputQuery('Lagre SQL – ' + Hvor,
-    'Navn (samme navn erstatter det gamle)', Navn) then
+  if not InputQuery(Format(sFLagreSQL, [Hvor]),
+    sFNavnSammeNavnErstatterDetGamle, Navn) then
     Exit;
   Navn := Trim(Navn);
   if Navn = '' then
@@ -3277,16 +3522,16 @@ begin
     if ForDb then
     begin
       SkrivEksempelListe(DbEksempelFil(Aktiv), 'Spørringer for ' + Aktiv.Navn + ' i Fbverktoy.', DbEksempler);
-      SettStatus('Lagret ' + Navn + ' i ' + DbEksempelFil(Aktiv));
+      SettStatus(Format(sFLagretI2, [Navn, DbEksempelFil(Aktiv)]));
     end
     else
     begin
       SkrivEksempler;
-      SettStatus('Lagret eksempelet ' + Navn);
+      SettStatus(Format(sFLagretEksempelet, [Navn]));
     end;
   except
     on Ex: Exception do
-      MessageDlg('Kunne ikke lagre: ' + Ex.Message, mtError, [mbOK], 0);
+      MessageDlg(Format(sFKunneIkkeLagre, [Ex.Message]), mtError, [mbOK], 0);
   end;
   FyllEksempler;
 end;
@@ -3322,7 +3567,7 @@ begin
   if (I < 0) or (I >= Liste.Count) then
     Exit;
   E := TEksempel(Liste[I]);
-  if MessageDlg('Slette eksempelet ' + E.Navn + '?', mtConfirmation,
+  if MessageDlg(Format(sFSletteEksempelet, [E.Navn]), mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then
     Exit;
   if SameText(SisteEksempel, E.Navn) then
@@ -3333,7 +3578,7 @@ begin
   else
     SkrivEksempler;
   FyllEksempler;
-  SettStatus('Eksempelet er slettet');
+  SettStatus(sFEksempeletErSlettet);
 end;
 
 procedure THovedForm.KommenterLinjer(Fjern: Integer);
@@ -3545,13 +3790,13 @@ begin
     Aktiv := T;
     LesDbEksempler;
     ByggTre;
-    SettStatus('Koblet til ' + T.Sti);
+    SettStatus(Format(sFKobletTil, [T.Sti]));
   except
     on E: Exception do
     begin
       KobleFra;
       ShowMessage(E.Message);
-      SettStatus('Tilkoblingen feilet');
+      SettStatus(sFTilkoblingenFeilet);
     end;
   end;
   OppdaterKnapper;
@@ -5579,7 +5824,7 @@ begin
     Exit;
   if F.IsNull then
   begin
-    SettStatus(F.FieldName + ' er tomt (NULL)');
+    SettStatus(Format(sFErTomtNULL, [F.FieldName]));
     Exit;
   end;
   if F is TBlobField then
@@ -5754,8 +5999,7 @@ begin
   Fil := VerktoyProgram(Navn);
   if Fil = '' then
   begin
-    ShowMessage('Fant ikke ' + Navn + '. Installer Firebird-verktøyene, eller legg ' +
-      Navn + ' i PATH.');
+    ShowMessage(Format(sFFantIkkeInstallerFirebirdVerktoyen, [Navn, Navn]));
     Exit;
   end;
   { Første kommando starter vinduet, resten legges i kø. }
@@ -5806,7 +6050,7 @@ begin
     if Statistikk then
     begin
       Navn := 'gstat';
-      Tittel := 'Statistikk for ' + T.Navn;
+      Tittel := Format(sFStatistikkFor, [T.Navn]);
       Liste := StatValg;
       if Har('-h') then
         Koe.Add('-h' + #9 + T.Sti)
@@ -5822,14 +6066,11 @@ begin
     else
     begin
       Navn := 'gfix';
-      Tittel := 'Validering av ' + T.Navn;
+      Tittel := Format(sFValideringAv, [T.Navn]);
       Liste := ValValg;
       if Har('-mend') then
       begin
-        if MessageDlg('Reparer endrer databasen: ødelagte poster merkes som borte, ' +
-          'så en sikkerhetskopi kan gå gjennom.' + LineEnding + LineEnding +
-          'Ta en sikkerhetskopi av databasefilen først.' + LineEnding + LineEnding +
-          'Vil du reparere ' + T.Navn + '?', mtWarning, [mbYes, mbNo], 0) <> mrYes then
+        if MessageDlg(Format(sFReparerEndrerDatabasenOdelagtePost, [T.Navn]), mtWarning, [mbYes, mbNo], 0) <> mrYes then
           Exit;
         Valgt := '-mend' + #9;
         if Har('-full') then
@@ -5854,14 +6095,14 @@ begin
           Koe.Add(Bryter + #9 + T.Sti);
       if Koe.Count = 0 then
       begin
-        ShowMessage('Slå på minst ett av valgene under Validering.');
+        ShowMessage(sFSlaPaMinstEttAvValgene);
         Exit;
       end;
       DelSti(T.Sti, Vert, DbFil);
       if not SameText(Vert, 'Lokal') and (Har('-v') or Har('-mend')) then
-        Merk := 'Merk: Validering gir sikrest svar når ingen andre er koblet til databasen.';
+        Merk := sFMerkValideringGirSikrestSvarNar;
       if Har('-v') and not Har('-mend') then
-        Merk := Merk + LineEnding + 'gfix skriver ingenting når den ikke finner feil.';
+        Merk := Format(sFGfixSkriverIngentingNarDenIkke, [Merk]);
     end;
 
     { Lokal fil: Fbverktoy har databasen åpen med innebygd Firebird, så vi kobler
@@ -6033,9 +6274,9 @@ begin
   Dialog := TForm.Create(Self);
   try
     if Ny then
-      Dialog.Caption := 'Ny bruker'
+      Dialog.Caption := sFNyBruker
     else
-      Dialog.Caption := 'Endre bruker ' + Navn;
+      Dialog.Caption := Format(sFEndreBruker, [Navn]);
     Dialog.Position := poScreenCenter;
     Dialog.BorderStyle := bsDialog;
     Dialog.ClientWidth := 472;
@@ -6056,16 +6297,16 @@ begin
     begin
       ENavn.ReadOnly := True;
       ENavn.Enabled := False;
-      EPassord.TextHint := 'uendret';
-      EPassord2.TextHint := 'uendret';
+      EPassord.TextHint := sFUendret;
+      EPassord2.TextHint := sFUendret;
     end;
     CAdmin := TCheckBox.Create(Dialog);
     CAdmin.Parent := Dialog;
-    CAdmin.Caption := 'Administrator (kan styre brukere)';
+    CAdmin.Caption := sFAdministratorKanStyreBrukere;
     CAdmin.SetBounds(136, 220, 320, 24);
     CAktiv := TCheckBox.Create(Dialog);
     CAktiv.Parent := Dialog;
-    CAktiv.Caption := 'Aktiv (kan logge inn)';
+    CAktiv.Caption := sFAktivKanLoggeInn;
     CAktiv.SetBounds(136, 248, 320, 24);
     ENavn.Text := Navn;
     EFornavn.Text := Fornavn;
@@ -6075,13 +6316,13 @@ begin
     CAktiv.Checked := Aktiv;
     Ok := TButton.Create(Dialog);
     Ok.Parent := Dialog;
-    Ok.Caption := 'OK';
+    Ok.Caption := sFOK;
     Ok.ModalResult := mrOk;
     Ok.Default := True;
     Ok.SetBounds(276, 290, 88, 28);
     Avbryt := TButton.Create(Dialog);
     Avbryt.Parent := Dialog;
-    Avbryt.Caption := 'Avbryt';
+    Avbryt.Caption := sFAvbryt;
     Avbryt.ModalResult := mrCancel;
     Avbryt.Cancel := True;
     Avbryt.SetBounds(372, 290, 88, 28);
@@ -6090,11 +6331,11 @@ begin
       if not Result then
         Exit;
       if Trim(ENavn.Text) = '' then
-        ShowMessage('Skriv et brukernavn.')
+        ShowMessage(sFSkrivEtBrukernavn)
       else if EPassord.Text <> EPassord2.Text then
-        ShowMessage('Passordene er ikke like.')
+        ShowMessage(sFPassordeneErIkkeLike)
       else if Ny and (EPassord.Text = '') then
-        ShowMessage('En ny bruker må ha et passord.')
+        ShowMessage(sFEnNyBrukerMaHaEt)
       else
         Break;
     until False;
@@ -6172,10 +6413,10 @@ begin
     Sql := Sql + ' grant admin role';
   try
     BrukerSql(Sql);
-    SettStatus('Brukeren ' + Navn + ' er laget');
+    SettStatus(Format(sFBrukerenErLaget, [Navn]));
   except
     on E: Exception do
-      ShowMessage('Kunne ikke lage brukeren:' + LineEnding + E.Message);
+      ShowMessage(Format(sFKunneIkkeLageBrukeren, [E.Message]));
   end;
   B := FinnBrukere(MenyNode);
   if B <> nil then
@@ -6213,9 +6454,7 @@ begin
   if not BrukerDialog(False, Navn, Passord, Fornavn, Mellomnavn, Etternavn, Admin, Aktiv) then
     Exit;
   if (Passord <> '') and SameText(Navn, DB.Params.Values['user_name']) then
-    if MessageDlg('Du endrer passordet til brukeren du er koblet til med.' + LineEnding +
-      'Husk å endre passordet i tilkoblingen også (høyreklikk på databasen, Endre).' +
-      LineEnding + LineEnding + 'Fortsette?', mtWarning, [mbYes, mbNo], 0) <> mrYes then
+    if MessageDlg(sFDuEndrerPassordetTilBrukerenDu, mtWarning, [mbYes, mbNo], 0) <> mrYes then
       Exit;
   Sql := 'alter user ' + SqlNavn(Navn);
   if Passord <> '' then
@@ -6235,10 +6474,10 @@ begin
   end;
   try
     BrukerSql(Sql);
-    SettStatus('Brukeren ' + Navn + ' er endret');
+    SettStatus(Format(sFBrukerenErEndret, [Navn]));
   except
     on E: Exception do
-      ShowMessage('Kunne ikke endre brukeren:' + LineEnding + E.Message);
+      ShowMessage(Format(sFKunneIkkeEndreBrukeren, [E.Message]));
   end;
   B := FinnBrukere(MenyNode);
   if B <> nil then
@@ -6259,24 +6498,23 @@ begin
   Navn := TNodeInfo(MenyNode.Data).Navn;
   if SameText(Navn, 'SYSDBA') then
   begin
-    ShowMessage('SYSDBA kan ikke slettes.');
+    ShowMessage(sFSYSDBAKanIkkeSlettes);
     Exit;
   end;
   if SameText(Navn, DB.Params.Values['user_name']) then
   begin
-    ShowMessage('Du er koblet til som ' + Navn + ', og kan ikke slette den brukeren nå.');
+    ShowMessage(Format(sFDuErKobletTilSomOg, [Navn]));
     Exit;
   end;
-  if MessageDlg('Slette brukeren ' + Navn + ' fra serveren?' + LineEnding +
-    'Brukeren kan da ikke logge inn på noen database på denne serveren.',
+  if MessageDlg(Format(sFSletteBrukerenFraServerenBrukerenK, [Navn]),
     mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Exit;
   try
     BrukerSql('drop user ' + SqlNavn(Navn));
-    SettStatus('Brukeren ' + Navn + ' er slettet');
+    SettStatus(Format(sFBrukerenErSlettet, [Navn]));
   except
     on E: Exception do
-      ShowMessage('Kunne ikke slette brukeren:' + LineEnding + E.Message);
+      ShowMessage(Format(sFKunneIkkeSletteBrukeren, [E.Message]));
   end;
   B := FinnBrukere(MenyNode);
   if B <> nil then
@@ -6405,7 +6643,7 @@ begin
     naMetadata:
       begin
         VisMetadata(Info);
-        SettStatus('Metadata for ' + LowerCase(Info.Navn));
+        SettStatus(Format(sFMetadataFor, [LowerCase(Info.Navn)]));
       end;
     naDetalj:
       begin
@@ -6577,9 +6815,9 @@ end;
 function RaderTekst(N: Integer): string;
 begin
   if N = 1 then
-    Result := '1 rad'
+    Result := sF1Rad
   else
-    Result := IntToStr(N) + ' rader';
+    Result := Format(sFRader, [IntToStr(N)]);
 end;
 
 function UtenLedendeKommentarer(const Tekst: string): string;
@@ -6974,7 +7212,7 @@ begin
         TallTekst(D[2]), TallTekst(D[3]), TallTekst(D[4])]);
       if D[1] > 0 then
       begin
-        Linje := Linje + '   ◄ leser hele tabellen';
+        Linje := Linje + sPlanLeserHele;
         if FullScan <> '' then
           FullScan := FullScan + ', ';
         FullScan := FullScan + Navn;
@@ -6987,8 +7225,8 @@ begin
       Bredde := Max(Bredde, Length(Navner[I]));
     if Linjer.Count > 0 then
     begin
-      Result := '  ' + Format('%-*s', [Bredde, 'Tabell']) + Format(' %12s %12s %9s %9s %9s',
-        ['Med indeks', 'Uten indeks', 'Inn', 'Endret', 'Slettet']) + LineEnding;
+      Result := '  ' + Format('%-*s', [Bredde, sPlanTabell]) + Format(' %12s %12s %9s %9s %9s',
+        [sPlanMedIndeks, sPlanUtenIndeks, sPlanInn, sPlanEndret, sPlanSlettet]) + LineEnding;
       for I := 0 to Linjer.Count - 1 do
         Result := Result + '  ' + Format('%-*s', [Bredde, Navner[I]]) + Linjer[I] + LineEnding;
     end;
@@ -7011,7 +7249,7 @@ begin
     for I := 0 to L.Count - 1 do
       if ((Pos('Full Scan', L[I]) > 0) and (Pos('Table ', L[I]) > 0)) or
        (Pos(' NATURAL', UpperCase(L[I])) > 0) then
-        L[I] := L[I] + '   ◄ hele tabellen leses';
+        L[I] := L[I] + sPlanHeleTabellen;
     Result := L.Text;
   finally
     L.Free;
@@ -7030,25 +7268,24 @@ begin
     if UTF8Length(Kort) > 200 then
       Kort := UTF8Copy(Kort, 1, 199) + '…';
     if Kjort then
-      L.Add('Kjørt ' + FormatDateTime('hh:nn:ss', Now) + ':  ' + Kort)
+      L.Add(Format(sPlanKjort, [FormatDateTime('hh:nn:ss', Now), Kort]))
     else
-      L.Add('Bare plan, ikke kjørt (' + FormatDateTime('hh:nn:ss', Now) + '):  ' + Kort);
+      L.Add(Format(sPlanBarePlan, [FormatDateTime('hh:nn:ss', Now), Kort]));
     L.Add('');
     if Kjort and HarStats then
     begin
-      L.Add(Format('  Tid       %12s', [SekunderTekst(Stats[psRealTime])]));
+      L.Add(Format(sPlanTid, [SekunderTekst(Stats[psRealTime])]));
       if Rader >= 0 then
-        L.Add(Format('  Rader     %12s', [TallTekst(Rader)]));
-      L.Add(Format('  Fetches   %12s    sider lest fra hurtigminnet', [TallTekst(Stats[psFetches])]));
-      L.Add(Format('  Reads     %12s    sider lest fra disken', [TallTekst(Stats[psReads])]));
-      L.Add(Format('  Writes    %12s    sider skrevet', [TallTekst(Stats[psWrites])]));
-      L.Add(Format('  Minne     %12s    endring i minnebruk på serveren',
-        [TallTekst(Stats[psDeltaMemory] div 1024) + ' kB']));
+        L.Add(Format(sPlanRader, [TallTekst(Rader)]));
+      L.Add(Format(sPlanFetches, [TallTekst(Stats[psFetches])]));
+      L.Add(Format(sPlanReads, [TallTekst(Stats[psReads])]));
+      L.Add(Format(sPlanWrites, [TallTekst(Stats[psWrites])]));
+      L.Add(Format(sPlanMinne, [TallTekst(Stats[psDeltaMemory] div 1024) + ' kB']));
       L.Add('');
     end;
     if Tabeller <> '' then
     begin
-      L.Add('Rader per tabell:');
+      L.Add(sPlanRaderPerTabell);
       L.Add(TrimRight(Tabeller));
       L.Add('');
     end;
@@ -7058,7 +7295,7 @@ begin
       L.Add(TrimRight(MerkPlan(Plan)));
     end
     else
-      L.Add('Ingen plan: Firebird gir plan bare for select, update og delete.');
+      L.Add(sPlanIngen);
     PlanTekst.Lines.Text := L.Text;
   finally
     L.Free;
@@ -7094,7 +7331,7 @@ begin
   { Planen for setningen ved markøren (eller det merkede), uten å kjøre den. }
   if not DB.Connected then
   begin
-    ShowMessage('Ingen database er koblet til');
+    ShowMessage(sFIngenDatabaseErKobletTil);
     Exit;
   end;
   if SqlTekst.SelAvail then
@@ -7120,7 +7357,7 @@ begin
       FillChar(Tom, SizeOf(Tom), 0);
       VisPlan(Sql, HentPlan(S), False, Tom, False, -1, '');
       Sider.ActivePage := SidePlan;
-      SettStatus('Planen vises i Plan-fanen. Setningen er ikke kjørt.');
+      SettStatus(sFPlanenVisesIPlanFanenSetningen);
     except
       on E: Exception do
         ShowMessage(E.Message);
@@ -7406,7 +7643,7 @@ begin
   if F = nil then
     Exit;
   Clipboard.AsText := FeltVerdi(F, eaTekst, Null);
-  SettStatus('Kopiert ' + F.FieldName);
+  SettStatus(Format(sFKopiert, [F.FieldName]));
 end;
 
 procedure THovedForm.KopierRadClick(Sender: TObject);
@@ -7414,7 +7651,7 @@ var
   N: Integer;
 begin
   Clipboard.AsText := LagEksport(eaTekst, True, '', N);
-  SettStatus('Kopiert raden');
+  SettStatus(sFKopiertRaden);
 end;
 
 procedure THovedForm.KopierAltClick(Sender: TObject);
@@ -7427,7 +7664,7 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
-  SettStatus('Kopiert ' + RaderTekst(N) + ' med overskrifter. Lim inn i et regneark.');
+  SettStatus(Format(sFKopiertMedOverskrifterLimInnI, [RaderTekst(N)]));
 end;
 
 function THovedForm.GjettTabell: string;
@@ -7453,7 +7690,7 @@ begin
   Tabell := GjettTabell;
   if Tabell = '' then
     Tabell := 'TABELL';
-  Result := InputQuery('INSERT-setninger', 'Hvilken tabell skal radene settes inn i?', Tabell);
+  Result := InputQuery('INSERT-setninger', sFHvilkenTabellSkalRadeneSettesInn, Tabell);
   Tabell := Trim(Tabell);
   Result := Result and (Tabell <> '');
 end;
@@ -7477,16 +7714,15 @@ begin
     Navn := LowerCase(StringReplace(Navn, '"', '', [rfReplaceAll]));
     if Sql then
     begin
-      Dialog.Title := 'Lagre som INSERT-setninger';
-      Dialog.Filter := 'SQL (*.sql)|*.sql|Alle filer|*';
+      Dialog.Title := sFLagreSomINSERTSetninger;
+      Dialog.Filter := sFSQLSqlSqlAlleFiler;
       Dialog.DefaultExt := 'sql';
       Dialog.FileName := Navn + '.sql';
     end
     else
     begin
-      Dialog.Title := 'Lagre som CSV';
-      Dialog.Filter := 'CSV for norsk regneark, semikolon og desimalkomma (*.csv)|*.csv|' +
-        'CSV standard, komma og desimalpunktum (*.csv)|*.csv|Alle filer|*';
+      Dialog.Title := sFLagreSomCSV;
+      Dialog.Filter := sFCSVForNorskRegnearkSemikolonOg;
       Dialog.DefaultExt := 'csv';
       Dialog.FileName := Navn + '.csv';
     end;
@@ -7520,7 +7756,7 @@ begin
       Screen.Cursor := crDefault;
     end;
     SisteEksport := ExtractFilePath(Dialog.FileName);
-    SettStatus('Lagret ' + RaderTekst(N) + ' i ' + Dialog.FileName);
+    SettStatus(Format(sFLagretI2, [RaderTekst(N), Dialog.FileName]));
   finally
     Dialog.Free;
   end;
@@ -7549,7 +7785,7 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
-  SettStatus('Kopiert ' + RaderTekst(N) + ' som INSERT-setninger');
+  SettStatus(Format(sFKopiertSomINSERTSetninger, [RaderTekst(N)]));
 end;
 
 procedure THovedForm.LagRutenettMeny;
@@ -7661,7 +7897,7 @@ begin
     ForslagLastet := True;
   except
     on E: Exception do
-      SettStatus('Fant ikke navn til forslagene: ' + EnLinje(E.Message));
+      SettStatus(Format(sFFantIkkeNavnTilForslagene, [EnLinje(E.Message)]));
   end;
 end;
 
@@ -9012,7 +9248,7 @@ begin
   SqlTekst.EnsureCursorPosVisible;
   if SqlTekst.CanFocus then
     SqlTekst.SetFocus;
-  SettStatus('SQL-forslaget er lagt nederst i SQL-vinduet. Ingenting er kjørt.');
+  SettStatus(sFSQLForslagetErLagtNederstI);
 end;
 
 procedure THovedForm.SqlForslagClick(Sender: TObject);
@@ -9029,7 +9265,7 @@ begin
       on E: Exception do
       begin
         Screen.Cursor := crDefault;
-        MessageDlg('Kunne ikke lage forslaget: ' + E.Message, mtError, [mbOK], 0);
+        MessageDlg(Format(sFKunneIkkeLageForslaget, [E.Message]), mtError, [mbOK], 0);
         Exit;
       end;
     end;
@@ -9213,7 +9449,7 @@ begin
     end;
     Gruppe := Gruppe.GetNextSibling;
   end;
-  SettStatus('Fant ikke ' + Info.Navn + ' i treet');
+  SettStatus(Format(sFFantIkkeITreet, [Info.Navn]));
 end;
 
 procedure THovedForm.GaTilClick(Sender: TObject);
@@ -9312,7 +9548,7 @@ begin
         ' and rdb$package_name is null group by 1 order by 1', 5);
     end;
     Antall := Gruppe.Count;
-    Gruppe.Text := Format('Brukes av (%d)', [Antall]);
+    Gruppe.Text := Format(sFBrukesAv, [Antall]);
     if Antall = 0 then
       Gruppe.Delete;
   end;
@@ -9324,7 +9560,7 @@ begin
     Fyll(Gruppe, Format(Grunn, ['rdb$depended_on_name', 'rdb$depended_on_type',
       'rdb$dependent_name', Navn, 'rdb$dependent_type', EgenTyper]));
     Antall := Gruppe.Count;
-    Gruppe.Text := Format('Bruker (%d)', [Antall]);
+    Gruppe.Text := Format(sFBrukerAntall, [Antall]);
     if Antall = 0 then
       Gruppe.Delete;
   end;
@@ -9661,21 +9897,19 @@ begin
         if FileExists(DiagramFil(Aktiv)) and not D.Tabell(I).Plassert then
           Inc(Nye);
       if not FileExists(DiagramFil(Aktiv)) or (Nye = D.Tabeller.Count) then
-        Plass := 'Plassert automatisk; flytter du bokser, huskes det. '
+        Plass := sFPlassertAutomatiskFlytterDuBokserH
       else if Nye > 0 then
-        Plass := 'Lagret plassering, ' + IntToStr(Nye) +
-          BoolToStr(Nye = 1, ' ny tabell lagt', ' nye tabeller lagt') + ' nederst. '
+        Plass := Format(BoolToStr(Nye = 1, sFLagretPlasseringEnNy, sFLagretPlasseringNye), [Nye])
       else
-        Plass := 'Lagret plassering. ';
-      SettStatus(Format('Diagram: %d tabeller, %d fremmednøkler (hel strek), %d gjettede ' +
-        'relasjoner (stiplet), %d 1:1 (grønn). %sCtrl+musehjul zoomer, høyreklikk for mer.',
+        Plass := sFLagretPlassering;
+      SettStatus(Format(sFDiagramTabellerFremmednoklerHelStr,
         [D.Tabeller.Count, D.Antall(raEkte), D.Antall(raGjettet), D.Antall(raEnTilEn), Plass]));
     except
       on E: Exception do
       begin
         D.Tom;
         DiagramVis.Tilpass;
-        MessageDlg('Kunne ikke lage diagrammet: ' + E.Message, mtError, [mbOK], 0);
+        MessageDlg(Format(sFKunneIkkeLageDiagrammet, [E.Message]), mtError, [mbOK], 0);
       end;
     end;
   finally
@@ -9702,7 +9936,7 @@ begin
     DiagramVis.Diagram.SkrivFil(DiagramFil(Aktiv));
   except
     on E: Exception do
-      SettStatus('Kunne ikke lagre plasseringen: ' + EnLinje(E.Message));
+      SettStatus(Format(sFKunneIkkeLagrePlasseringen, [EnLinje(E.Message)]));
   end;
 end;
 
@@ -9734,7 +9968,7 @@ begin
   T := TTilkobling(Tilkoblinger[Indeks]);
   if T.Passord = '' then
   begin
-    if not RedigerTilkobling(T, 'Passord for ' + T.Navn) then
+    if not RedigerTilkobling(T, Format(sFPassordFor, [T.Navn])) then
       Exit;
     SkrivTilkoblinger;
   end;
@@ -9757,10 +9991,10 @@ begin
   else
     SettInnForslag(Tekst);
   if (Aktiv <> nil) and (Aktiv.Navn = NavnB) and DB.Connected then
-    Hvor := 'Du er koblet til ' + NavnB + ', så F9 kjører det der.'
+    Hvor := Format(sFDuErKobletTilSaF9, [NavnB])
   else
-    Hvor := 'Koble til ' + NavnB + ' før du kjører det (F9 kjører det merkede).';
-  SettStatus(Format('Skriptet (%d setninger) er lagt nederst i SQL-vinduet og merket. Ingenting er kjørt. %s',
+    Hvor := Format(sFKobleTilForDuKjorerDet, [NavnB]);
+  SettStatus(Format(sFSkriptetSetningerErLagtNederstI,
     [Antall, Hvor]));
 end;
 
@@ -9771,7 +10005,7 @@ begin
   Sider.ActivePage := SideSammenlign;
   FyllSammenlign;
   SammenlignVis.VelgA(MenyTilkobling.Navn);
-  SettStatus('Velg databasen ' + MenyTilkobling.Navn + ' skal sammenlignes med (B), og trykk Sammenlign');
+  SettStatus(Format(sFVelgDatabasenSkalSammenlignesMedB, [MenyTilkobling.Navn]));
 end;
 
 procedure THovedForm.DiagramLesInn(Sender: TObject);
@@ -9816,7 +10050,7 @@ begin
   if DiagramVis.Diagram.Finn(Navn) <> nil then
     DiagramVis.VisUtsnitt(Navn)
   else
-    SettStatus(Navn + ' finnes ikke i diagrammet');
+    SettStatus(Format(sFFinnesIkkeIDiagrammet, [Navn]));
 end;
 
 procedure THovedForm.DiagramClick(Sender: TObject);
@@ -10009,9 +10243,7 @@ begin
     PostArt := 0;
     if BrukerDbKey and (NyeRader.IndexOf(IntToStr(DataSet.RecNo)) >= 0) then
     begin
-      MessageDlg('Denne raden ble lagt til nå, og tabellen ' + RedigerTabell +
-        ' har ingen primærnøkkel i resultatet. Fbverktoy kan derfor ikke finne raden igjen.' +
-        LineEnding + LineEnding + 'Kjør spørringen på nytt før du endrer den.', mtInformation, [mbOK], 0);
+      MessageDlg(Format(sFDenneRadenBleLagtTilNa, [RedigerTabell]), mtInformation, [mbOK], 0);
       DataSet.Cancel;
       Abort;
     end;
@@ -10081,12 +10313,10 @@ begin
     Abort;
   if BrukerDbKey and (NyeRader.IndexOf(IntToStr(DataSet.RecNo)) >= 0) then
   begin
-    MessageDlg('Denne raden ble lagt til nå, og tabellen har ingen primærnøkkel i resultatet.' +
-      LineEnding + 'Kjør spørringen på nytt før du sletter den.', mtInformation, [mbOK], 0);
+    MessageDlg(sFDenneRadenBleLagtTilNa2, mtInformation, [mbOK], 0);
     Abort;
   end;
-  if MessageDlg('Slette denne raden i ' + RedigerTabell + '?' + LineEnding + LineEnding +
-    'Den er ikke borte for godt før du trykker Commit.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+  if MessageDlg(Format(sFSletteDenneRadenIDenEr, [RedigerTabell]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Abort;
   SlettetNr := DataSet.RecNo;
 end;
@@ -10287,8 +10517,8 @@ begin
     Deler.Free;
   end;
   Tekst := Tekst + LineEnding + 'Commit lagrer også det du har endret med SQL i samme transaksjon.';
-  Result := QuestionDlg('Lagre endringene?', Tekst, mtConfirmation,
-    [mrYes, 'Commit', 'IsDefault', mrCancel, 'Avbryt'], 0) = mrYes;
+  Result := QuestionDlg(sFLagreEndringene, Tekst, mtConfirmation,
+    [mrYes, sKnappCommit, 'IsDefault', mrCancel, sFAvbryt], 0) = mrYes;
 end;
 
 procedure THovedForm.GlemEndringer;
@@ -10343,7 +10573,7 @@ begin
     except
       on E: Exception do
       begin
-        MessageDlg('Raden kunne ikke lagres:' + LineEnding + E.Message, mtError, [mbOK], 0);
+        MessageDlg(Format(sFRadenKunneIkkeLagres, [E.Message]), mtError, [mbOK], 0);
         Result := False;
       end;
     end;
@@ -10678,9 +10908,8 @@ begin
         'Dette er et øyeblikksbilde. Dobbeltklikk, høyreklikk → Oppdater, eller lukk og åpne' + LineEnding +
       'Overvåking for et nytt.';
       { Tidspunktet i noden viser at dette er et øyeblikksbilde. }
-      Node.Text := 'Overvåking  (' + FormatDateTime('hh:nn:ss', Now) + ')';
-      SettStatus('Overvåking ' + FormatDateTime('hh:nn:ss', Now) + ': ' + IntToStr(Antall) +
-        ' tilkoblinger. Dobbeltklikk eller høyreklikk → Oppdater for et nytt bilde.');
+      Node.Text := Format(sFOvervaking, [FormatDateTime('hh:nn:ss', Now)]);
+      SettStatus(Format(sFOvervakingTilkoblingerDobbeltklikk, [FormatDateTime('hh:nn:ss', Now), IntToStr(Antall)]));
     except
       on E: Exception do
       begin
@@ -10723,14 +10952,11 @@ begin
   Info := TNodeInfo(MenyNode.Data);
   if Info.HarVerdi then
   begin
-    ShowMessage('Dette er Fbverktoy sin egen tilkobling. Bruk Koble fra på databasen i treet.');
+    ShowMessage(sFDetteErFbverktoySinEgenTilkobling);
     Exit;
   end;
-  if QuestionDlg('Koble fra', 'Koble fra denne tilkoblingen?' + LineEnding + LineEnding +
-    Info.Navn + LineEnding + LineEnding +
-    'Arbeid som ikke er lagret med commit i den, rulles tilbake. Programmet får feil ' +
-    'neste gang det bruker databasen.', mtWarning,
-    [mrYes, 'Koble fra', mrCancel, 'Avbryt', 'IsDefault'], 0) <> mrYes then
+  if QuestionDlg(sMKobleFra, Format(sFKobleFraDenneTilkoblingenArbeidSom, [Info.Navn]), mtWarning,
+    [mrYes, sMKobleFra, mrCancel, sFAvbryt, 'IsDefault'], 0) <> mrYes then
     Exit;
   Tr := NyOvTransaksjon;
   try
@@ -10738,10 +10964,10 @@ begin
       S := OvSporring(Tr, 'delete from mon$attachments where mon$attachment_id = ' + IntToStr(Info.Verdi));
       S.Free;
       Tr.Commit;
-      SettStatus('Tilkobling ' + IntToStr(Info.Verdi) + ' er koblet fra');
+      SettStatus(Format(sFTilkoblingErKobletFra, [IntToStr(Info.Verdi)]));
     except
       on E: Exception do
-        MessageDlg('Kunne ikke koble fra: ' + E.Message, mtError, [mbOK], 0);
+        MessageDlg(Format(sFKunneIkkeKobleFra, [E.Message]), mtError, [mbOK], 0);
     end;
   finally
     if Tr.InTransaction then
@@ -10760,10 +10986,8 @@ begin
   if (MenyNode = nil) or (MenyNode.Data = nil) then
     Exit;
   Info := TNodeInfo(MenyNode.Data);
-  if QuestionDlg('Avbryt spørringen', 'Avbryte denne spørringen?' + LineEnding + LineEnding +
-    MenyNode.Text + LineEnding + LineEnding +
-    'Programmet som kjørte den, får en feilmelding. Tilkoblingen beholdes.', mtWarning,
-    [mrYes, 'Avbryt spørringen', mrCancel, 'Nei', 'IsDefault'], 0) <> mrYes then
+  if QuestionDlg(sFAvbrytSporringen, Format(sFAvbryteDenneSporringenProgrammetSo, [MenyNode.Text]), mtWarning,
+    [mrYes, sFAvbrytSporringen, mrCancel, sFNei, 'IsDefault'], 0) <> mrYes then
     Exit;
   Tr := NyOvTransaksjon;
   try
@@ -10772,12 +10996,12 @@ begin
       S.Free;
       Tr.Commit;
       if Pos('Åpen', MenyNode.Text) = 1 then
-        SettStatus('Spørringen er avbrutt. Den blir stående i listen til programmet prøver å hente flere rader.')
+        SettStatus(sFSporringenErAvbruttDenBlirStaende)
       else
-        SettStatus('Spørringen er avbrutt');
+        SettStatus(sFSporringenErAvbrutt);
     except
       on E: Exception do
-        MessageDlg('Kunne ikke avbryte: ' + E.Message, mtError, [mbOK], 0);
+        MessageDlg(Format(sFKunneIkkeAvbryte, [E.Message]), mtError, [mbOK], 0);
     end;
   finally
     if Tr.InTransaction then
@@ -10796,7 +11020,7 @@ begin
     TNodeInfo(Node.Data).Lastet := False;
     Node.DeleteChildren;
     Tre.Items.AddChild(Node, '...');
-    Node.Text := 'Overvåking';
+    Node.Text := sFOvervaking2;
   end;
 end;
 
@@ -10902,7 +11126,7 @@ begin
     Exit;
   if not DB.Connected then
   begin
-    ShowMessage('Ingen database er koblet til');
+    ShowMessage(sFIngenDatabaseErKobletTil);
     Exit;
   end;
   HeleTeksten(Fra, Til);
@@ -10942,7 +11166,7 @@ begin
     Exit;
   if not DB.Connected then
   begin
-    ShowMessage('Ingen database er koblet til');
+    ShowMessage(sFIngenDatabaseErKobletTil);
     Exit;
   end;
   if not SetningVedMarkor(Liste, Nr, Psql) then
@@ -10997,18 +11221,16 @@ begin
         TrDdl.StartTransaction;
         S.ExecQuery;
         TrDdl.Commit;
-        SettStatus('Utført og lagret. Endringer i metadata (DDL) lagres med en gang.');
+        SettStatus(sFUtfortOgLagretEndringerIMetadata);
       except
         on E: Exception do
         begin
           if TrDdl.InTransaction then
             TrDdl.Rollback;
-          SettStatus('Feil. Ingenting er endret: ' + EnLinje(E.Message));
+          SettStatus(Format(sFFeilIngentingErEndret, [EnLinje(E.Message)]));
           FlyttTilFeil(E.Message, Start);
           if Ulagret and ((Pos('in use', E.Message) > 0) or (Pos('lock conflict', E.Message) > 0)) then
-            ShowMessage(E.Message + LineEnding + LineEnding +
-              'Du har endringer i data som ikke er lagret. Bruk Commit eller Rollback ' +
-              'først, og kjør setningen på nytt.')
+            ShowMessage(Format(sFDuHarEndringerIDataSom, [E.Message]))
           else
             ShowMessage(E.Message);
         end;
@@ -11061,11 +11283,11 @@ begin
             on E: Exception do
             begin
               IkkeRedigerbar;
-              SettStatus('Kan ikke redigeres: ' + EnLinje(E.Message));
+              SettStatus(Format(sFKanIkkeRedigeres, [EnLinje(E.Message)]));
             end;
           end;
           if RedigerTabell <> '' then
-            Tekst := Tekst + '  ·  kan redigeres';
+            Tekst := Format(sFKanRedigeres, [Tekst]);
         end;
         Sider.ActivePage := SideSQL;
       end
@@ -11075,7 +11297,7 @@ begin
         Rader := Q.RowsAffected;
         Har := (Q.StmtHandle <> nil) and Q.StmtHandle.GetPerfStatistics(Stats);
         Ulagret := True;
-        Tekst := 'Utført. ' + RaderTekst(Rader);
+        Tekst := Format(sFUtfort, [RaderTekst(Rader)]);
       end;
       TaTabellTall(Etter);
       if not Har then
@@ -11083,10 +11305,9 @@ begin
       Tab := TabellRapport(Foer, Etter, Sql, Full);
       VisPlan(Sql, PlanFra(Q.StmtHandle), True, Stats, Har, Rader, Tab);
       if Har then
-        Tekst := Tekst + '  ·  ' + SekunderTekst(Stats[psRealTime]) + '  ·  ' +
-          TallTekst(Stats[psFetches]) + ' fetches  ·  ' + TallTekst(Stats[psReads]) + ' reads';
+        Tekst := Format(sFFetchesReads, [Tekst, SekunderTekst(Stats[psRealTime]), TallTekst(Stats[psFetches]), TallTekst(Stats[psReads])]);
       if Full <> '' then
-        Tekst := Tekst + '  ·  leser hele ' + Full + ' (se Plan)';
+        Tekst := Format(sFLeserHeleSePlan, [Tekst, Full]);
       SettStatus(Tekst);
     except
       on E: Exception do
@@ -11104,9 +11325,9 @@ end;
 
 function THovedForm.SporOmFeil(Nr, Antall: Integer; const Melding: string): TModalResult;
 begin
-  Result := QuestionDlg('Feil i setning ' + IntToStr(Nr) + ' av ' + IntToStr(Antall),
+  Result := QuestionDlg(Format(sFFeilISetningAv, [IntToStr(Nr), IntToStr(Antall)]),
     Melding, mtError,
-    [mrAbort, 'Stopp', 'IsDefault', mrIgnore, 'Fortsett', mrAll, 'Fortsett ved alle feil'], 0);
+    [mrAbort, sFStopp, 'IsDefault', mrIgnore, sFFortsett, mrAll, sFFortsettVedAlleFeil], 0);
 end;
 
 procedure THovedForm.Logg(const Tekst: string);
@@ -11200,8 +11421,7 @@ begin
   LoggTekst.Lines.BeginUpdate;
   LoggTekst.Lines.Clear;
   LoggTekst.Lines.EndUpdate;
-  Logg('Skript startet ' + FormatDateTime('hh:nn:ss', Now) + ', ' + IntToStr(Length(Liste)) +
-    ' setninger. Esc avbryter.');
+  Logg(Format(sFSkriptStartetSetningerEscAvbryter, [FormatDateTime('hh:nn:ss', Now), IntToStr(Length(Liste))]));
   Logg('');
   Ok := 0;
   Feil := 0;
@@ -11223,11 +11443,11 @@ begin
       if AvbrytSkript then
       begin
         Logg('');
-        Logg('Avbrutt med Esc før setning ' + IntToStr(I + 1) + '.');
+        Logg(Format(sFAvbruttMedEscForSetning, [IntToStr(I + 1)]));
         Stoppet := True;
         Break;
       end;
-      SettStatus(Format('Kjører setning %d av %d …  (Esc avbryter)', [I + 1, Length(Liste)]));
+      SettStatus(Format(sFKjorerSetningAvEscAvbryter, [I + 1, Length(Liste)]));
       Kort := EnLinje(UtenLedendeKommentarer(Liste[I].Tekst));
       if UTF8Length(Kort) > 60 then
         Kort := UTF8Copy(Kort, 1, 59) + '…';
@@ -11238,11 +11458,11 @@ begin
         if Liste[I].Tekst[T0] = #10 then
           Inc(Rader);
       { Fyll ut etter antall tegn, ikke bytes, så kolonnene står rett med æøå og …. }
-      Kort := Format('%4d  linje %-5d ', [I + 1, Rader]) + Kort +
+      Kort := Format(sLoggLinje, [I + 1, Rader]) + Kort +
         StringOfChar(' ', Max(1, 62 - UTF8Length(Kort)));
       if Liste[I].SetTerm then
       begin
-        Logg(Kort + 'skilletegn byttet');
+        Logg(Format(sFSkilletegnByttet, [Kort]));
         Continue;
       end;
       Kjerne := Trim(UtenLedendeKommentarer(Liste[I].Tekst));
@@ -11253,7 +11473,7 @@ begin
         case Art of
           arHopp:
             begin
-              Logg(Kort + 'hoppet over (' + Merk + ')');
+              Logg(Format(sFHoppetOver, [Kort, Merk]));
               Inc(Hoppet);
               Continue;
             end;
@@ -11264,7 +11484,7 @@ begin
                 TR.Commit;
               GlemEndringer;
               Ulagret := False;
-              Svar := 'lagret (commit)';
+              Svar := sFLagretCommit;
             end;
           arCommitBehold:
             begin
@@ -11273,7 +11493,7 @@ begin
               GlemEndringer;
               Rutenett.Invalidate;
               Ulagret := False;
-              Svar := 'lagret (commit retain)';
+              Svar := sFLagretCommitRetain;
             end;
           arRollback:
             begin
@@ -11284,7 +11504,7 @@ begin
                 TR.Rollback;
               GlemEndringer;
               Ulagret := False;
-              Svar := 'rullet tilbake';
+              Svar := sFRulletTilbake;
             end;
           arDdl:
             begin
@@ -11316,7 +11536,7 @@ begin
               finally
                 S.Free;
               end;
-              Svar := 'OK (lagret)';
+              Svar := sFOKLagret;
             end;
           arSelect:
             if I = High(Liste) then
@@ -11335,7 +11555,7 @@ begin
                 Ekstra := ', ' + TallTekst(Stt[psFetches]) + ' fetches';
                 VisPlan(Liste[I].Tekst, PlanFra(Q.StmtHandle), True, Stt, True, Rader, '');
               end;
-              Svar := RaderTekst(Rader) + ', vises i rutenettet';
+              Svar := Format(sFVisesIRutenettet, [RaderTekst(Rader)]);
             end
             else
             begin
@@ -11382,9 +11602,9 @@ begin
             end;
             Ulagret := True;
             if Rader > 0 then
-              Svar := 'OK, ' + RaderTekst(Rader)
+              Svar := Format(sFOK2, [RaderTekst(Rader)])
             else
-              Svar := 'OK';
+              Svar := sFOK;
           end;
         end;
         Inc(Ok);
@@ -11393,7 +11613,7 @@ begin
         on E: Exception do
         begin
           Inc(Feil);
-          Logg(Kort + 'FEIL');
+          Logg(Format(sFFEIL, [Kort]));
           Logg('            ' + StringReplace(Trim(E.Message), LineEnding,
             LineEnding + '            ', [rfReplaceAll]));
           if Feilpunkt < 0 then
@@ -11408,7 +11628,7 @@ begin
             else if Valg <> mrIgnore then
             begin
               Logg('');
-              Logg('Stoppet ved feil i setning ' + IntToStr(I + 1) + '.');
+              Logg(Format(sFStoppetVedFeilISetning, [IntToStr(I + 1)]));
               Stoppet := True;
               Feilpunkt := I;
               if not FlyttTilFeil(E.Message, Liste[I].Start) then
@@ -11429,16 +11649,15 @@ begin
     Kjorer := False;
   end;
   Logg('');
-  Svar := Format('%d OK, %d feil, %d hoppet over, %.1f s', [Ok, Feil, Hoppet,
+  Svar := Format(sFOKFeilHoppetOverS, [Ok, Feil, Hoppet,
     (GetTickCount64 - Tid0) / 1000]);
-  Logg('Ferdig: ' + Svar + '.');
+  Logg(Format(sFFerdig, [Svar]));
   if Ulagret then
-    Logg('Endringer i data er ikke lagret ennå: bruk Commit eller Rollback. ' +
-      'Endringer i metadata (DDL) er lagret.');
+    Logg(sFEndringerIDataErIkkeLagret);
   if Stoppet then
-    SettStatus('Skriptet stoppet: ' + Svar + '. Se Logg-fanen.')
+    SettStatus(Format(sFSkriptetStoppetSeLoggFanen, [Svar]))
   else
-    SettStatus('Skript ferdig: ' + Svar);
+    SettStatus(Format(sFSkriptFerdig, [Svar]));
   if Stoppet and (Feilpunkt >= 0) then
     { Markøren står ved feilen i SQL-fanen. }
   else if Vist and (Feil = 0) then
@@ -11487,11 +11706,8 @@ end;
 
 function THovedForm.GodtaProfilTabeller: Boolean;
 begin
-  Result := MessageDlg('Profileren',
-    'Første gang profileren brukes, lager Firebird ti tabeller i databasen (PLG$PROF_…) ' +
-    'der målingene lagres. De blir liggende.' + LineEnding + LineEnding +
-    'Bruk helst en kopi eller en testdatabase.' + LineEnding + LineEnding +
-    'Vil du lage tabellene i ' + DB.DatabaseName + ' og kjøre?',
+  Result := MessageDlg(sFProfileren,
+    Format(sFForsteGangProfilerenBrukesLagerFir, [DB.DatabaseName]),
     mtWarning, [mbYes, mbNo], 0) = mrYes;
 end;
 
@@ -11514,7 +11730,7 @@ begin
     Exit;
   if not DB.Connected then
   begin
-    ShowMessage('Ingen database er koblet til');
+    ShowMessage(sFIngenDatabaseErKobletTil);
     Exit;
   end;
   if SqlTekst.SelAvail then
@@ -11527,7 +11743,7 @@ begin
       Sql := SqlTekst.Text
     else if Liste[Nr].SetTerm then
     begin
-      SettStatus('Sett markøren i setningen som skal profileres.');
+      SettStatus(sFSettMarkorenISetningenSomSkal);
       Exit;
     end
     else
@@ -11540,14 +11756,13 @@ begin
     Exit;
   if ErDdl(Trim(UtenLedendeKommentarer(Sql))) then
   begin
-    SettStatus('Profileren måler kjøring, ikke DDL. Kjør for eksempel select fra prosedyren, ' +
-      'execute procedure eller execute block.');
+    SettStatus(sFProfilerenMalerKjoringIkkeDDLKjor);
     Exit;
   end;
   Versjon := EnVerdi('select rdb$get_context(''SYSTEM'', ''ENGINE_VERSION'') from rdb$database');
   if (Versjon = '') or not (Versjon[1] in ['5'..'9']) then
   begin
-    SettStatus('Profileren finnes fra Firebird 5. Denne serveren er Firebird ' + Versjon + '.');
+    SettStatus(Format(sFProfilerenFinnesFraFirebird5Denne, [Versjon]));
     Exit;
   end;
   if not LagrePagaende then
@@ -11612,15 +11827,15 @@ begin
     end;
     Sider.ActivePage := SideProfil;
     if Feil <> '' then
-      SettStatus('Profilert, men setningen feilet: ' + Feil)
+      SettStatus(Format(sFProfilertMenSetningenFeilet, [Feil]))
     else
-      SettStatus(Format('Profilert på %d ms. Endringene setningen gjorde, er rullet tilbake.', [Tid]));
+      SettStatus(Format(sFProfilertPaMsEndringeneSetningenGj, [Tid]));
   except
     on E: Exception do
     begin
       if Tr.InTransaction then
         Tr.Rollback;
-      SettStatus('Profileren feilet: ' + EnLinjeFeil(E.Message));
+      SettStatus(Format(sFProfilerenFeilet, [EnLinjeFeil(E.Message)]));
     end;
   end;
   S.Free;
@@ -11659,10 +11874,10 @@ begin
      SetningVedMarkor(Liste, Nr, Psql) and (Length(Liste) > 1) and not Psql then
   begin
     S := Liste[Nr].Start;
-    Foran := Format('Setning %d av %d:  ', [Nr + 1, Length(Liste)]);
+    Foran := Format(sPosSetning, [Nr + 1, Length(Liste)]);
   end;
   if (P.Y < S.Y) or ((P.Y = S.Y) and (P.X < S.X)) then
-    Tekst := 'Før SQL  (rad ' + IntToStr(P.Y) + ')'
+    Tekst := Format(sPosForSql, [P.Y])
   else
   begin
     Linje := P.Y - S.Y + 1;
@@ -11670,9 +11885,9 @@ begin
       Kolonne := P.X - S.X + 1
     else
       Kolonne := P.X;
-    Tekst := Format('Linje %d, kolonne %d', [Linje, Kolonne]);
+    Tekst := Format(sPosLinje, [Linje, Kolonne]);
     if Linje <> P.Y then
-      Tekst := Tekst + Format('  (rad %d)', [P.Y]);
+      Tekst := Tekst + Format(sPosRad, [P.Y]);
   end;
   Status.Panels[1].Text := Foran + Tekst;
 end;
@@ -11754,9 +11969,9 @@ begin
   Result := True;
   if (FilNavn = '') or not SqlTekst.Modified then
     Exit;
-  case QuestionDlg('SQL-filen er endret',
-    ExtractFileName(FilNavn) + ' er endret siden den ble lagret.', mtConfirmation,
-    [mrYes, 'Lagre', mrNo, 'Ikke lagre', mrCancel, 'Avbryt'], 0) of
+  case QuestionDlg(sFSQLFilenErEndret,
+    Format(sFErEndretSidenDenBleLagret, [ExtractFileName(FilNavn)]), mtConfirmation,
+    [mrYes, sFLagre, mrNo, sFIkkeLagre, mrCancel, sFAvbryt], 0) of
     mrYes: Result := LagreFil(False);
     mrNo: Result := True;
   else
@@ -11775,8 +11990,8 @@ begin
   begin
     Dialog := TSaveDialog.Create(Self);
     try
-      Dialog.Title := 'Lagre SQL';
-      Dialog.Filter := 'SQL (*.sql)|*.sql|Alle filer|*';
+      Dialog.Title := sFLagreSQL2;
+      Dialog.Filter := sFSQLSqlSqlAlleFiler;
       Dialog.DefaultExt := 'sql';
       Dialog.Options := Dialog.Options + [ofOverwritePrompt];
       if Navn <> '' then
@@ -11803,7 +12018,7 @@ begin
   FilNavn := Navn;
   SqlTekst.Modified := False;
   SettTittel;
-  SettStatus('Lagret ' + FilNavn);
+  SettStatus(Format(sFLagret, [FilNavn]));
   Result := True;
 end;
 
@@ -11827,8 +12042,8 @@ begin
     Exit;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Title := 'Åpne SQL';
-    Dialog.Filter := 'SQL (*.sql)|*.sql|Alle filer|*';
+    Dialog.Title := sFApneSQL;
+    Dialog.Filter := sFSQLSqlSqlAlleFiler;
     if FilNavn <> '' then
       Dialog.InitialDir := ExtractFilePath(FilNavn);
     if not Dialog.Execute then
@@ -11850,7 +12065,7 @@ begin
   SettTittel;
   Sider.ActivePage := SideSQL;
   SqlTekst.SetFocus;
-  SettStatus('Åpnet ' + FilNavn);
+  SettStatus(Format(sFApnet, [FilNavn]));
 end;
 
 procedure THovedForm.LagreClick(Sender: TObject);
@@ -11934,7 +12149,7 @@ begin
   if (Tre.Selected <> nil) and (Ed = MetaTekst) then
     Tittel := Tittel + ': ' + Tre.Selected.Text;
   try
-    Printer.Title := 'Fbverktoy - ' + Tittel;
+    Printer.Title := Format(sFFbverktoy2, [Tittel]);
     Printer.BeginDoc;
     try
       C := Printer.Canvas;
@@ -11969,7 +12184,7 @@ begin
     finally
       Printer.EndDoc;
     end;
-    SettStatus('Skrevet ut: ' + Tittel + ', ' + IntToStr(Side) + ' side(r)');
+    SettStatus(Format(sFSkrevetUtSideR, [Tittel, IntToStr(Side)]));
   except
     on E: Exception do
       ShowMessage(E.Message);
@@ -12073,10 +12288,9 @@ begin
   Result := True;
   if not (Ulagret and DB.Connected and TR.Active) then
     Exit;
-  case QuestionDlg('Endringer som ikke er lagret',
-    'Det finnes endringer som ikke er lagret med commit.' + LineEnding +
-    'Hva vil du gjøre med dem?', mtConfirmation,
-    [mrYes, 'Commit', mrNo, 'Rollback', mrCancel, 'Avbryt'], 0) of
+  case QuestionDlg(sFEndringerSomIkkeErLagret,
+    sFDetFinnesEndringerSomIkkeEr, mtConfirmation,
+    [mrYes, sKnappCommit, mrNo, sKnappRollback, mrCancel, sFAvbryt], 0) of
     mrYes:
       begin
         CommitClick(nil);
